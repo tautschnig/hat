@@ -36,6 +36,7 @@ clean:
 	rm -f *.dfa
 	rm -f *.ref
 	rm -f *.sorted
+	rm -f tree.cmp tree.cpr seed.check
 
 check:
 	check_dfa

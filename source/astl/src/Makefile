@@ -67,7 +67,7 @@ help what usage howto:
 	@echo "            [EXTRA=...] pass any extra options to compiler"
 	@echo "            [help]      this help"
 
-clean: dep
+clean:
 	rm -f *.o
 	rm -f *~
 	cd $(BIN); rm -f $(ALL)
@@ -84,8 +84,7 @@ $(BIN)/%: %.o
 dep:
 	$(COMPILE) -MM *.cc >Makefile.d  
 
-$(shell touch Makefile.d)
-include Makefile.d
+-include Makefile.d
 
 # This makefile works with the following make and g++ versions:
 

@@ -22,22 +22,23 @@
 .PHONY: doc check dep all clean maintainer-clean distclean
 
 all:
+	$(MAKE) -C src dep
 	$(MAKE) -C src all EXTRA=$(EXTRA)
 
 doc:
 	doxygen
 
 clean:
-	cd src && make clean
-	cd check && make clean
-	rm -f all-stamp check-stamp
+	$(MAKE) -C src clean
+	$(MAKE) -C check clean
+	rm -f src/Makefile.d all-stamp check-stamp
 
 distclean: clean
 
 maintainer-clean: clean
 
 dep:
-	cd src && make dep
+	$(MAKE) -C src dep
 
 check-stamp: all-stamp
 	cd check && ./check
