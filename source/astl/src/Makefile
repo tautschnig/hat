@@ -31,7 +31,7 @@ INC=../include
 BIN=../bin
 SRC=.
 INCLUDE=-I$(INC)
-CCFLAGS=-fno-rtti -fno-exceptions -pipe -Wall
+CCFLAGS=-pipe -Wall -pedantic
 ifeq ($(PROFILE),1)
 DEBUG=1
 FLAGS=-pg

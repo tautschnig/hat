@@ -34,4 +34,4 @@ int main(int argc, char **argv)
     DFA_bin<plain> A;
     return run(A, c);
   }
-}; 
+} 
