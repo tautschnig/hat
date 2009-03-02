@@ -21,3 +21,4 @@ AM_LFLAGS = -o$(LEX_OUTPUT_ROOT).c
 
 noinst_LTLIBRARIES = libparser.la
 libparser_la_SOURCES = lexer.ll parser.yy
+noinst_HEADERS = parser.h
