@@ -19,10 +19,10 @@
 # ASTL 2.0 general makefile
 # usage: make help
 
-.PHONY: doc all
+.PHONY: doc check dep all clean maintainer-clean distclean
 
 all:
-	cd src && make all EXTRA=$(EXTRA)
+	$(MAKE) -C src all EXTRA=$(EXTRA)
 
 doc:
 	doxygen
@@ -30,12 +30,20 @@ doc:
 clean:
 	cd src && make clean
 	cd check && make clean
+	rm -f all-stamp check-stamp
+
+distclean: clean
+
+maintainer-clean: clean
 
 dep:
 	cd src && make dep
 
-check: all
+check-stamp: all-stamp
 	cd check && ./check
+	touch $@
+
+check: check-stamp
 
 help:
 	@echo "ASTL 2.0 general makefile"
