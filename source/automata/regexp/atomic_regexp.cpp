@@ -18,6 +18,14 @@
  * limitations under the License.
  *******************************************************************************/
 
+/*! \file automata/regexp/atomic_regexp.cpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:08:02 CET 2009
+*/
+
 #include <automata/regexp/atomic_regexp.hpp>
 
 AUTOMATA_NAMESPACE_BEGIN;

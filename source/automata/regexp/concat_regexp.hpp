@@ -21,6 +21,14 @@
 #ifndef AUTOMATA__REGEXP__CONCAT_REGEXP_HPP
 #define AUTOMATA__REGEXP__CONCAT_REGEXP_HPP
 
+/*! \file automata/regexp/concat_regexp.hpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:09:01 CET 2009
+*/
+
 #include <automata/config/config.hpp>
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_factory.hpp>
@@ -89,5 +97,5 @@ inline Concat_Regexp * Regexp_Factory<Concat_Regexp,false,int>::create(Regexp * 
 
 AUTOMATA_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__ATOMIC_REGEXP_HPP */
+#endif /* AUTOMATA__REGEXP__CONCAT_REGEXP_HPP */
 

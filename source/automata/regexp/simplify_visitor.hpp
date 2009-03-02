@@ -21,6 +21,14 @@
 #ifndef AUTOMATA__REGEXP__SIMPLIFY_VISITOR_HPP
 #define AUTOMATA__REGEXP__SIMPLIFY_VISITOR_HPP
 
+/*! \file automata/regexp/simplify_visitor.hpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:08:21 CET 2009
+*/
+
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
 

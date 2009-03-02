@@ -21,6 +21,14 @@
 #ifndef AUTOMATA__REGEXP__REGEXP_HPP
 #define AUTOMATA__REGEXP__REGEXP_HPP
 
+/*! \file automata/regexp/regexp.hpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:10:47 CET 2009
+*/
+
 #include <automata/config/config.hpp>
 
 #include <iostream>

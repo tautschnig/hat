@@ -18,6 +18,14 @@
  * limitations under the License.
  *******************************************************************************/
 
+/*! \file automata/regexp/regexp_visitor.cpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:13:24 CET 2009
+*/
+
 #include <automata/regexp/regexp_visitor.hpp>
 
 AUTOMATA_NAMESPACE_BEGIN;

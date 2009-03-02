@@ -18,6 +18,14 @@
  * limitations under the License.
  *******************************************************************************/
 
+/*! \file automata/regexp/concat_regexp.cpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:09:23 CET 2009
+*/
+
 #include <automata/regexp/concat_regexp.hpp>
 #include <automata/config/annotations.hpp>
 #include <diagnostics/basic_exceptions/invalid_argument.hpp>

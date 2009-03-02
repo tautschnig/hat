@@ -18,6 +18,14 @@
  * limitations under the License.
  *******************************************************************************/
 
+/*! \file automata/regexp/alternative_regexp.cpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:07:01 CET 2009
+*/
+
 #include <automata/regexp/alternative_regexp.hpp>
 #include <automata/config/annotations.hpp>
 #include <diagnostics/basic_exceptions/invalid_argument.hpp>

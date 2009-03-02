@@ -21,6 +21,14 @@
 #ifndef AUTOMATA__REGEXP__REGEXP_LEQ_VISITOR_HPP
 #define AUTOMATA__REGEXP__REGEXP_LEQ_VISITOR_HPP
 
+/*! \file automata/regexp/regexp_leq_visitor.hpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:12:36 CET 2009
+*/
+
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
 

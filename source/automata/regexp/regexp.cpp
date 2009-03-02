@@ -18,6 +18,14 @@
  * limitations under the License.
  *******************************************************************************/
 
+/*! \file automata/regexp/regexp.cpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:10:33 CET 2009
+*/
+
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_leq_visitor.hpp>
 

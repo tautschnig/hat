@@ -21,6 +21,14 @@
 #ifndef AUTOMATA__REGEXP__REGEXP_FACTORY_HPP
 #define AUTOMATA__REGEXP__REGEXP_FACTORY_HPP
 
+/*! \file automata/regexp/regexp_factory.hpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:12:08 CET 2009
+*/
+
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
 #include <diagnostics/basic_exceptions/invalid_argument.hpp>

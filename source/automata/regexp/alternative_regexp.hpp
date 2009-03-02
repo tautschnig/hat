@@ -21,6 +21,14 @@
 #ifndef AUTOMATA__REGEXP__ALTERNATIVE_REGEXP_HPP
 #define AUTOMATA__REGEXP__ALTERNATIVE_REGEXP_HPP
 
+/*! \file automata/regexp/alternative_regexp.hpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:07:27 CET 2009
+*/
+
 #include <automata/config/config.hpp>
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_factory.hpp>

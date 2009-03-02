@@ -18,6 +18,14 @@
  * limitations under the License.
  *******************************************************************************/
 
+/*! \file automata/regexp/simplify_visitor.cpp
+ * \brief TODO
+ *
+ * $Id$
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:08:36 CET 2009
+*/
+
 #include <automata/regexp/simplify_visitor.hpp>
 #include <automata/config/annotations.hpp>
 
