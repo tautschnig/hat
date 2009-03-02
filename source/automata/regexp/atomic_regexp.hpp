@@ -34,6 +34,8 @@
 #include <automata/regexp/regexp_visitor.hpp>
 #include <automata/regexp/regexp_factory.hpp>
 
+#include <diagnostics/basic_exceptions/not_implemented.hpp>
+
 AUTOMATA_NAMESPACE_BEGIN;
 
 class Atomic_Regexp_Interface : public Regexp {

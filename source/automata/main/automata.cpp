@@ -30,6 +30,7 @@
 #include <automata/config/annotations.hpp>
 #include <cerrno>
 #include <diagnostics/basic_exceptions/parse_error.hpp>
+#include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #include <nfa_mmap.h>
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2

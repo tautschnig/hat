@@ -1,7 +1,7 @@
 include $(top_srcdir)/model.am
 
 # add further subdirectories here
-SUBDIRS = . test doc astl automata
+SUBDIRS = . test doc automata
 
 # just a hint for autoproject
 # _SOURCES = model.am ChangeLog NEWS README TODO
@@ -30,6 +30,7 @@ dist-hook:
 # add the source directories here, like
 # $(top_srcdir)/config/update-makefiles.pl @enable_install_headers@ @disable_update_makefiles@ @with_diagnostics@ main/ shared/
 all-local:
+	$(MAKE) -C $(top_srcdir)/astl
 	if [ "$(top_srcdir)" = "." ] ; then \
 		$(top_srcdir)/config/update-makefiles.pl @enable_install_headers@ @disable_update_makefiles@ @with_diagnostics@ automata ; \
 	fi
