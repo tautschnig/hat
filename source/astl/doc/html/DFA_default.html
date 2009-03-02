@@ -1,0 +1,76 @@
+<HTML>
+<HEAD>
+<TITLE>DFA_default: adding default character</TITLE>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000"> 
+<H1><CENTER>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="DFA_compact.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="Dsummary.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/extension.JPG" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+    DFA DEFAULT
+</CENTER></H1>
+<BR>
+<table><TR>
+<TD VAlign=top><H3>Extends</H3></TD>
+<TD VAlign=top><A HREF="DFA.html">DFA</A></TD>
+</TR><TR>
+<TD VAlign=top><H3>Class Specifications</H3></TD>
+<TD VAlign=top>
+	<table><TR>
+	<TD VAlign=top>name</TD>
+	<TD VAlign=top>DFA_default</TD>
+	</TR><TR>
+	<TD VAlign=top>template parameters</TD>
+	<TD VAlign=top>class DFA</TD>
+	</TR><TR>
+	<TD VAlign=top>constructor</TD>
+	<TD VAlign=top>DFA_default(const Alphabet &def_letter, unsigned long n = 0)</TD>
+	</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>File</H3></TD>
+    <TD VAlign=top><a href="sources/dfa_default.h">dfa_default.h</a></TD>
+</TR><TR>
+<TD VAlign=top><H3>Structure and complexity</H3></TD>
+<TD VAlign=top>Use the structure of its <A HREF="DFA.html">DFA</A> template parameter.
+</TR><TR>
+<TD VAlign=top><H3>improvements descriptions</H3></TD>
+<TD VAlign=top> DFA_default allows you to use a default character in yours automata. For example, if a state only has a transition by <I>x</I> and a transition by the <I>default_letter</I>, it will follow this last one for all letters, <I>x</I> excepted</TD>.
+</TR><TR>
+<TD VAlign=top>
+      <H3><A name="Improves"></A>improvements members</H3>
+    </TD>
+<TD VAlign=top>
+	<table border><TR>
+	<TD VAlign=top><B>members</B></TD>
+	<TD VAlign=top><B>parameters an return</B></TD>
+	<TD VAlign=top><B>description</B></TD>
+	</TR><TR>
+	  <TD VAlign=top>default_letter</TD>
+	<TD VAlign=top>Alphabet</TD>
+	<TD VAlign=top>identifier of the default method</TD>
+	</TR><TR>
+	<TD VAlign=top>delta0</TD>
+	<TD VAlign=top>State (State s, const Alphabet &a)</TD>
+	<TD VAlign=top>Since delta1 now take into account the default letters, you should use this method when you do <B>not</B> want to use it.</TD>
+	</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>Use Cases<H3></h3></h3></TD>
+<TD VAlign=top>This should be most usefull for people needing completes automata. 
+</TR></table>
+<hr>
+<p>&nbsp;</p>
+</BODY>
+</HTML>

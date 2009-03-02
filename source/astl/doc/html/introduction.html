@@ -1,0 +1,53 @@
+<HTML VERSION="2.0">
+<HEAD>
+<TITLE>This is ASTL</TITLE>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000"> 
+<CENTER>
+  <table width="98%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+    <tr> 
+      <td width="57%"><a href="content.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="sigma.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+      <td width="43%"> 
+        <div align="right"><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+      </td>
+    </tr>
+  </table>
+  <H1 ALIGN="CENTER"><FONT SIZE=+4>the Automaton Standard Template Library </FONT></H1>
+</CENTER>
+<BR>
+<H2 ALIGN="LEFT">Why an automaton library?</H2>
+<P>
+We presently seem to lack efficients libraries to manipulate automata, which are a common but not so user-friendly data structure. ASTL has been developed to fill this gap the best possible way... 
+<BR>
+</P>
+<H2 ALIGN="LEFT">What is ASTL?</H2>
+<P> ASTL is a set of C++, <A HREF="http://www.sgi.com/Technology/STL/">STL</A>-like 
+  software components to manipulate automata,. It is based on generic programming 
+  techniques introduced by A. Stepanov, M. Lee and D. musser known as the <A HREF="http://www.sgi.com/Technology/STL/">Standard 
+  Template Library</A> and part of the standard C++. Accordingly, ASTL provide 
+  two main components: <A HREF="automata.html">automaton container classes</A> 
+  and generic algorithms which make use of two others components, the <A HREF="http://www.sgi.com/Technology/STL/Iterators.html">iterators</A> 
+  and <A HREF="http://www.sgi.com/Technology/STL/functors.html">function objects</A>. 
+  Notion of programming with <A HREF="http://www.sgi.com/Technology/STL/">STL</A> 
+  is a prerequisite to fully understand this library. We stress the fact that 
+  <A HREF="http://www-igm.univ-mlv.fr/~dr/COURS_STL/">generic programming</A> 
+  in C++ as defined by A. Stepanov is not really object oriented programming. 
+  Of course it make use of objects and encapsulation, but inheritance is rarely 
+  used and it rather centers around templates manipulation for efficiency purposes. 
+</P>
+<BR>
+<H2 ALIGN="LEFT">Aims</H2>
+<P>
+ASTL aims at providing generic algorithms on automata written once and for all. We designed the code with efficiency and flexibility in mind. with this library, we are able to write adaptative code (which is a synonym for reusabbility) letting some doors opened for futures needs. We achieve flexibility at the lower level, that is the container implementation: to meet a users need on memory space restriction or on willingly fast part of the code, we supply a variety of automaton containers, each one of these presenting advantages and drawbacks, so that the programmer can pick his choice among them according to his objectives.
+</P>
+<CENTER><IMG SRC="images/astl_struct.gif" HEIGHT=318 WIDTH=605></CENTER>
+<P> This library has been designed to be algorithm-oriented and effort have been 
+  made on analysis and conception of code to fit in the <A HREF="http://www.sgi.com/Technology/STL/">STL</A> 
+  philosophy of programming: we want the algorithms to impose constraints on the 
+  containers interface (including its iterators interface) but not the other way 
+  round. Eventually we ended up with a combination of class templates constituting 
+  the common public interface of all our automaton classes. 
+<hr>
+<P>&nbsp;
+</BODY>
+</HTML> 

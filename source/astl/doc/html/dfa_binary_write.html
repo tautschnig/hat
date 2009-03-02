@@ -1,0 +1,112 @@
+<HTML>
+<Head>
+<Title>dfa: binary write</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="dfa_ascii_write.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="vcg.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<h1 align="center"> DFA binary write</h1>
+<h3>&nbsp;</h3>
+<h3>Prototype</h3>
+<pre>
+template &lt;class <a href="DFA.html">DFA</a>&gt; 
+void dfa_binary_write(const DFA&amp; dfa, ostream&amp; out);
+</pre>                   
+<h3>Description</h3>
+<p>Dump a binary representation of <i>dfa</i> into <i>out</i>.</p>
+<h3>Definition</h3>
+Defined in <a href="sources/falgo_stream.h">falgo_stream.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI> DFA is a model of <a href="DFA.html">DFA</a> .
+</UL>
+<h3>Preconditions</h3>
+<p><a href="alphabet.html">DFA::Alphabet</a> and <a href="tag.html">DFA::Tag</a> 
+  must have only static allocated members</p>
+<h3>Example</h3>
+<table width="100%" border="1">
+  <tr> 
+    <td width="75%"> 
+      <div align="center"><b>CODE</b></div>
+    </td>
+    <td width="25%"> 
+      <div align="center"><b>OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td width="75%"> 
+      <p>#include &lt;<a href="sources/tag.h">tag.h</a>&gt;<br>
+        #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>&gt;<br>
+        #include &lt;<a href="sources/alphabet.h">alphabet.h</a>&gt;<br>
+        #include &lt;<a href="sources/language.h">language.h</a>&gt;<br>
+        #include &lt;<a href="sources/astl_tree.h">astl_tree.h</a>&gt;<br>
+        #include &lt;<a href="sources/minimize.h">minimize.h</a>&gt;<br>
+        #include &lt;<a href="sources/falgo_stream.h">falgo_stream.h</a>&gt;<br>
+        <br>
+        main()<br>
+        {<br>
+        <font color="#CC0000">//spécifie the type of the <a href="DFA.html"><font color="#990000">DFA</font></a></font><br>
+        typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="type_alphabet.html">Type_alphabet</a>&lt;char&gt; 
+        &gt; DFA_type;<br>
+        <font color="#CC0000"><br>
+        //initialising the <a href="DFA.html"><font color="#990000">DFA</font></a>, 
+        empty</font> <br>
+        DFA_type dfa;<br>
+        <br>
+        <font color="#CC0000">//creating and adding the states</font><br>
+        DFA_type::State s[11];<br>
+        for(int i=1;i<=10;i++) <br>
+        s[i]=dfa.new_state(); <br>
+        <br>
+        <font color="#CC0000">//setting the transitions </font><br>
+        dfa.set_trans(s[1],'a',s[2]); <br>
+        dfa.set_trans(s[1],'b',s[3]); <br>
+        dfa.set_trans(s[2],'f',s[4]); <br>
+        dfa.set_trans(s[2],'b',s[5]); <br>
+        dfa.set_trans(s[3],'c',s[6]); <br>
+        dfa.set_trans(s[4],'g',s[7]); <br>
+        dfa.set_trans(s[4],'e',s[9]); <br>
+        dfa.set_trans(s[5],'g',s[8]); <br>
+        dfa.set_trans(s[6],'b',s[5]); <br>
+        dfa.set_trans(s[6],'d',s[8]); <br>
+        dfa.set_trans(s[6],'e',s[10]); <br>
+        dfa.set_trans(s[8],'d',s[10]); <br>
+        dfa.set_trans(s[10],'a',s[8]); <br>
+        <br>
+        <font color="#CC0000">//declaring initial and finals states...VERY IMPORTANT... 
+        </font><br>
+        dfa.initial(s[1]); <br>
+        dfa.final(s[5])=true; <br>
+        dfa.final(s[9])=true; <br>
+        dfa.final(s[10])=true; <br>
+        <br>
+        <font color="#CC0000">//printing </font><br>
+        <b><font size="+1">dfa_binary_write(dfa, cout);</font></b> <br>
+        <br>
+        } <br>
+      </p>
+    </td>
+    <td width="25%"> 
+      <p><b>Would not have much of a meaning... </b></p>
+    </td>
+  </tr>
+</table>
+<h3>Notes</h3>
+<h3>See also</h3>
+<p><a href="dfa_ascii_write.html">dfa_ascii_write</a></p>
+<HR>
+</BODY>
+</HTML> 

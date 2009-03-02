@@ -1,0 +1,53 @@
+<HTML>
+<HEAD>
+<title>DFA example</title></HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<h1 align="center">AN AUTOMATON (DFA) </h1>
+<h1 align="center">AND </h1>
+<h1 align="center">ITS DECLARATION</h1>
+<p align="center"><a href="DFA.html"><img src="images/example.jpg" width="633" height="509" border="0" alt="a DFA exemple" align="middle" name="Back_to_DFA"></a><BR>
+</p>
+<hr>
+<p>#include &lt;<a href="sources/tag.h">tag.h</a>&gt;<br>
+  #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>&gt;<br>
+  #include &lt;<a href="sources/alphabet.h">alphabet.h</a>&gt;</p>
+<p><font color="#CC0000">//code corresponding to the DFA example </font><br>
+  main() <br>
+  {</p>
+<blockquote> 
+  <p> <font color="#CC0000">//spécifie the type of the DFA</font> <br>
+    typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="range_alphabet.html">Range_alphabet</a>&lt;char,'a','g'&gt;,<a href="tag.html">default_tag</a>&gt; 
+    DFA_type; 
+  <p> <font color="#CC0000">//initialising the DFA, empty </font><br>
+    DFA_type dfa; 
+  <p> <font color="#CC0000">//creating and adding the states </font><br>
+    <font color="#000000">DFA_type::State</font> s[11];<br>
+    for(int i=1;i<=10;i++) <br>
+  <blockquote> s[i]=dfa.new_state();</blockquote>
+  <p> <font color="#CC0000">//setting the transitions </font><br>
+    dfa.set_trans(s[1],'a',s[2]); <br>
+    dfa.set_trans(s[1],'b',s[3]); <br>
+    dfa.set_trans(s[2],'f',s[4]); <br>
+    dfa.set_trans(s[2],'b',s[5]); <br>
+    dfa.set_trans(s[3],'c',s[6]); <br>
+    dfa.set_trans(s[4],'g',s[7]); <br>
+    dfa.set_trans(s[4],'e',s[9]); <br>
+    dfa.set_trans(s[5],'g',s[8]); <br>
+    dfa.set_trans(s[6],'b',s[5]); <br>
+    dfa.set_trans(s[6],'d',s[8]); <br>
+    dfa.set_trans(s[6],'e',s[10]); <br>
+    dfa.set_trans(s[8],'d',s[10]); <br>
+    dfa.set_trans(s[10],'a',s[8]); </p>
+  <p> <font color="#CC0000">//declaring initial and finals states...<b>VERY IMPORTANT</b>...</font> 
+    <br>
+    dfa.initial(s[1]); <br>
+    dfa.final(s[5])=true; <br>
+    dfa.final(s[9])=true; <br>
+    dfa.final(s[10])=true;</p>
+</blockquote>
+<p>} </p>
+<hr>
+<p>&nbsp;</p>
+</BODY>
+</HTML>

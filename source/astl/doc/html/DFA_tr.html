@@ -1,0 +1,75 @@
+<HTML>
+<HEAD>
+<TITLE>DFA_tr: Array with transpose heuristic</TITLE>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000">
+<H1><CENTER>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="DFA_mtf.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="DFA_compact.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/implementation.jpg" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+    DFA_tr
+</CENTER></H1>
+<BR>
+<table><TR>
+<TD VAlign=top><H3>Implements</H3></TD>
+<TD VAlign=top><A HREF="DFA.html">DFA</A></TD>
+</TR><TR>
+<TD VAlign=top><H3>Class Specifications</H3></TD>
+<TD VAlign=top>
+	<table><TR>
+	<TD VAlign=top>name</TD>
+	<TD VAlign=top>DFA_tr</TD>
+	</TR><TR>
+	<TD VAlign=top>template parameters</TD>
+	<TD VAlign=top>class _Sigma    = Type_alphabet&lt;char&gt;,<BR> 
+          class _Tag      = empty_tag,<BR>
+          class Allocator = default_allocator</TD>
+	</TR><TR>
+	  <TD VAlign=top height="22">constructor</TD>
+	  <TD VAlign=top height="22">DFA_tr(unsigned long = 0, Allocator a = Allocator())</TD>
+	</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>File</H3></TD>
+    <TD VAlign=top><a href="sources/dfa_tr.h">dfa_tr.h</a></TD>
+</TR><TR>
+<TD VAlign=top><H3>Structure</H3></TD>
+<TD VAlign=top>This is one of the three arrays <A HREF="DFA.html">DFA</A>. In thes representation, we store the outgoing transitions of a state in an array of couples in Sigma*Q. they are to be used when space memory constraints are strong since they are the least consumming structures.<BR>
+      Structure is the same as <A HREF="DFA_mtf.html">DFA_mtf</A> but here the 
+      heuristic is slightly different: once found, the transition is swapped with 
+      the immediatly preceding one, thus organizing the transitions in decreasing 
+      order of use, this is supposed to be the best heuristic for naturaly decreasing 
+      probabilities. <I>F</I> is a <A HREF="http://www.sgi.com/Technology/STL/bit_vector.html">bit 
+      vector</A>. <BR>
+<CENTER><IMG SRC="images/mtf.jpg"></CENTER></TD>
+</TR><TR>
+<TD VAlign=top><H3>time</H3></TD>
+<TD VAlign=top>Add Remove state: O(1)
+<BR>Addtransition:amortized O(1) 
+<BR><Remove transition: O(c)
+><BR>Access transition: +/- O(c)
+<BR>Iteration on edges: O(c)</TD>
+</TR><TR>
+<TD VAlign=top><H3>Space<H3></h3></h3></TD>
+<TD VAlign=top><IMG src="images/spaceArray.gif"></TD>
+</TR><TR>
+<TD VAlign=top><H3>Use Cases<H3></h3></h3></TD>
+    <TD VAlign=top>Similar to <A HREF="DFA_mtf.html">DFA_mtf</A>. of course, the 
+      two techniques provide a sensitive speed-up only if the probability for 
+      each transition to be accessed are not uiform.</TD>
+</TR></table>
+<hr>
+<p>&nbsp;</p>
+</BODY>
+</HTML>

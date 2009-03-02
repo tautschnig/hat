@@ -1,0 +1,72 @@
+<HTML>
+<HEAD>
+<TITLE>DFA_compact: single vector implementation</TITLE>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000"> 
+    
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+        
+    <td><a href="DFA_tr.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="DFA_default.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/implementation.jpg" width="174" height="58"></td>
+        
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+      </tr>
+    </table>
+ <H1><CENTER> DFA_COMPACT</CENTER></H1>
+<BR>
+<table><TR>
+<TD VAlign=top><H3>Implements</H3></TD>
+<TD VAlign=top><A HREF="DFA.html">DFA</A></TD>
+</TR><TR>
+<TD VAlign=top><H3>Class Specifications</H3></TD>
+<TD VAlign=top>
+	this class makes a read-only (non-editable) but really fast and compact <A HREF="DFA.html">DFA</A> from an other one.<BR>
+	<table><TR>
+	<TD VAlign=top>name</TD>
+	<TD VAlign=top>DFA_compact</TD>
+	</TR><TR>
+	<TD VAlign=top>template parameters</TD>
+	<TD VAlign=top>class DFA,<BR> 
+          	class tag_mapping_object_function = <A HREF="http://www.sgi.com/Technology/STL/identity.html">identity</A>&lt;typename DFA::Tag&gt;,<BR>
+          	class Allocator = default_allocator<BR></TD>
+	</TR><TR>
+	<TD VAlign=top>constructor</TD>
+	<TD VAlign=top>DFA_compact(const DFA &dfa, long opt_value = 0)</TD>
+	</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>File</H3></TD>
+    <TD VAlign=top><a href="sources/dfa_compact.h">dfa_compact.h</a></TD>
+</TR><TR>
+<TD VAlign=top><H3>Structure</H3></TD>
+<TD VAlign=top>This class uses a single vector to store all of its transitions. It stores pairs in (Sigma,Q) and is constructed by copying an already buit DFA. We merge in this vector all lines of the matrix representation, taking advantage of the unused cells of preceding lines. States are given a new name: an integer designating the first cell of the transitions which are retrieved by adding to this integer an offset corresponding to the transition letter.  <I>F</I> is a <A HREF="http://www.sgi.com/Technology/STL/bit_vector.html">bit vector</A>.
+<I>Watch out: a <B>DFA_compact</B> is a <B>read-only</B> automaton because of its particular structure.
+<BR>
+<CENTER><IMG SRC="images/compact.jpg"></CENTER></i></TD>
+</TR><TR>
+<TD VAlign=top><H3>time</H3></TD>
+<TD VAlign=top>Add/Remove state: <I>not Supported</I>
+<BR>Add/Remove transitions: <I>not supported</I>
+<BR>Access transition: O(1)
+<BR>Iteration on edges: O(Sigma)</TD>
+</TR><TR>
+<TD VAlign=top><H3>Space<H3></h3></h3></TD>
+<TD VAlign=top><IMG src="images/spaceCompact.gif"></TD>
+</TR><TR>
+<TD VAlign=top><H3>Use Cases<H3></h3></h3></TD>
+<TD VAlign=top>As we can see in <A HREF="DFA_matrix.html">DFA_matrix</A>, the resulting matrix is often very sparse, hence the idea to reuse the empty cells to save memory space. Like matrix representation, it requires that a mapping from Sigma to integers exists and iteration on edge should be avoided on large alphabets.<BR>
+Compacting prcess, to be efficient, needs an average context size lower than the alphabet size. Moreover, the more the transitions are unevenly spread, the better. The drawback is major: a compact representation do not support side effect operations and thus is often used in static dictionnary implementation.</TD>
+</TR></table>
+<hr>
+<p>&nbsp;</p>
+</BODY>
+</HTML>

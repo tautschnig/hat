@@ -1,0 +1,252 @@
+<!doctype html public "-//w3c//dtd html 4.0 transitional//en">
+<html>
+<head>
+   <title>union</title>
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#0000EE" vlink="#551A8B" alink="#FF0000">
+
+<table BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH="100%" BACKGROUND="backgrounds/header.JPG" >
+  <tr>
+    <td><a href="vcg.html"><img SRC="images/previous.JPG" ALT="previous" BORDER=0 height=58 width=58></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="intersection.html"><img SRC="images/next.JPG" ALT="next" BORDER=0 height=58 width=58></a></td>
+
+<td>
+      <div align=right><a href="index.html"><img src="images/Astl_home.JPG" alt="ASTL home" border=0 height=58 width=58></a><a href="http://www.sgi.com/Technology/STL/"><img SRC="images/stl_home.gif" ALT="STL home" BORDER=1 height=54 width=54></a></div>
+</td>
+</tr>
+
+<tr>
+    <td><img SRC="images/algorithm.jpg" height=58 width=174></td>
+
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+</tr>
+</table>
+
+<center>
+<h1>
+astl_union</h1></center>
+
+<h3>
+Prototype</h3>
+
+<p>template &lt;class <a href="DFA.html">DFA1</a>,class <a href="DFA.html">DFA2</a>,class 
+  <a href="DFA.html">DFA3</a>&gt;&nbsp;<br>
+  void 
+  astl_union(DFA1 &fa1, DFA2 &fa2, DFA3 &result); </p>
+<h3>Description</h3>
+Computes the union of <i>fa1</i> and <i>fa2</i> into <i>result</i>..<br>
+<h3>Definition</h3> 
+Defined in <a href="sources/set_operation.h">set_operation.h</a>. <br>
+<h3>
+Requirements on types</h3>
+<ul>
+  <li>DFA1, DFA2 and DFA3 are models of <a href="DFA.html">DFA</a>. 
+</ul>
+<h3>Preconditions </h3>
+None
+<h3>Example<br>
+</h3>
+
+<table BORDER WIDTH="98%" >
+  <tr> 
+    <td WIDTH="75%"> 
+      <center>
+        <b>CODE</b> 
+      </center>
+    </td>
+  </tr>
+  <tr> 
+    <td WIDTH="75%"> 
+      <p>#include &lt;<a href="sources/tag.h">tag.h</a>> <br>
+        #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>> <br>
+        #include &lt;<a href="sources/alphabet.h">alphabet.h</a>> <br>
+        #include &lt;iostream.h><br>
+        #include &lt;<a href="sources/language.h">language.h</a>&gt;<br>
+        #include &lt;<a href="sources/minimize.h">minimize.h</a>&gt;<br>
+        #include &lt;<a href="sources/astl_tree.h">astl_tree.h</a>&gt;<br>
+        #include &lt;<a href="sources/vcg.h">vcg.h</a>&gt;<br>
+        #include &lt;<a href="sources/set_operation.h">set_operation.h</a>&gt;<br>
+      </p>
+      <p>main()&nbsp; <br>
+        { <br>
+        <font color="#CC0000">//specifies the types</font><br>
+        typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="range_alphabet.html">Range_alphabet</a>&lt;char,'a','g'>,<a href="minimization_tag.html">minimization_tag</a>> 
+        DFA_type; <br>
+        typedef<a href="http://www.sgi.com/Technology/STL/istream_iterator.html"> 
+        istream_iterator</a>&lt;<a href="http://www.sgi.com/Technology/STL/Vector.html">vector</a>&lt;typename 
+        DFA_type::Alphabet&gt; &gt; Entry;<br>
+      <p><br>
+        <font color="#CC0000">//initialising the DFA, empty</font><br>
+        DFA_type dfa1;<br>
+        DFA_type dfa2;<br>
+        DFA_type res;<br>
+      <p><br>
+        <font color="#CC0000">//declaring streams</font><br>
+        ifstream dico1,dico2; <br>
+        ofstream vcg1,vcg2,vcgRes; 
+      <p> <font color="#CC0000">//first DFA</font><br>
+        <font color="#990000">cout&lt;&lt;"first DFA"&lt;&lt;endl; </font><br>
+        dico1.open("dico1"); <br>
+        tree_build(dfa1,Entry(dico1),Entry()); <br>
+        acyclic_minimization(dfa1); <br>
+        language(dfa1,ostream_iterator&lt;DFA_type::Alphabet&gt;(cout)); <br>
+        vcg1.open("Udfa1.vcg",ios::out | ios::trunc);<br>
+        vcg(dfa1,"First DFA",vcg1); <br>
+        dico1.close();<br>
+        vcg1.close(); <br>
+        <font color="#990000">cout&lt;&lt;endl;</font>
+      <p> <font color="#CC0000">//second DFA </font><br>
+        <font color="#990000">cout&lt;&lt;"second DFA"&lt;&lt;endl; </font><br>
+        dico2.open("dico2"); <br>
+        tree_build(dfa2,Entry(dico2),Entry()); <br>
+        acyclic_minimization(dfa2); <br>
+        language(dfa2,ostream_iterator&lt;DFA_type::Alphabet&gt;(cout)); <br>
+        vcg2.open("Udfa2.vcg",ios::out | ios::trunc);<br>
+        vcg(dfa2,"Second DFA",vcg2); <br>
+        dico2.close(); <br>
+        vcg2.close(); <br>
+        <font color="#990000">cout&lt;&lt;endl; </font>
+      <p><font color="#CC0000">//Union DFA </font><br>
+        <font color="#990000">cout&lt;&lt;"now: UNION"&lt;&lt;endl; </font><br>
+        <b><font size="+1">astl_union(dfa1,dfa2,res);</font></b> <br>
+        language(res,ostream_iterator&lt;DFA_type::Alphabet&gt;(cout)); <br>
+        vcgRes.open("URes.vcg",ios::out | ios::trunc); <br>
+        vcg(res,"UNION",vcgRes); <br>
+        vcgRes.close(); <br>
+        <font color="#990000">cout&lt;&lt;endl; </font><br>
+        <br>
+        }&nbsp; 
+    </td>
+  </tr>
+  <tr> 
+    <td WIDTH="75%"> 
+      <div align="center"><b>REFORMATED OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td WIDTH="75%"> 
+      <div align="center"> 
+        <table width="100%" border="1" height="100%">
+          <tr> 
+            <td> 
+              <div align="center"><a href="images/dfa1.gif">first DFA</a></div>
+            </td>
+            <td> 
+              <div align="center"><a href="images/dfa2.gif">second DFA</a></div>
+            </td>
+            <td> 
+              <div align="center"><a href="images/union.gif">UNION</a></div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">game</div>
+            </td>
+            <td> 
+              <div align="center">game</div>
+            </td>
+            <td> 
+              <div align="center">game</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">ghost</div>
+            </td>
+            <td> 
+              <div align="center">ghost</div>
+            </td>
+            <td> 
+              <div align="center">ghost</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">&nbsp;&nbsp;</div>
+            </td>
+            <td> 
+              <div align="center">host</div>
+            </td>
+            <td> 
+              <div align="center">host</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">master</div>
+            </td>
+            <td> 
+              <div align="center">&nbsp;</div>
+            </td>
+            <td> 
+              <div align="center">master</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">monster</div>
+            </td>
+            <td> 
+              <div align="center">&nbsp;</div>
+            </td>
+            <td> 
+              <div align="center">monster</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">role</div>
+            </td>
+            <td> 
+              <div align="center">role</div>
+            </td>
+            <td> 
+              <div align="center">role</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">&nbsp;</div>
+            </td>
+            <td> 
+              <div align="center">ronin</div>
+            </td>
+            <td> 
+              <div align="center">ronin</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">rotten</div>
+            </td>
+            <td> 
+              <div align="center">&nbsp;</div>
+            </td>
+            <td> 
+              <div align="center">rotten</div>
+            </td>
+          </tr>
+          <tr> 
+            <td> 
+              <div align="center">&nbsp;</div>
+            </td>
+            <td> 
+              <div align="center">samurai</div>
+            </td>
+            <td> 
+              <div align="center">samurai</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </td>
+  </tr>
+</table>
+<h3> Notes <BR>
+</h3><h3>
+See also</h3>
+<a href="intersection.html">intersection</a>, <a href="sym_diff.html">symetrical 
+difference</a><br>
+<hr>
+</body></html>

@@ -1,0 +1,96 @@
+<HTML>
+<Head>
+<Title>hash algorithm</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="sym_diff.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="determinize.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<H1 align="center">Hash</H1>
+<p>&nbsp;</p>
+<h3>Prototype</h3>
+<pre>
+template &lt;class <a href="DFA.html">DFA</a>&gt; 
+unsigned long hash(const DFA &A);
+</pre>
+<h3>Description</h3>
+Counts the number of word reconized by <I>A</I>. 
+<h3>Definition</h3>
+Defined in <a href="sources/Hash.h">hash.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI>DFA is a model of <a href="DFA.html">DFA</a> . 
+</UL>
+<h3>Preconditions</h3>
+<ul>
+  <li>DFA::Tag implements <B>unsigned long&amp; hash()</B> 
+  <li>A must be acyclic <B>.</B>
+</ul>
+<h3>Example</h3>
+<table width="100%" border="1">
+  <tr>
+    <td width="67%"> 
+      <div align="center"><b>CODE</b></div>
+    </td>
+    <td width="33%"> 
+      <div align="center"><b>OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td width="67%">#include &lt;<A href="sources/dfa_matrix.h">dfa_matrix.h</A>&gt;<BR>
+      #include &lt;<A href="sources/astl_tree.h">astl_tree.h</A>&gt;<BR>
+      #include &lt;<A href="sources/Hash.h">hash.h</A>&gt; 
+      <P>class H_<A href="tag.html">tag</A><BR>
+        {<BR>
+        public:<BR>
+        unsigned long _H;<BR>
+        H_tag():_H(0)<BR>
+        {}<BR>
+        unsigned long&amp; hash() {return _H;}<BR>
+        };</P>
+      <P>main()<BR>
+        {<BR>
+        typedef <A href="DFA_matrix.html">DFA_matrix</A>&lt;<A href="type_alphabet.html">Type_alphabet</A>&lt;char&gt;, 
+        H_tag &gt; DFA_type;<BR>
+        typedef istream_iterator&lt;vector&lt;typename DFA_type::Alphabet&gt; 
+        &gt; Entry;<BR>
+        DFA_type dfa;<BR>
+        <FONT color="#990000">cout&lt;&lt;&quot;enter words (return to separe, 
+        ctr-D to end)&quot;&lt;&lt;endl;</FONT><BR>
+        tree_build(dfa,Entry(cin),Entry());<BR>
+        <FONT color="#990000">cout&lt;&lt;&quot;number of words reconized by your 
+        DFA&quot;&lt;&lt;endl;</FONT><BR>
+        <FONT color="#990000">cout&lt;&lt;</FONT><FONT size="+2"><B><FONT size="+1">hash(dfa)</FONT></B></FONT><FONT color="#990000">&lt;&lt;endl;</FONT><BR>
+        }</P>
+    </td>
+    <td width="33%"> 
+      <p><FONT size="+1"># ./Hash<BR>
+        enter words (return to separe, ctr-D to end)<BR>
+        <FONT color="#009900">ASTL<BR>
+        automaton<BR>
+        stl<BR>
+        template<BR>
+        generic<BR>
+        mice</FONT><BR>
+        number of words reconized by your DFA<BR>
+        6</FONT></p>
+      </td>
+  </tr>
+</table>
+<h3>Notes</h3>
+<h3>See also</h3>
+<HR>
+</BODY>
+</HTML> 

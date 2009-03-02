@@ -1,0 +1,124 @@
+<HTML>
+<Head>
+<Title>language algorithm</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="copy_depth.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="is_in.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<H1 align="center">Language</H1>
+<p>&nbsp;</p>
+<h3>Prototype</h3>
+<pre>
+template &lt;class <a href="DFA.html">DFA</a>, class <a href="http://www.sgi.com/Technology/STL/output_iterator.html">OutputIterator</a>&gt; 
+void language(const DFA &A, OutputIterator out, const typename DFA::Alphabet &separator ='\n');
+</pre>
+<h3>Description</h3>
+Conputes the reconized language of <i>A</i>, and writes it through out with<i> 
+separator </i>between words . 
+<h3>Definition</h3>
+Defined in <a href="sources/language.h">langage.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI>DFA is a model of <a href="DFA.html">DFA</a> . 
+  <LI>OutputIterator is a model of <a href="http://www.sgi.com/Technology/STL/output_iterator.html">OutputIterator</a>. 
+</UL>
+<h3>Preconditions</h3>
+<ul>
+  <li>OutputIterator::value_type == DFA::Alphabet. 
+  <li>separator type == DFA::Alphabet. 
+</ul>
+<h3>Example</h3>
+<table width="100%" border="1">
+  <tr>
+    <td width="75%"> 
+      <div align="center"><b>CODE</b></div>
+    </td>
+    <td width="25%"> 
+      <div align="center"><b>OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td width="75%"> #include &lt;<a href="sources/tag.h">tag.h</a>&gt;<br>
+          #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>&gt;<br>
+          #include &lt;<a href="sources/alphabet.h">alphabet.h</a>&gt;<br>
+          #include &lt;<a href="sources/language.h">language.h</a>&gt; <br>
+          #include &lt;iterator&gt;<br>
+          #include &lt;iostream.h&gt;<br>
+          <br>
+          <font color="#CC0000">//code corresponding to the <a href="DFA.html"><font color="#660000">DFA 
+          example</font></a>, without <br>
+          //the 10 to 8 transition, in order to avoid cyclicity<br>
+          <br>
+          </font> main() <br>
+          {<br>
+          <font color="#CC0000">//spécifie the type of the <a href="DFA.html"><font color="#990000">DFA</font></a></font><br>
+      typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="range_alphabet.html">Range_alphabet</a>&lt;char,'a','g'&gt;,<a href="tag.html">default_tag</a>&gt; 
+      DFA_type;<br>
+          <font color="#CC0000"><br>
+          //initialising the <a href="DFA.html"><font color="#990000">DFA</font></a>, 
+          empty</font> <br>
+          DFA_type dfa;<br>
+          <br>
+          <font color="#CC0000">//creating and adding the states </font> <br>
+          DFA_type::State s[11]; <br>
+          for(int i=1;i<=10;i++) <br>
+          s[i]=dfa.new_state(); <font color="#CC0000"><br>
+          <br>
+          //setting the transitions </font> <br>
+          dfa.set_trans(s[1],'a',s[2]); <br>
+          dfa.set_trans(s[1],'b',s[3]); <br>
+          dfa.set_trans(s[2],'f',s[4]); <br>
+          dfa.set_trans(s[2],'b',s[5]); <br>
+          dfa.set_trans(s[3],'c',s[6]); <br>
+          dfa.set_trans(s[4],'g',s[7]); <br>
+          dfa.set_trans(s[4],'e',s[9]); <br>
+          dfa.set_trans(s[5],'g',s[8]); <br>
+          dfa.set_trans(s[6],'b',s[5]); <br>
+          dfa.set_trans(s[6],'d',s[8]); <br>
+          dfa.set_trans(s[6],'e',s[10]); <br>
+          dfa.set_trans(s[8],'d',s[10]);<br>
+          <br>
+          <font color="#CC0000">//declaring initial and finals states...VERY IMPORTANT...</font> 
+          <br>
+          dfa.initial(s[1]); <br>
+          dfa.final(s[5])=true; <br>
+          dfa.final(s[9])=true; <br>
+          dfa.final(s[10])=true; <font color="#CC0000"><br>
+          <br>
+      //writing the language on the standart output </font> <font color="#330033"><i><b><br>
+      </b></i><b><font size="+1">language(dfa,<a href="http://www.sgi.com/Technology/STL/ostream_iterator.html">ostream_iterator&lt;DFA_type::alphabet&gt;</a>(cout)); 
+      </font></b></font> <br>
+          } 
+    </td>
+    <td width="25%"> 
+      <p><font size="+1"># ./language<br>
+        ab <br>
+        abgd <br>
+        afe <br>
+        bcb <br>
+        bcbgd <br>
+        bcdd <br>
+        bce</font></p>
+      </td>
+  </tr>
+</table>
+<h3>Notes</h3>
+<p>Should the DFA not be Acyclic, the output would have no end.</p>
+<h3>See also</h3>
+<p><a href="algo_tag.html">tag algorithm</a>, <a href="is_in.html">is_in</a> </p>
+<HR>
+</BODY>
+</HTML> 

@@ -1,0 +1,200 @@
+<HTML>
+<Head>
+<Title>nfa: write ascii</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="determinize.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<h1 align="center"> NFA ascii write </h1>
+<h3>&nbsp;</h3>
+<h3>Prototype</h3>
+<pre>
+template &lt;class <a href="NFA.html">NFA</a>&gt; 
+void nfa_ascii_write(const NFA&amp; nfa, ostream&amp; out);
+</pre>                   
+<h3>Description</h3>
+<p>Write <i>nfa </i>to <i>out</i> in the following file format:</p>
+<table width="90%">
+  <tr> 
+    <td> 
+      <div align="left">state count</div>
+    </td>
+    <td> 
+      <div align="center"></div>
+    </td>
+    <td> 
+      <div align="center"></div>
+    </td>
+    <td> 
+      <div align="center"></div>
+    </td>
+  </tr>
+  <tr> 
+    <td> 
+      <div align="left">initial_state</div>
+    </td>
+    <td> 
+      <div align="center"></div>
+    </td>
+    <td> 
+      <div align="center"></div>
+    </td>
+    <td> 
+      <div align="center"></div>
+    </td>
+  </tr>
+  <tr> 
+    <td> 
+      <div align="left">nb initial states</div>
+    </td>
+    <td> 
+      <div align="center">i_state 1</div>
+    </td>
+    <td> 
+      <div align="center">i_state 2</div>
+    </td>
+    <td> 
+      <div align="center"> ...</div>
+    </td>
+  </tr>
+  <tr> 
+    <td> 
+      <div align="left">nb transitions state 1</div>
+    </td>
+    <td> 
+      <div align="center">tag </div>
+    </td>
+    <td> 
+      <div align="center">letter state </div>
+    </td>
+    <td> 
+      <div align="center">letter state ...</div>
+    </td>
+  </tr>
+  <tr> 
+    <td> 
+      <div align="left">nb transitions state 2</div>
+    </td>
+    <td> 
+      <div align="center">tag </div>
+    </td>
+    <td> 
+      <div align="center">letter state </div>
+    </td>
+    <td> 
+      <div align="center">letter state ...</div>
+    </td>
+  </tr>
+  <tr> 
+    <td> 
+      <div align="left">...</div>
+    </td>
+    <td> 
+      <div align="center">...</div>
+    </td>
+    <td> 
+      <div align="center">...</div>
+    </td>
+    <td> 
+      <div align="center">...</div>
+    </td>
+  </tr>
+</table>
+<p>&nbsp;</p><h3>Definition</h3>
+Defined in <a href="sources/falgo_stream.h">falgo_stream.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI> NFA is a model of <a href="NFA.html">NFA</a> . 
+</UL>
+<h3>Preconditions</h3>
+<p>ostream&amp; &lt;&lt; const NFA::Tag&amp; must be defined.</p>
+<h3>Example</h3>
+<!--
+<table width="100%" border="1">
+  <tr> 
+    <td width="75%"> 
+      <div align="center"><b>CODE</b></div>
+    </td>
+    <td width="25%"> 
+      <div align="center"><b>OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td width="75%"> 
+      <p>#include &lt;<a href="sources/tag.h">tag.h</a>&gt;<br>
+        #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>&gt;<br>
+        #include &lt;<a href="sources/alphabet.h">alphabet.h</a>&gt;<br>
+        #include &lt;<a href="sources/language.h">language.h</a>&gt;<br>
+        #include &lt;<a href="sources/astl_tree.h">astl_tree.h</a>&gt;<br>
+        #include &lt;<a href="sources/minimize.h">minimize.h</a>&gt;<br>
+        <font color="#CC0000"><br>
+        <br>
+        </font> main() <br>
+        {<br>
+        <font color="#CC0000">//spécifie the type of the <a href="DFA.html"><font color="#990000">DFA</font></a></font><br>
+        typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="type_alphabet.html">Type_alphabet</a>&lt;char&gt; 
+        &gt; DFA_type;<br>
+        typedef<a href="http://www.sgi.com/Technology/STL/istream_iterator.html"> 
+        istream_iterator</a>&lt;<a href="http://www.sgi.com/Technology/STL/Vector.html">vector</a>&lt;typename 
+        DFA_type::alphabet&gt; &gt; Entry;<br>
+        <font color="#CC0000"><br>
+        //initialising the <a href="DFA.html"><font color="#990000">DFA</font></a>, 
+        empty</font> <br>
+        DFA_type dfa;<br>
+        <br>
+        <font color="#CC0000">//creating states and transitions</font> . . .<br>
+        <i>cout&lt;&lt;"enter words (return to separe, ctr-D to end)"&lt;&lt;endl; 
+        </i> tree_build(dfa,Entry(cin),Entry());<br>
+        <br>
+        <font color="#CC0000">//writing the language on the standart output </font><br>
+        <i>cout&lt;&lt;"words reconized by your DFA"&lt;&lt;endl; </i><br>
+        language(dfa,<a href="http://www.sgi.com/Technology/STL/ostream_iterator.html">ostream_it</a>(cout)); 
+        <br>
+        <br>
+        } <br>
+      </p>
+      </td>
+    <td width="25%"> 
+      <p><b># ./tree<br>
+        <i>enter words (return to separe, ctr-D to end)</i><br>
+        <font color="#00CC00">stl <br>
+        astl <br>
+        template <br>
+        iterator <br>
+        input iterator <br>
+        container <br>
+        function <br>
+        function object <br>
+        functor </font><br>
+        <i>words reconized by your DFA </i><br>
+        astl <br>
+        container<br>
+        function <br>
+        function object<br>
+        functor <br>
+        input iterator <br>
+        iterator <br>
+        stl <br>
+        template</b></p>
+    </td>
+  </tr>
+</table>
+-->
+<h3>Notes</h3>
+<h3>See also</h3>
+<HR>
+</BODY>
+</HTML> 

@@ -1,0 +1,76 @@
+<HTML>
+<HEAD>
+<TITLE>NFA_mmap: multimap implementation</TITLE>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000"> 
+<H1><CENTER>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="NFA_matrix.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="Edges.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/implementation.jpg" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+    NFA multimap
+</CENTER></H1>
+<BR>
+<table><TR>
+<TD VAlign=top><H3>Implements</H3></TD>
+<TD VAlign=top><A HREF="NFA.html">NFA</A></TD>
+</TR><TR>
+<TD VAlign=top><H3>Class Specifications</H3></TD>
+<TD VAlign=top>
+	<table><TR>
+	<TD VAlign=top>name</TD>
+	<TD VAlign=top>NFA_mmap</TD>
+	</TR><TR>
+	<TD VAlign=top>template parameters</TD>
+	<TD VAlign=top>class _Sigma    = Type_alphabet&lt;char&gt;,<BR> 
+          	class _Tag      = empty_tag,<BR>
+          	class Allocator = default_allocator</TD>
+	</TR><TR>
+	<TD VAlign=top>constructor</TD>
+	<TD VAlign=top>NFA_mmap(unsigned long n = 0, Allocator a = Allocator())</TD>
+	</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>File</H3></TD>
+    <TD VAlign=top><a href="sources/nfa_mmap.h">nfa_mmap.h</a></TD>
+</TR><TR>
+<TD VAlign=top><H3>Structure</H3></TD>
+<TD VAlign=top>Each state is associated to a <A HREF="http://www.sgi.com/Technology/STL/">STL</A> standard <A HREF="http://www.sgi.com/Technology/STL/Multimap.html">multimap</A> with <B>key-type</B> <IMG src="images/sigma.gif"> and <B>value_type</B> (<IMG src="images/sigma.gif">,Q).<I>F</I> is a <A HREF="http://www.sgi.com/Technology/STL/bit_vector.html">bit vector</A>.
+</TR><TR>
+<TD VAlign=top><H3>time</H3></TD>
+<TD VAlign=top>
+<table><TR>
+<TD>Add state:</TD><TD>O(1)</TD>
+</TR><TR>
+<TD>Remove state:</TD><TD>O(c)</TD>
+</TR><TR>
+<TD>Add transitions:</TD><TD>log2(degre)</TD>
+</TR><TR>
+<TD>Remove transition:</TD><TD>O(xc) (xc=extended context xc(q,'a'))</TD>
+</TR><TR>
+<TD>Access transition:</TD><TD>O(1)</TD>
+</TR><TR>
+<TD>Iteration on edges:</TD><TD><IMG src="images/sigmaComp.gif"></TD>
+</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>Space<H3></h3></h3></TD>
+<TD VAlign=top>+Qt</TD>
+</TR><TR>
+<TD VAlign=top><H3>Use Cases<H3></h3></h3></TD>
+<TD VAlign=top>same as <A HREF="DFA_map.html">DFA_map</A>, but for a <A HREF="NFA.html">NFA</A> <TD>
+</TR></table>
+<hr>
+<p>&nbsp;</p>
+</BODY>
+</HTML>

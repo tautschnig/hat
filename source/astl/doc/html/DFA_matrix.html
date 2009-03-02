@@ -1,0 +1,69 @@
+<HTML>
+<HEAD>
+<TITLE>DFA_matrix: implementation with a matrix</TITLE>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000"> 
+<CENTER>   <H1>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="DFA.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="DFA_map.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/implementation.jpg" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+ DFA_matrix</H1>
+</CENTER>
+<BR>
+<table>
+<TR>
+<TD VAlign=top><H3>Implements</H3></TD>
+<TD VAlign=top><A HREF="DFA.html">DFA</A></TD>
+</TR><TR>
+<TD VAlign=top><H3>Class Specifications</H3></TD>
+<TD VAlign=top>
+	<table><TR>
+	<TD VAlign=top>name</TD>
+	<TD VAlign=top>DFA_matrix</TD>
+	</TR><TR>
+	<TD VAlign=top>template parameters</TD>
+	<TD VAlign=top>class _Sigma    = Type_alphabet&lt;char&gt;,<BR> 
+          class _Tag      = empty_tag,<BR>
+          <I>ifndef WIN32 class Allocator = default_allocator</I></TD>
+	</TR><TR>
+	<TD VAlign=top>constructor</TD>
+	<TD VAlign=top>WIN32:<BR>
+		DFA_matrix(unsigned long = 0)<BR>
+		else:<BR>
+		DFA_matrix(unsigned long = 0, Allocator a = Allocator())</TD>
+	</TR></table>
+</TD>
+</TR><TR>
+<TD VAlign=top><H3>File</H3></TD>
+    <TD VAlign=top><a href="sources/dfa_matrix.h">dfa_matrix.h</a></TD>
+</TR><TR>
+<TD VAlign=top><H3>Structure</H3></TD>
+<TD VAlign=top>It is the most natural way to implement the set of transitions. It makes use of a (number of states * size of Sigma) matrix built from a container of pointers to pair of tag and vector of size |Sigma| holding aims of a particular state. <I>F</I> is a <A HREF="http://www.sgi.com/Technology/STL/bit_vector.html">bit vector</A>.<BR>
+<CENTER><IMG SRC="images/matrix.jpg"></CENTER></TD>
+</TR><TR>
+<TD VAlign=top><H3>time</H3></TD>
+<TD VAlign=top>Add state: amortized <IMG src="images/constComplexity.jpg"><BR>Remove state: <IMG src="images/constComplexity.jpg"><BR>Add/Remove/Access transition:<IMG src="images/constComplexity.jpg"><BR>Iteration on edges: <IMG src="images/sigmaComp.gif"></TD>
+</TR><TR>
+<TD VAlign=top><H3>Space<H3></h3></h3></TD>
+<TD VAlign=top><IMG src="images/spaceMatrix.gif"></TD>
+</TR><TR>
+<TD VAlign=top><H3>Use Cases<H3></h3></h3></TD>
+<TD VAlign=top>This is the fastest data structure except for the edges traversal. All operations are processed in constant time. On the other hand, it demands O(Q*Sigma) memory space which is particularly inefficient on big automata with large alphabets. Moreover, it requires a finite alphabet, a mapping from Sigma to integers and a dense matrix to avoid memory space waste.
+Typical use of this class are pattern matching and regular expressions implementations where automata keep relativel small and fast retrieval of transitions is crucial.
+It is not recommended to use it when iteration on the outgoing transitions of states is intensively used since it is in O(Sigma) time, unless the matrix is dense.</TD>
+</TR></table>
+<hr>
+
+</BODY>
+</HTML>

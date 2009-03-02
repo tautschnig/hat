@@ -1,0 +1,139 @@
+<HTML>
+<Head>
+<Title>acyclic minimization</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="Edges.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="copy_breadth.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<h1 align="center"> Acyclic_minimization </h1>
+<h3>&nbsp;</h3>
+<h3>Prototype</h3>
+<pre>
+template &lt;class <a href="DFA.html">DFA</a>&gt; 
+void acyclic_minimization(DFA&amp; A);
+</pre>                   
+<h3>Description</h3>
+<p>Minimize A by identifying and fusionning its equivalents states.</p>
+<h3>Definition</h3>
+Defined in <a href="sources/minimize.h">minimize.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI> DFA is a model of <a href="DFA.html">DFA</a> .
+  <LI>DFA::Tag is compatible with <A href="minimization_tag.html">minimization_tag</A> 
+    .
+</UL>
+<h3>Preconditions</h3>
+<p>A must be <b>acyclic</b>, which mean that no path starting from a given state 
+  ever encounter that state again.</p>
+<h3>Example</h3>
+<table width="100%" border="1">
+  <tr> 
+    <td width="73%"> 
+      <div align="center"><b>CODE</b></div>
+    </td>
+    <td width="27%"> 
+      <div align="center"><b>OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td width="73%"> 
+      <p>#include &lt;<a href="sources/tag.h">tag.h</a>&gt;<br>
+        #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>&gt;<br>
+        #include &lt;<a href="sources/alphabet.h">alphabet.h</a>&gt;<br>
+        #include &lt;<a href="sources/language.h">language.h</a>&gt;<br>
+        #include &lt;<a href="sources/astl_tree.h">astl_tree.h</a>&gt;<br>
+        #include &lt;<a href="sources/minimize.h">minimize.h</a>&gt;<br>
+        <font color="#CC0000"><br>
+        <br>
+        </font> main() <br>
+        {<br>
+        <br>
+        <font color="#CC0000">//spécifie the type of the <a href="DFA.html"><font color="#990000">DFA</font></a></font><br>
+        typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="type_alphabet.html">Type_alphabet</a>&lt;char&gt;,minimization_tag 
+        &gt; DFA_type;<br>
+        typedef<a href="http://www.sgi.com/Technology/STL/istream_iterator.html"> 
+        istream_iterator</a>&lt;<a href="http://www.sgi.com/Technology/STL/Vector.html">vector</a>&lt;typename 
+        DFA_type::Alphabet&gt; &gt; Entry;<br>
+        <font color="#CC0000"><br>
+        //initialising the <a href="DFA.html"><font color="#990000">DFA</font></a>, 
+        empty</font> <br>
+        DFA_type dfa;<br>
+        <br>
+        <font color="#CC0000">//creating states and transitions</font> . . .<br>
+        <i>cout&lt;&lt;"enter words (return to separe, ctr-D to end)"&lt;&lt;endl; 
+        </i> tree_build(dfa,Entry(cin),Entry());<br>
+        <br>
+        <font color="#CC0000">//writing the language on the standart output </font><br>
+        <i>cout&lt;&lt;"words reconized by your DFA"&lt;&lt;endl; </i><br>
+        language(dfa,<a href="http://www.sgi.com/Technology/STL/ostream_iterator.html">ostream_iterator&lt;DFA_type::Alphabet&gt;</a>(cout)); 
+        <br>
+        <i>cout&lt;&lt;"nombre d'etats:"&lt;&lt;dfa.state_count()&lt;&lt;endl;</i><br>
+        <br>
+        <font color="#CC0000">//minimizing</font><br>
+        <i>cout&lt;&lt;"now minimizing"&lt;&lt;endl;</i><br>
+        <b><font size="+1">acyclic_minimization(dfa);</font></b><br>
+        <i>cout&lt;&lt;"nombre d'etats:"&lt;&lt;dfa.state_count()&lt;&lt;endl;</i><br>
+        <br>
+        <font color="#CC0000">//rewritting the language (to ensure equivalence)</font><br>
+        <i>cout&lt;&lt;"language...again..."&lt;&lt;endl; </i><br>
+        language(dfa,<a href="http://www.sgi.com/Technology/STL/ostream_iterator.html">ostream_iterator&lt;DFA_type::Alphabet&gt;</a>(cout));<br>
+        <br>
+        } <br>
+      </p>
+      </td>
+    <td width="27%"> 
+      <p><B># ./minimize <BR>
+        <FONT color="#000000">enter words (return to separe, ctr-D to end)</FONT><BR>
+        <FONT color="#00CC00">stl<BR>
+        astl<BR>
+        template<BR>
+        iterator<BR>
+        input iterator<BR>
+        container<BR>
+        function<BR>
+        function object<BR>
+        functor</FONT><BR>
+        words reconized by your DFA<BR>
+        astl<BR>
+        container<BR>
+        function<BR>
+        function object<BR>
+        functor<BR>
+        input iterator<BR>
+        iterator<BR>
+        stl<BR>
+        template<BR>
+        nombre d'etats:63<BR>
+        now minimizing<BR>
+        nombre d'etats:46<BR>
+        language...again...<BR>
+        astl<BR>
+        container<BR>
+        function<BR>
+        function object<BR>
+        functor<BR>
+        input iterator<BR>
+        iterator<BR>
+        stl<BR>
+        template </B></p>
+      </td>
+  </tr>
+</table>
+<h3>Notes</h3>
+<h3>See also</h3>
+<HR>
+</BODY>
+</HTML> 

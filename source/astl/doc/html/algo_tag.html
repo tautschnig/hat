@@ -1,0 +1,48 @@
+<HTML>
+<Head>
+<Title>algorithm "tag"</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="is_in.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="tree_build.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<H1 align="center">tag algorithm</H1>
+
+<p>&nbsp;</p><h3>Prototype</h3>
+<pre>
+template &lt;class <a href="DFA.html">DFA</a>, class <a href="http://www.sgi.com/Technology/STL/input_iterator.html">InputIterator</a>&gt; 
+<a href="http://www.sgi.com/Technology/STL/pair.html">pair</a>&lt;bool, typename DFA::Tag&gt; tag(const DFA &dfa, InputIterator start, InputIterator finish);
+</pre>                   
+<h3>Description</h3>
+Returns the tag associated with a word. More precisely, returns (true, Tag) if 
+the word is found and (false, Tag()) otherwise. 
+<h3>Definition</h3>
+Defined in <a href="sources/language.h">language.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI> DFA is a model of <a href="DFA.html">DFA</a> 
+  <LI>InputIterator is a model of <a href="http://www.sgi.com/Technology/STL/input_iterator.html">InputIterator</a> 
+    . 
+</UL>
+<h3>Preconditions</h3>
+InputIterator::value_type == DFA::Alphabet
+<h3>Example</h3>
+<pre>&nbsp;
+</pre>
+<h3>Notes</h3>
+<h3>See also</h3>
+<HR>
+</BODY>
+</HTML> 

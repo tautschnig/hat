@@ -1,0 +1,367 @@
+<HTML>
+<Head>
+<Title>Automaton</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="minimization_tag.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="DFA.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/concept.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<H1 align="center">Automaton</H1>
+
+<h3>description</h3>
+An automata could be defined as an object that stores words. It is a set of states, which can store informations in <A HREF="tag.html">tags</A>, and transitions, which are labelled with element of a <A HREF="sigma.html">Sigma</A>, linking states together. The two most basic informations about states are their finality (ie:inital and/or final, or none), a valid word being defined by the path between an initial and a final state.<BR> 
+ASTL automata only provide support for the most basic operations, all algorithms being implemented outside the automaton classes, thus alllowing maximum flexibility. 
+<BR><BR>
+Schema: the abstract automaton
+<BR>
+<CENTER><IMG SRC="images/automaton.jpg"></CENTER>
+<P>
+<h3>refines</h3>
+None, but this is a concept parallel to <A HREF://www.sgi.com/Technical/STL/Container.html>container</A>
+<BR>
+<h3>associated types</h3>
+<A name="Types"></A>
+<Table border><TR>
+<TD VAlign=top><B>type</B></TD>
+<TD VAlign=top><tt><B>identity</B></tt></TD>
+<TD VAlign=top><B>description</B></TD>
+</TR><TR>
+<TD VAlign=top><A HREF="sigma.html">Sigma</A></TD>
+<TD VAlign=top><tt>X::Sigma</tt></TD>
+<TD VAlign=top>The user defined type <A HREF="sigma.html">Sigma</A>, set of the transitions possible labels</TD>
+</TR><TR>
+<TD VAlign=top><A HREF="alphabet.html">Alphabet</a></TD>
+<TD VAlign=top><tt>X::Alphabet</tt></TD>
+<TD VAlign=top>also X::Sigma::Alphabet, the user defined type used for transitions labels (ie:type of the Sigma elements)</TD>
+</TR><TR>
+<TD VAlign=top>State</TD>
+<TD VAlign=top><tt>X::State</tt></TD>
+<TD VAlign=top>A type used to <B>reference</B> a state (a handler). this is a built in type.</TD>
+</TR><TR>
+<TD VAlign=top>StateData</TD>
+<TD VAlign=top><tt>X::StateData</tt></TD>
+<TD VAlign=top>type of the state (its contents)</TD>
+</TR><TR>
+<TD VAlign=top>Const iterator</TD>
+<TD VAlign=top><tt>X::const_iterator</tt></TD>
+    <TD VAlign=top><A HREF="http://www.sgi.com/Technology/STL/ForwardIterator.html">forward 
+      iterator</A> on the automaton states, read only.</TD>
+</TR><TR>
+    <TD VAlign=top><a href="Edges.html">Edges</a></TD>
+<TD VAlign=top><tt>X::Edges</tt></TD>
+<TD VAlign=top>a key-associative <A HREF="http://www.sgi.com/Technology/STL/Container.html">container</A> holding the outgoing transitions of a state.</TD>
+</TR><TR>
+<TD VAlign=top><A HREF="tag.html">Tag</A></TD>
+<TD VAlign=top><tt>X::Tag</tt></TD>
+<TD VAlign=top>type of the objects holding data associated with a state (such things as being final, <B>before</B> ASTL 1.1, now <B>only used for user defined tags</B>)</TD>
+</TR></table>
+<BR><BR>
+<h3>notations</h3>
+<I>A</I> is a model of automaton<BR>
+<I>a</I> an object of type A<BR>
+<I>l</I> an object of type A::Alphabet<BR>
+<I>from, to</I> objects of type A::State<BR>
+<BR>
+<h3>definitions</h3>
+let <IMG src="images/sevenUp.gif"> be the 7-uple of sets representing the automaton, with
+<CENTER><Table><TR>
+<TD><IMG src="images/sigma.gif"></TD>
+<TD>the alphabet</TD>
+</TR><TR>
+<TD><B><FONT SIZE=+1>Q</FONT></B></TD>
+<TD>a set of states</TD>
+</TR><TR>
+<TD><B><FONT SIZE=+1>I<IMG src="images/inIncluded.gif">Q</FONT></B></TD>
+<TD>a set of initial states</TD>
+</TR><TR>
+<TD><B><FONT SIZE=+1>F<IMG src="images/inIncluded.gif">Q</FONT></B></TD>
+<TD>a set of final (accepting) states</TD>
+</TR><TR>
+<TD><B><FONT SIZE=+1><IMG src="images/delta.gif"><IMG src="images/inIncluded.gif">Q x<IMG src="images/sigma.gif">x Q</FONT></B></TD>
+<TD>a set of final (accepting) states</TD>
+</TR><TR>
+<TD><B><FONT SIZE=+1>T</FONT></B></TD>
+<TD>a set of tags</TD>
+</TR><TD><B><FONT SIZE=+1><IMG src="images/theta.gif"><IMG src="images/outIncluded.gif">Q x T</FONT></B></TD>
+<TD>a relation between states and tags</TD>
+</TR></table></CENTER><BR>
+<B>c(q)</B> is the <I>context</I> of a state, that is: the set of letters on the outgoing transitions of a state q.<BR>
+We call <I>restricted context</I>, <B>rc(q,l)</B> the set of all aims of a state q by a letter l.<BR>
+We write P(X) for the power-set of a set X and |X| for its number of elements.
+Let us view <IMG src="images/delta.gif"> astwo distinct transition functions <IMG src="images/delta1.gif"> and <IMG src="images/delta2.gif"> according to the most frequent operations needed on an <A HREF="automata.html">automaton</A>.<BR>
+<IMG src="images/delta12.gif"><BR>
+<IMG src="images/delta22.gif"><BR>
+Theses two functions are the corner stone of the library. To put it formally, everithing comes down to manipulate a set of triples in Qx<IMG src="images/sigma.gif">xQ and two subsets of Q. 
+<BR>
+<h3>valid expressions</h3>
+<Table border><TR>
+<TD VAlign=top><B>name</B></TD>
+<TD VAlign=top><tt><B>expression</B></tt></TD>
+<TD VAlign=top><B>type requirement</B></TD>
+<TD VAlign=top><B>return type</B></TD>
+</TR><TR>
+<TD VAlign=top>Null state</TD>
+<TD VAlign=top><tt>a.null_state</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>this is a State</TD>
+</TR><TR>
+<TD VAlign=top>Beginning of states set</TD>
+<TD VAlign=top><tt>a.begin()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>const_iterator</TD>
+</TR><TR>
+<TD VAlign=top>End of states set</TD>
+<TD VAlign=top><tt>a.end()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>const_iterator</TD>
+</TR><TR>
+<TD VAlign=top> creating a new state</TD>
+<TD VAlign=top><tt>a.new_state()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top><I>State</I> (handler on the newly created state)</TD>
+</TR><TR>
+<TD VAlign=top>deleting a state</TD>
+<TD VAlign=top><tt>a.del_state(s)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>copying a state into an other</TD>
+<TD VAlign=top><tt>a.copy_state(from, to)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top> duplicating a state</TD>
+<TD VAlign=top><tt>a.duplicate_state(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top><I>State</I> (handler on the newly created state)</TD>
+</TR><TR>
+<TD VAlign=top>number of states</TD>
+<TD VAlign=top><tt>a.state_count()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns an <I>unsigned long</I></TD>
+</TR><TR>
+<TD VAlign=top>setting a transition between two states</TD>
+<TD VAlign=top><tt>a.set_trans(from,l,two)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>deleting a transition</TD>
+<TD VAlign=top><tt>a.del_trans(from,l)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>modyfing the aim of a transition</TD>
+<TD VAlign=top><tt>a.change_trans(...)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top><IMG src="images/delta1.gif"></TD>
+<TD VAlign=top><tt>a.delta1(from, l)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top><IMG src="images/delta2.gif"></TD>
+<TD VAlign=top><tt>a.delta2(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>Edge</TD>
+</TR><TR>
+<TD VAlign=top>number of transitions</TD>
+<TD VAlign=top><tt>a.trans_count()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top><I>unsigned long</I></TD>
+</TR><TR>
+<TD VAlign=top>get initials states</TD>
+<TD VAlign=top><tt>a.initial()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>set an initial state</TD>
+<TD VAlign=top><tt>a.initial(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>get finality</TD>
+<TD VAlign=top><tt>a.final(from)</tt></TD>
+<TD VAlign=top><I>const</I></TD>
+<TD VAlign=top><I>bool</I></TD>
+</TR><TR>
+<TD VAlign=top>get a finality reference</TD>
+<TD VAlign=top><tt>a.final(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>tag</TD>
+<TD VAlign=top><tt>a.tag(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>Tag&</TD>
+</TR></table>
+<BR><BR>
+<H3>Expression semantics</H3>
+<Table border><TR>
+<TD VAlign=top><B>name</B></TD>
+<TD VAlign=top><B>expression</B></TD>
+<TD VAlign=top><B>precondition</B></TD>
+<TD VAlign=top><B>semantics</B></TD>
+<TD VAlign=top><B>postconditions</B></TD>
+</TR><TR>
+<TD VAlign=top>Null state</TD>
+<TD VAlign=top><tt>a.null_state</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>State equivalent of NULL</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>Beginning of states set</TD>
+<TD VAlign=top><tt>a.begin()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns a const_iterator pointing to the first state in the automaton</TD>
+<TD VAlign=top>past the end if no states</TD>
+</TR><TR>
+<TD VAlign=top>End of states set</TD>
+<TD VAlign=top><tt>a.end()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns a const_iterator pointing one past the last state in the automaton</TD>
+<TD VAlign=top>past the end</TD>
+</TR><TR>
+<TD VAlign=top> creating a new state</TD>
+<TD VAlign=top><tt>a.new_state()</tt></TD>
+<TD VAlign=top>the automaton must be editable</TD>
+<TD VAlign=top>allocates a new state</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>deleting a state</TD>
+<TD VAlign=top><tt>a.del_state(from)</tt></TD>
+<TD VAlign=top>the automaton must be editable</TD>
+<TD VAlign=top>desallocates the state referenced by <I>from</I></TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>copying a state into an other</TD>
+<TD VAlign=top><tt>a.copy_state(from, to)</tt></TD>
+<TD VAlign=top>the automaton must be editable</TD>
+<TD VAlign=top>copies the content of <I>from</I> in <I>to</I></TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top> duplicating a state</TD>
+<TD VAlign=top><tt>a.duplicate_state(from)</tt></TD>
+<TD VAlign=top>the automaton must be editable</TD>
+<TD VAlign=top>copies <I>from</I> into a newly allocated state</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>number of states</TD>
+<TD VAlign=top><tt>a.state_count()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns the current number of states of this automaton</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>setting a transition between two states</TD>
+<TD VAlign=top><tt>a.set_trans(from,l,two)</tt></TD>
+<TD VAlign=top>the automaton must be editable</TD>
+<TD VAlign=top>adds a transition by <I>l</I> from <I>from</I> to <I>to</I></TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>deleting a transition</TD>
+<TD VAlign=top><tt>a.del_trans(...)</tt></TD>
+<TD VAlign=top>the automaton must be editable</TD>
+<TD VAlign=top>removes a transition</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>modyfing the aim of a transition</TD>
+<TD VAlign=top><tt>a.change_trans(...)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>changes the aim of a transition</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top><IMG src="images/delta1.gif"></TD>
+<TD VAlign=top><tt>a.delta1(from, l)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns the states reachable from <I>from</I> by <I>l</I></TD>
+<TD VAlign=top>returns <I>null_state</I> if the transition does not exist</TD>
+</TR><TR>
+<TD VAlign=top><IMG src="images/delta2.gif"></TD>
+<TD VAlign=top><tt>a.delta2(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns the set of all outgoing transitions of state <I>from</I></TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>number of transitions</TD>
+<TD VAlign=top><tt>a.trans_count()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns the current number of transitions of this automaton</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>get initials states</TD>
+<TD VAlign=top><tt>a.initial()</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns <I>I</I></TD>
+<TD VAlign=top><I>null_state</I> if none</TD>
+</TR><TR>
+<TD VAlign=top>set an initial state</TD>
+<TD VAlign=top><tt>a.initial(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>sets <I>from</I> as an initial state</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>get finality</TD>
+<TD VAlign=top><tt>a.final(from)</tt></TD>
+<TD VAlign=top>s is a <I>const</I></TD>
+<TD VAlign=top>returns the finality of <I>from</I></TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>get a finality reference</TD>
+<TD VAlign=top><tt>a.final(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>returns a reference on the finality of <I>from</I>, thus allowing modification</TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>tag</TD>
+<TD VAlign=top><tt>a.tag(from)</tt></TD>
+<TD VAlign=top>...</TD>
+<TD VAlign=top>return the Tag associated with state <I>from</I></TD>
+<TD VAlign=top>...</TD>
+</TR></table>
+<BR>
+<H3>complexity garantees</H3>
+implementation dependant...
+<BR>
+<H3>invariants</H3>
+<BR>
+<H3>abstracts models</H3>
+<UL>
+<LI><A HREF="DFA.html">Deterministic Finite Automaton</A>
+<LI><A HREF="NFA.html">Non-deterministic Finite Automaton</A>
+</UL>
+<BR>
+<H3>about <A HREF="DFA.html">DFA</A> and <A HREF="NFA.html">NFA</A></H3>
+While all automata handle the same kind of operations (adding and removing states, setting transitions,...) their is some diferences depending on wether you assume that, from a given state and by a given label, you can reach one or more state. Technically: wether you are using a <B>deterministic</B> or a <B>non deterministic</B> automaton. So to better fullfill the user need, the ASTL automata classes have seemingly been divided beetween <A HREF="DFA.html">Deterministic Finite Automaton</A> and <A HREF="NFA.html">Non-deterministic Finite Automaton</A>.
+<BR>
+<BR><B>Main differences between NFA and DFA:</B><BR>
+<BR>
+<CENTER><Table border><TR>
+<TD VAlign=top></TD>
+<TD VAlign=top><CENTER><B>DFA</B></CENTER></TD>
+<TD VAlign=top><CENTER><B>NFA</B></CENTER></TD>
+</TR><TR>
+<TD VAlign=top><B>I</B></TD>
+<TD VAlign=top><I>one</I> reference on <I>one</I> Initial state</TD>
+<TD VAlign=top>sequential <I>container</I> of state reference</TD>
+</TR><TR>
+<TD VAlign=top><B>Edges</B></TD>
+<TD VAlign=top>a <I>unique</I>-key associative container</TD>
+<TD VAlign=top>a <I>multiple</I>-key associative container</TD>
+</TR></table>
+  <p>&nbsp;</p><hr>
+  <p>&nbsp;</p>
+  <CENTER>
+
+</center></center></BODY></HTML>

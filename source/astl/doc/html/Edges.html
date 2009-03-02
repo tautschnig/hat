@@ -1,0 +1,167 @@
+<HTML>
+<Head>
+<Title>Built-in: Edges</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000"> 
+
+<H1><CENTER>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="NFA_mmap.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="acyclic_minimization.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/concept.jpg" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+    Edges 
+  </CENTER></H1>
+
+<h3>Description</h3>
+Edges class is a proxy allowing to access outgoing transitions of a state through 
+its STL map (for <a href="DFA.html">DFA</a>) or multimap (for <a href="NFA.html">NFA</a>) 
+interface. It holds pairs in Sigma::Alphabet x Q. Modifying transitions is not 
+possible through this class, thus it only implements constant map methods. <BR>
+<h3>Example</h3>
+<pre>
+<font color="#990000">//going through the transitions of the initial state</font>
+DFA_type::State i=dfa.initial();<br>const DFA_type::Edges& edge = dfa.delta2(i);<br>DFA_type::Edges::const_iterator trans, trans_end=edge.end();<br>for(trans=edge.begin();trans!=trans_end;++trans) <br>{<br>	pair&lt;DFA_type::Alphabet,DFA_type::State&gt; t=*trans;<br>} <BR>
+</pre>
+<h3>Definition</h3>
+buit-in with the various <a href="DFA.html">DFA</a> and <a href="NFA.html">NFA</a> 
+implementations.<BR>
+<h3><A name="Types"></A>Exported types</h3>
+<table border>
+  <tr> 
+    <td valign=top width="99"><b>type</b></td>
+    <td valign=top width="164"><tt><b>identity</b></tt></td>
+    <td valign=top width="392"><b>description</b></td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">Const iterator</td>
+    <td valign=top width="164"><tt>X::const_iterator</tt></td>
+    <td valign=top width="392"><a href="http://www.sgi.com/Technology/STL/ForwardIterator.html">forward 
+      iterator</a> on the transition, read only.</td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">key type</td>
+    <td valign=top width="164"><tt>X::key_type</tt></td>
+    <td valign=top width="392">Equivalent to Sigma::Alphabet</td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">value type</td>
+    <td valign=top width="164"><tt>X::value_type</tt></td>
+    <td valign=top width="392"><a href="http://www.sgi.com/Technology/STL/pair.html">pair&lt;const 
+      Sigma::Alphabet, State&gt;</a></td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">key compare</td>
+    <td valign=top width="164"><tt>X::key_compare</tt></td>
+    <td valign=top width="392">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">const reference</td>
+    <td valign=top width="164"><tt>X::const_reference</tt></td>
+    <td valign=top width="392">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">size type</td>
+    <td valign=top width="164"><tt>X::size_type</tt></td>
+    <td valign=top width="392">&nbsp;</td>
+  </tr>
+  <tr> 
+    <td valign=top width="99">difference type</td>
+    <td valign=top width="164"><tt>X::difference_type</tt></td>
+    <td valign=top width="392">&nbsp;</td>
+  </tr>
+</table>
+<h3>notations</h3>
+<p>E an Edge type<br>
+  e, f elements of type E<br>
+  k of type E::key_type</p>
+<h3><A name="Expressions"></A>valid expressions</h3>
+<table border width="98%">
+  <tr> 
+    <td valign=top><b>name</b></td>
+    <td valign=top><tt><b>expression</b></tt></td>
+    <td valign=top><b>return type</b></td>
+    <td valign=top><b>description</b></td>
+  </tr>
+  <tr> 
+    <td valign=top>begin</td>
+    <td valign=top><tt>e.begin()</tt></td>
+    <td valign=top>const_iterator</td>
+    <td valign=top>returns an iterator on the first transition.</td>
+  </tr>
+  <tr> 
+    <td valign=top>end</td>
+    <td valign=top>e.end()</td>
+    <td valign=top>const_iterator</td>
+    <td valign=top>returns a past-the-end iterator on the transitions.</td>
+  </tr>
+  <tr> 
+    <td valign=top>empty</td>
+    <td valign=top>e.empty()</td>
+    <td valign=top>bool</td>
+    <td valign=top>returns true if there is no transitions</td>
+  </tr>
+  <tr> 
+    <td valign=top>size</td>
+    <td valign=top>e.size()</td>
+    <td valign=top>size_type</td>
+    <td valign=top>returns the number of transitions</td>
+  </tr>
+  <tr> 
+    <td valign=top>find</td>
+    <td valign=top>e.find(k)</td>
+    <td valign=top>const_iterator</td>
+    <td valign=top>returns an iterator on the transition(s) associated with the 
+      searched key</td>
+  </tr>
+  <tr> 
+    <td valign=top>count</td>
+    <td valign=top>e.count(k)</td>
+    <td valign=top>size_type</td>
+    <td valign=top>returns the number of transitions admitting k as a key</td>
+  </tr>
+  <tr> 
+    <td valign=top>lower bound</td>
+    <td valign=top>e.lower_bound(k)</td>
+    <td valign=top>const_iterator</td>
+    <td valign=top>returns an iterator on the first transition admitting k as 
+      a key</td>
+  </tr>
+  <tr> 
+    <td valign=top>upper bound</td>
+    <td valign=top>e.upper_bound(k)</td>
+    <td valign=top>const_iterator</td>
+    <td valign=top>returns a past-the-end iterator on the transitions admitting 
+      k as a key</td>
+  </tr>
+  <tr> 
+    <td valign=top> 
+      <p>equal range</p>
+    </td>
+    <td valign=top>e.equal_range(k)</td>
+    <td valign=top>pair&lt;const_iterator, const_iterator&gt;</td>
+    <td valign=top>returns (lower_bound(k),upper_nound(k));</td>
+  </tr>
+  <tr> 
+    <td valign=top>equallity</td>
+    <td valign=top>e==f</td>
+    <td valign=top>bool</td>
+    <td valign=top>&nbsp;</td>
+  </tr>
+</table>
+<p>&nbsp;</p>
+<hr>
+<p><BR>
+</p>
+</BODY>
+</HTML> 

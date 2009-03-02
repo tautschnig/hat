@@ -1,0 +1,130 @@
+<HTML>
+<Head>
+<Title>is in</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="language.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="tree_build.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr>
+    <td><img src="images/algorithm.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<h1 align="center"> Is_in</h1>
+<p>&nbsp;</p><h3>Prototype</h3>
+<pre>
+template &lt;class <a href="DFA.html">DFA</a>, class <a href="http://www.sgi.com/Technology/STL/InputIterator.html">InputIterator</a>&gt; 
+bool is_in(const DFA &dfa, InputIterator start, InputIterator finish);
+</pre>                   
+<h3>Description</h3>
+<p>Check if a word is in <i>dfa</i> language. Returns <i>true</i> if the word 
+  has been found and <i>false</i> otherwise.</p>
+<h3>Definition</h3>
+Defined in <a href="sources/language.h">language.h</a>. 
+<h3>Requirements on types</h3>
+<UL>
+  <LI> DFA is a model of <a href="DFA.html">DFA</a> . 
+  <LI>InputIterator is model of <a href="http://www.sgi.com/Technology/STL/InputIterator.html">InputIterator</a>. 
+</UL>
+<h3>Preconditions</h3>
+InputIterator::value_type == DFA::Alphabet 
+<h3>Example</h3>
+<table width="98%" border="1">
+  <tr> 
+    <td width="75%"> 
+      <div align="center"><b>CODE</b></div>
+    </td>
+    <td width="25%"> 
+      <div align="center"><b>OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr> 
+    <td width="75%"> 
+      <p>#include &lt;<a href="sources/tag.h">tag.h</a>&gt;<br>
+        #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>&gt;<br>
+        #include &lt;<a href="sources/alphabet.h">alphabet.h</a>&gt;<br>
+        #include &lt;<a href="sources/language.h">language.h</a>&gt; <br>
+        #include &lt;iterator&gt;<br>
+        #include &lt;iostream.h&gt;<br>
+        <br>
+        <font color="#CC0000">//code corresponding to the <a href="DFA.html"><font color="#660000">DFA 
+        example</font></a>, without <br>
+        //the 10 to 8 transition, in order to avoid cyclicity (for<i> language</i>)</font><font color="#CC0000"><br>
+        <br>
+        </font> main() <br>
+        {<br>
+        <font color="#CC0000">//spécifie the type of the <a href="DFA.html"><font color="#990000">DFA</font></a></font><br>
+        typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="range_alphabet.html">Range_alphabet</a>&lt;char,'a','g'&gt;,<a href="tag.html">default_tag</a>&gt; 
+        DFA_type;<br>
+        <font color="#CC0000"><br>
+        //initialising the <a href="DFA.html"><font color="#990000">DFA</font></a>, 
+        empty</font> <br>
+        DFA_type dfa;<br>
+        <br>
+        <font color="#CC0000">//creating and adding the states </font> <br>
+        DFA_type::State s[11]; <br>
+        for(int i=1;i<=10;i++) <br>
+        s[i]=dfa.new_state(); <font color="#CC0000"><br>
+        <br>
+        //setting the transitions </font> <br>
+        dfa.set_trans(s[1],'a',s[2]); <br>
+        dfa.set_trans(s[1],'b',s[3]); <br>
+        dfa.set_trans(s[2],'f',s[4]); <br>
+        dfa.set_trans(s[2],'b',s[5]); <br>
+        dfa.set_trans(s[3],'c',s[6]); <br>
+        dfa.set_trans(s[4],'g',s[7]); <br>
+        dfa.set_trans(s[4],'e',s[9]); <br>
+        dfa.set_trans(s[5],'g',s[8]); <br>
+        dfa.set_trans(s[6],'b',s[5]); <br>
+        dfa.set_trans(s[6],'d',s[8]); <br>
+        dfa.set_trans(s[6],'e',s[10]); <br>
+        dfa.set_trans(s[8],'d',s[10]);<br>
+        <br>
+        <font color="#CC0000">//declaring initial and finals states...VERY IMPORTANT...</font> 
+        <br>
+        dfa.initial(s[1]); <br>
+        dfa.final(s[5])=true; <br>
+        dfa.final(s[9])=true; <br>
+        dfa.final(s[10])=true; <font color="#CC0000"><br>
+        <br>
+        //writing the language on the standart output </font> <font color="#330033"><br>
+        <a href="language.html">language</a>(dfa,<a href="http://www.sgi.com/Technology/STL/ostream_iterator.html">ostream_iterator</a>&lt;DFA_type::Alphabet&gt;(cout));<br>
+        <font color="#990000">//is_in test</font><br>
+        </font>char toto[4]={'a','b','g','d'}; <br>
+        <i>cout&lt;&lt;"is_in abgd ? "&lt;&lt;<b><font size="+1">is_in(dfa,toto,toto+4)</font></b>&lt;&lt;endl; 
+        </i><br>
+        <i>cout&lt;&lt;"is_in abg ? "&lt;&lt;<font size="+1"><b>is_in(dfa,toto,toto+3)</b></font>&lt;&lt;endl; 
+        </i><br>
+        } </p>
+      </td>
+    <td width="25%"> 
+      <p><font size="+1"># ./is_in <br>
+        ab <br>
+        abgd <br>
+        afe <br>
+        bcb <br>
+        bcbgd <br>
+        bcdd <br>
+        bce <br>
+        is_in abgd ? 1 <br>
+        is_in abg ? 0</font></p>
+    </td>
+  </tr>
+</table>
+<h3>Notes<br>
+  <br>
+</h3>
+<h3>See also</h3>
+<p><a href="language.html">language</a>,<a href="algo_tag.html">tag algorithm</a><br>
+</p>
+<HR>
+</BODY>
+</HTML> 

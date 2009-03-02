@@ -1,0 +1,148 @@
+<HTML>
+<Head>
+<Title>Concept: Sigma</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000"> 
+
+<H1><CENTER>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="introduction.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="alphabet.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/concept.jpg" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+    Sigma
+</CENTER></H1>
+
+<h3>Description</h3>
+This is one of the two types a user need to provide when using ASTL <A HREF="automata.html">automata</A>.<BR>It encapsulates the type of the <A HREF="alphabet.html">alphabet</A>, the type of the iterators on this <A HREF="alphabet.html">alphabet</A> and a few methods.
+
+<h3>Refinement of</h3>
+
+<h3>Associated types</h3>
+<Table border><TR>
+<TD VAlign=top>Alphabet type</TD>
+<TD VAlign=top><tt>X::Alphabet</tt></TD>
+<TD VAlign=top>the actual type of the letters on the transitions</TD>
+</TR><TR>
+<TD VAlign=top>iterator type</TD>
+<TD VAlign=top><tt>X::const_iterator</tt></TD>
+<TD VAlign=top>A <A HREF://www.sgi.com/Technical/STL/ForwardIterator.html>forward read-only iterator</A> on <IMG src="images/sigma.gif"></TD>
+</TR></table>
+<BR>
+<h3>Notation</h3>
+<Table><TR>
+<TD>S</TD>
+<TD>A type that is a model of Sigma<TD>
+</TR><TR>
+<TD>s</TD>
+<TD>an object of type S<TD>
+</TR><TR>
+<TD>l</TD>
+<TD>an object of type S::Alphabet<TD>
+</TR></table>
+<BR>
+<h3>Definitions</h3>
+The <i>size</i> of a alphabet is the number of elements it contains.
+The size is a nonnegative number.
+<BR>
+<h3><A name="Expressions"></A>Valid expressions</h3>
+the following expressions must be valid. 
+<Table border>
+<TR>
+<TH>Name</TH>
+<TH>Expression</TH>
+<TH>Type requirements</TH>
+<TH>Return type</TH>
+</TR><TR>
+<TD VAlign=top>Beginning of <IMG src="images/sigma.gif"></TD>
+<TD VAlign=top><tt>s.begin()</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>S::const_iterator</TD>
+</TR><TR>
+<TD VAlign=top>End of <IMG src="images/sigma.gif"></TD>
+<TD VAlign=top><tt>s.end()</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>S::const_iterator</TD>
+</TR><TR>
+<TD VAlign=top>Size</TD>
+<TD VAlign=top><tt>s.size()</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top><tt>unsigned long</tt></TD>
+</TR><TR>
+<TD VAlign=top>Mapping</TD>
+<TD VAlign=top><tt>s.map(l)</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top><tt>unsigned long</tt></TD>
+</TR><TR>
+<TD VAlign=top>Unmapping</TD>
+<TD VAlign=top><tt>s.unmap(n)</tt></TD>
+<TD VAlign=top><I>n</I> must be compatible with <tt>unsigned long</tt></TD>
+<TD VAlign=top>S::Alphabet</TD>
+</TR></table>
+<BR>
+<h3>Expression semantics</h3>
+<Table border><TR>
+<TH>Name</TH>
+<TH>Expression</TH>
+<TH>Precondition</TH>
+<TH>Semantics</TH>
+<TH>Postcondition</TH>
+</TR><TR>
+<TD VAlign=top>Beginning of <IMG src="images/sigma.gif"></TD>
+<TD VAlign=top><tt>s.begin()</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>Returns an <A HREF://www.sgi.com/Technical/STL/ForwardIterator.html>iterator</A> pointing to the first letter of <IMG src="images/sigma.gif"></TD>
+<TD VAlign=top><tt>s.begin()</tt> is either dereferenceable or past-the-end.  It is past-the-end if and only if <tt>s.size() == 0</tt>.</TD>
+</TR><TR>
+<TD VAlign=top>End of <IMG src="images/sigma.gif">
+</TD><TD VAlign=top><tt>s.end()</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>Returns a past the end <A HREF://www.sgi.com/Technical/STL/ForwardIterator.html>iterator</A> on <IMG src="images/sigma.gif"> </TD>
+<TD VAlign=top><tt>s.end()</tt> is past-the-end.</TD>
+</TR><TR>
+<TD VAlign=top>Size</TD>
+<TD VAlign=top><tt>s.size()</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>Returns |<IMG src="images/sigma.gif">|.</TD>
+<TD VAlign=top><tt>s.size() &gt;= 0</tt></TD>
+</TR><TR>
+<TD VAlign=top>Mapping</TD>
+<TD VAlign=top><tt>s.map(l)</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>Maps <IMG src="images/sigma.gif"> to a range of contiguous integer values [0,|<IMG src="images/sigma.gif">|]. Needed by <A HREF="DFA_matrix.html">DFA_matrix</A> and <A HREF="DFA_compact.html">DFA_compact</A></TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR><TR>
+<TD VAlign=top>Unmapping</TD>
+<TD VAlign=top><tt>s.unmap(n)</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>Reverse function of <I>map</I></TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR></table>
+<BR>
+<h3>Complexity guarantees</h3>
+<BR>
+<h3>Invariants</h3>
+s.map(s.unmap(n))==n
+<BR>
+s.unmap(s.map(l))==l
+<BR>
+<h3>Models</h3>
+<UL>
+<LI><A href="type_alphabet.html">type alphabet</A>
+<LI><A href="range_alphabet.html">range alphabet</A>
+<!--<LI><A href="subset_alphabet.html">subset alphabet</A>-->
+</UL>
+<BR>
+<hr>
+</BODY>
+</HTML> 

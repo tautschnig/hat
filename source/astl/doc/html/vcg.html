@@ -1,0 +1,132 @@
+<!doctype html public "-//w3c//dtd html 4.0 transitional//en">
+<html>
+<head>
+   <title>vcg</title>
+</head>
+<body text="#000000" bgcolor="#FFFFFF" link="#0000EE" vlink="#551A8B" alink="#FF0000">
+<table BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH="100%" BACKGROUND="backgrounds/header.JPG" >
+<tr>
+    <td><a href="dfa_binary_write.html"><img SRC="images/previous.JPG" ALT="previous" BORDER=0 height=58 width=58></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="union.html"><img SRC="images/next.JPG" ALT="next" BORDER=0 height=58 width=58></a></td>
+<td>
+      <div align=right><a href="index.html"><img src="images/Astl_home.JPG" alt="ASTL home" border=0 height=58 width=58></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" alt="STL home" border=1 height=54 width=54></a></div>
+</td>
+</tr>
+
+<tr>
+    <td><img SRC="images/algorithm.jpg" height=58 width=174></td>
+
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+</tr>
+</table>
+
+<center>
+<h1>
+vcg</h1></center>
+
+<h3>
+Prototype</h3>
+
+<p>template &lt;class <a href="DFA.html">DFA</a>&gt;&nbsp;<br>
+  void 
+  vcg(DFA &dfa, const char * title = NULL, ostream &out = cout); </p>
+<h3>Description</h3>
+Print <I>dfa</I> on <i>out</i> using the <A HREF="http://www.cs.uni-sb.de/RW/users/sander/html/gsvcg1.html">vcg</A> 
+file format, which will allow you to get a visual representation of it, if you 
+have the so-called software installed.<br>
+<h3>Definition</h3> 
+Defined in <a href="sources/vcg.h">vcg.h</a>. <br>
+<h3>
+Requirements on types</h3>
+<ul>
+  <li>DFA is a model of <a href="DFA.html">DFA</a>. 
+</ul>
+<h3>Preconditions</h3>
+ostream&amp; &lt;&lt; const DFA::Tag&amp; must be defined.
+<h3>Example<br>
+</h3>
+
+<table BORDER WIDTH="98%" >
+  <tr> 
+    <td WIDTH="75%"> 
+      <center>
+        <b>CODE</b> 
+      </center>
+    </td>
+  </tr>
+  <tr> 
+    <td WIDTH="75%"> 
+      <p>#include &lt;<a href="sources/tag.h">tag.h</a>> <br>
+        #include &lt;<a href="sources/dfa_matrix.h">dfa_matrix.h</a>> <br>
+        #include &lt;<a href="sources/alphabet.h">alphabet.h</a>> <br>
+        #include &lt;iostream.h> <br>
+        #include &lt;<a href="sources/vcg.h">vcg.h</a>&gt;</p>
+      <p>ostream& operator &lt;&lt;(ostream &out, const struct default_tag &t) 
+        { return (out); }<br>
+        <font color="#CC0000"><br>
+        //code corresponding to the </font><font color="#660000"><a href="DFA.html">DFA 
+        example</a></font> 
+      <p>main()&nbsp; <br>
+        { <br>
+        <font color="#CC0000">//sp&eacute;cifie the type of the </font><font color="#990000"><a href="DFA.html">DFA</a></font> 
+        <br>
+        typedef <a href="DFA_matrix.html">DFA_matrix</a>&lt;<a href="range_alphabet.html">Range_alphabet</a>&lt;char,'a','g'>,<a href="tag.html">default_tag</a>> 
+        DFA_type; 
+      <p><font color="#CC0000">//initialising the </font><font color="#990000"><a href="DFA.html">DFA</a></font><font color="#CC0000">, 
+        empty</font> <br>
+        DFA_type dfa; 
+      <p><font color="#CC0000">//creating and adding the states&nbsp;</font> <br>
+        DFA_type::State s[11];&nbsp; <br>
+        for(int i=1;i&lt;=10;i++)&nbsp; <br>
+        s[i]=dfa.new_state();&nbsp; 
+      <p><font color="#CC0000">//setting the transitions&nbsp;</font> <br>
+        dfa.set_trans(s[1],'a',s[2]);&nbsp; <br>
+        dfa.set_trans(s[1],'b',s[3]);&nbsp; <br>
+        dfa.set_trans(s[2],'f',s[4]);&nbsp; <br>
+        dfa.set_trans(s[2],'b',s[5]);&nbsp; <br>
+        dfa.set_trans(s[3],'c',s[6]);&nbsp; <br>
+        dfa.set_trans(s[4],'g',s[7]);&nbsp; <br>
+        dfa.set_trans(s[4],'e',s[9]);&nbsp; <br>
+        dfa.set_trans(s[5],'g',s[8]);&nbsp; <br>
+        dfa.set_trans(s[6],'b',s[5]);&nbsp; <br>
+        dfa.set_trans(s[6],'d',s[8]);&nbsp; <br>
+        dfa.set_trans(s[6],'e',s[10]);&nbsp; <br>
+        dfa.set_trans(s[8],'d',s[10]);<br>
+        dfa.set_trans(s[10],'a',s[8]); 
+      <p><font color="#CC0000">//declaring initial and finals states...VERY IMPORTANT...</font> 
+        <br>
+        dfa.initial(s[1]);&nbsp; <br>
+        dfa.final(s[5])=true;&nbsp; <br>
+        dfa.final(s[9])=true;&nbsp; <br>
+        dfa.final(s[10])=true;&nbsp; 
+      <p><font color="#CC0000">//opening the stream&nbsp;</font> <br>
+        fstream file;<br>
+        file.open("exemple.vcg",ios::out | ios::trunc);<br>
+      <p><br>
+        <font color="#CC0000">//writing data</font><br>
+        <b><font size="+1">vcg(dfa,"EXEMPLE",file);</font></b><br>
+      <p><br>
+        file.close();<i><br>
+        &nbsp;</i> <br>
+        }&nbsp; 
+    </td>
+  </tr>
+  <tr>
+    <td WIDTH="75%">
+      <div align="center"><b>VCG OUTPUT</b></div>
+    </td>
+  </tr>
+  <tr>
+    <td WIDTH="75%">
+      <div align="center"><img src="images/exempleDFA.gif" width="433" height="184"></div>
+    </td>
+  </tr>
+</table>
+<h3>
+Notes<br>
+<br>
+<BR></h3><h3>
+See also</h3><br>
+<hr>
+</body></html>

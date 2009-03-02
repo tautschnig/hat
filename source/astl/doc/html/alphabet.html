@@ -1,0 +1,130 @@
+<HTML>
+<Head>
+<Title>Concept: Alphabet</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000"> 
+
+<H1><CENTER>
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+      <tr> 
+        <td><a href="sigma.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="type_alphabet.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+        <td> 
+          <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+        </td>
+      </tr>
+      <tr> 
+        <td><img src="images/concept.jpg" width="174" height="58"></td>
+        <td>
+          <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+        </td>
+      </tr>
+    </table>
+    Alphabet
+</CENTER></H1>
+
+<h3>Description</h3>
+Basic type to provide when working with <A HREF="sigma.html">Sigma</A>.
+This is the type of the "letters" (used to label the transition of an <A HREF:automata.html">automaton</A>).
+<BR>
+<h3>Refinement of</h3>
+<BR>
+<h3>Associated types</h3>
+<BR>
+<h3>Notation</h3>
+<Table><TR>
+<TD>A</TD>
+<TD>A type that is a model of Alphabet<TD>
+</TR><TR>
+<TD>a, b</TD>
+<TD>objects of type A<TD>
+</TR></table>
+<BR>
+<h3>Definitions</h3>
+<BR>
+<h3>Valid expressions</h3>
+the following expressions must be valid.
+<Table border>
+<TR>
+<TH>Name</TH>
+<TH>Expression</TH>
+<TH>Type requirements</TH>
+<TH>Return type</TH>
+</TR><TR>
+<TD VAlign=top>Write</TD>
+<TD VAlign=top><tt>out&lt;&lt;a</tt></TD>
+<TD VAlign=top><I>out</I> is an <tt>ostream</tt></TD>
+<TD VAlign=top><tt>ostram&</tt></TD>
+</TR><TR>
+<TD VAlign=top>Read</TD>
+<TD VAlign=top><tt>in&gt;&gt;>a</tt></TD>
+<TD VAlign=top><I>in</I> is an <tt>istream</tt></TD>
+<TD VAlign=top><tt>istream&</tt></TD>
+</TR><TR>
+<TD VAlign=top>Asignement</TD>
+<TD VAlign=top><tt>a=b</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top><I>A</I></TD>
+</TR><TR>
+<TD VAlign=top>Equal</TD>
+<TD VAlign=top><tt>a==b</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top><tt>bool</tt></TD>
+</TR><TR>
+<TD VAlign=top>Less</TD>
+<TD VAlign=top><tt>a&lt;b</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top><tt>bool</tt></TD>
+</TR></table>
+<BR>
+<h3>Expression semantics</h3>
+<Table border><TR>
+<TH>Name</TH>
+<TH>Expression</TH>
+<TH>Precondition</TH>
+<TH>Semantics</TH>
+<TH>Postcondition</TH>
+</TR><TR>
+<TD VAlign=top>Write</TD>
+    <TD VAlign=top><tt>out&lt;&lt;a</tt><a><tt></tt></a></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>write <I>a</I> to the <tt>output stream</tt> <I>out<I></i></i></TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR><TR>
+<TD VAlign=top>Read</TD>
+    <TD VAlign=top><tt>in&gt;&gt;a</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>read <I>a</I> from the <tt>input stream</tt> <I>in<I></i></i></TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR><TR>
+<TD VAlign=top>Assignement</TD>
+<TD VAlign=top><tt>a=b</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>Set <I>a</I> as a copy of <I>b</I></TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR><TR>
+<TD VAlign=top>Equal</TD>
+<TD VAlign=top><tt>a==b</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR><TR>
+<TD VAlign=top>Less</TD>
+<TD VAlign=top><tt>a&lt;b</tt></TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>&nbsp;</TD>
+<TD VAlign=top>&nbsp;</TD>
+</TR></table>
+<BR>
+<h3>Complexity guarantees</h3>
+<BR>
+<h3>Invariants</h3>
+<BR>
+<h3>Models</h3>
+<p>User can make its own, Nevertheless <tt>int</tt>, <tt>char</tt> and <tt>long</tt> 
+  perfectly fit in, and are usually sufficients. </p>
+<hr>
+<p><BR>
+</p>
+</BODY>
+</HTML> 

@@ -1,0 +1,82 @@
+<HTML>
+<Head>
+<Title>minimization tag (requirements)</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="tag.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="automata.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/type.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<H1><CENTER>Minimization_tag
+  </CENTER></H1>
+
+<h3>Description</h3>
+A type of <a href="tag.html">tag</a> defining the prerequisite members for those 
+wishing to use the <a href="acyclic_minimization.html">acyclic_minimization</a> 
+algorithm. <BR>
+<!--
+<BR>
+<h3>Example</h3>
+-->
+<BR>
+<h3>Definition</h3>
+Defined in <a href="sources/minimize.h">minimize.h</a>. <BR>
+<BR>
+<h3>Template parameters</h3>
+None<BR>
+<h3>Model of</h3>
+<a href="tag.html">Tag</a>, <BR>
+<BR>
+<h3>Type requirements</h3>
+None.<BR>
+<BR>
+<h3>Public base classes</h3>
+None.  
+<h3>Members</h3>
+None, since tag defines none...<BR>
+<h3>New members</h3>
+<table border>
+  <tr> 
+    <th>Member</th>
+    <th>Description</th>
+  </tr>
+  <tr> 
+    <td valign=top> 
+      <p>unsigned long degree_in()</p>
+    </td>
+    <td valign=top> Returns th number of ingoing transitions of the <tt>state</tt> 
+      associated with this<tt> tag</tt>.</td>
+  </tr>
+  <tr> 
+    <td valign=top>void degree_in( x)</td>
+    <td valign=top>Sets <tt>degree</tt>_in to <tt>x</tt>.</td>
+  </tr>
+  <tr> 
+    <td valign=top>unsigned long equivalent_to()</td>
+    <td valign=top>Returns a state (used as reference) equivalent to the one associated 
+      with this tag. (0 if none)</td>
+  </tr>
+  <tr> 
+    <td valign=top>void equivalent_to( x)</td>
+    <td valign=top>Sets the equivalence reference state to x.</td>
+  </tr>
+  <tr> 
+    <td valign=top>friend bool operator == (x,y)</td>
+    <td valign=top>Returns <tt>true</tt> if x and y have the same number of ingoing 
+      transitions and the same equivalence reference state</td>
+  </tr>
+</table>
+<BR>
+<hr>
+</BODY>
+</HTML>

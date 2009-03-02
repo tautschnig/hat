@@ -1,0 +1,143 @@
+<HTML>
+<Head>
+<Title>DFA</Title>
+</HEAD>
+<BODY BGCOLOR="#ffffff" LINK="#0000ee" TEXT="#000000" VLINK="#551a8b" 
+	ALINK="#ff0000">
+<table width="100%" border="0" cellspacing="0" cellpadding="0" background="backgrounds/header.JPG">
+  <tr> 
+    <td><a href="automata.html"><img src="images/previous.JPG" width="58" height="58" alt="previous" border="0"></a><a href="content.html"><img src="images/content.JPG" width="58" height="58" border="0"></a><a href="DFA_matrix.html"><img src="images/next.JPG" width="58" height="58" alt="next" border="0"></a></td>
+    <td> 
+      <div align="right"><a href="index.html"><img src="images/Astl_home.JPG" width="58" height="58" alt="ASTL home" border="0"></a><a href="http://www.sgi.com/Technology/STL/"><img src="images/stl_home.gif" width="54" height="54" border="1" alt="STL home"></a></div>
+    </td>
+  </tr>
+  <tr> 
+    <td><img src="images/type.jpg" width="174" height="58"></td>
+    <td>
+      <DIV align="right"><A href="ASTL_index.html"><IMG src="images/index.JPG" width="116" height="58" border="0"></A></DIV>
+    </td>
+  </tr>
+</table>
+<H1 align="center">Deterministic Finite Automaton</H1>
+
+<h3>Description</h3>
+This type of <A HREF="automata.html">automaton</A> adds some retrictions. First, you can only have one initial state. Second, from a given state and by a given letter, you can only reach one state.
+<BR>
+A DFA example:
+<BR>
+<CENTER>
+  <a href="dfa_exemple.html"><IMG SRC="images/example.jpg" border="0" alt="click to see the code..."></a> 
+</CENTER>
+<BR>
+<h3>Model of</h3>
+<A HREF="automata.html">automaton</A>
+<BR>
+<h3>Exported types</h3>
+Those are exactly the same as defined in <A HREF="automata.html">automaton</A>.
+<BR>
+<h3><A name="Members"></A>public members</h3>
+Those have been defined in <A HREF="automata.html">automaton</A>, they are reprinted 
+here with their exacts arguments and return types for DFA 
+<Table border><TR>
+<TD VAlign=top><B>name</B></TD>
+<TD VAlign=top><tt><B>return and arguments</B></tt></TD>
+<TD VAlign=top><B>description</B></TD>
+</TR><TR>
+<TD VAlign=top>null_state</TD>
+<TD VAlign=top><tt>State</tt></TD>
+<TD VAlign=top>...</TD>
+</TR><TR>
+<TD VAlign=top>begin</TD>
+<TD VAlign=top><tt>const_iterator ()</tt></TD>
+<TD VAlign=top>return an iterator on the first state of the automaton</TD>
+</TR><TR>
+<TD VAlign=top>end</TD>
+<TD VAlign=top><tt>const_iterator ()</tt></TD>
+<TD VAlign=top>return a past the end iterator on the automaton</TD>
+</TR><TR>
+<TD VAlign=top>new_state</TD>
+<TD VAlign=top><tt>State ()</tt></TD>
+<TD VAlign=top>return a handler on a freshly allocated state</TD>
+</TR><TR>
+<TD VAlign=top>new_state</TD>
+<TD VAlign=top><tt>T (unsigned long n, T x)</tt></TD>
+<TD VAlign=top>With T being an <A HREF://www.sgi.com/Technical/STL/OutputIterator.html>output iterator</A>, return x with n handlers on newly allocated states</TD>
+</TR><TR>
+<TD VAlign=top>del_state</TD>
+<TD VAlign=top><tt>void (State)</tt></TD>
+<TD VAlign=top>remove the corresponding referenced state</TD>
+</TR><TR>
+<TD VAlign=top>copy_state</TD>
+<TD VAlign=top><tt>void (State from, State to)</tt></TD>
+<TD VAlign=top>overwrite state <I>from</I> with state <I>to</I></TD>
+</TR><TR>
+<TD VAlign=top> duplicate_state</TD>
+<TD VAlign=top><tt>State (State q)</tt></TD>
+<TD VAlign=top>copies <I>q</I> into a newly allocated State <BR>(as would copy_state(q, new_state()))</TD>
+</TR><TR>
+<TD VAlign=top>state_count</TD>
+<TD VAlign=top><tt>unsigned long ()</tt></TD>
+<TD VAlign=top>returns current number of states</TD>
+</TR><TR>
+<TD VAlign=top>set_trans</TD>
+<TD VAlign=top><tt>void (State s, const Alphabet& l, State aim)</tt></TD>
+<TD VAlign=top>adds a transition between states <I>s</I> and <I>aim</I>, labelled by <I>l</I></TD>
+</TR><TR>
+<TD VAlign=top>del_trans</TD>
+<TD VAlign=top><tt>void (State s, const Alphabet& l)</tt></TD>
+<TD VAlign=top>removes the transition by l from state s</TD>
+</TR><TR>
+<TD VAlign=top>change_trans</TD>
+<TD VAlign=top><tt>void (State s, const Alphabet& l, State new_aim)</tt></TD>
+<TD VAlign=top>ensures that the transition of <I>s</I> labelled by <I>l</I> now leads to <I>new_aim</I></TD>
+</TR><TR>
+<TD VAlign=top>delta1</TD>
+<TD VAlign=top><tt>State (State s, const Alphabet& l)</tt></TD>
+<TD VAlign=top>returns the state reachable from <I>s</I> by <I>l</I></TD>
+</TR><TR>
+<TD VAlign=top>delta2</TD>
+<TD VAlign=top><tt>Edges (State s)</tt></TD>
+<TD VAlign=top>returns the set of all outgoing transitions of s</TD>
+</TR><TR>
+<TD VAlign=top>trans_count</TD>
+<TD VAlign=top><tt>unsigned long</tt></TD>
+<TD VAlign=top>returns the current number of outgoing transitions</TD>
+</TR><TR>
+<TD VAlign=top>initial</TD>
+<TD VAlign=top><tt>void (State s)</tt></TD>
+<TD VAlign=top>set <I>s</I> as an initial state</TD>
+</TR><TR>
+<TD VAlign=top>initial</TD>
+<TD VAlign=top><tt>State ()</tt></TD>
+<TD VAlign=top>returns <I>the initial state</I>, <I>null_state</I> if undefined</TD>
+</TR><TR>
+<TD VAlign=top>final</TD>
+<TD VAlign=top><tt>bool (State s)</tt></TD>
+<TD VAlign=top>returns the finality of the state referenced by <I>s</I></TD>
+</TR><TR>
+<TD VAlign=top>final</TD>
+<TD VAlign=top><tt>set_F::reference (State s)</tt></TD>
+<TD VAlign=top>return a reference on the finality of <I>s</I></TD>
+</TR><TR>
+<TD VAlign=top>tag</TD>
+<TD VAlign=top><tt>Tag& (State s)</tt></TD>
+<TD VAlign=top>returns a reference on the tag of state <I>s</I></TD>
+</TR></table>
+<BR>
+<H3>DFA implementations</H3>
+<UL>
+<LI><A HREF="DFA_matrix.html">DFA_matrix</A>:
+<LI><A HREF="DFA_map.html">DFA_map</A>:
+<LI><A HREF="DFA_bin.html">DFA_bin</A>:
+<LI><A HREF="DFA_mtf.html">DFA_mtf</A>:
+<LI><A HREF="DFA_tr.html">DFA_tr</A>:
+<LI><A HREF="DFA_compact.html">DFA_compact</A>:
+</UL>
+<BR>
+<H3>DFA extension</H3>
+<UL>
+  <LI><A HREF="DFA_default.html">DFA_default</A>:
+</UL>
+<hr>
+<p>&nbsp;</p>
+</BODY></HTML>
