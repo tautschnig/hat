@@ -35,6 +35,7 @@
 #include <automata/regexp/regexp_index.hpp>
 #include <automata/regexp/atomic_regexp.hpp>
 #include <automata/cursors/state_degree_cursor.hpp>
+#include <automata/cursors/nfa_mmap_backedge.hpp>
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
 #	include <diagnostics/memory.hpp>
@@ -85,7 +86,7 @@ int main(int argc, char * argv[])
 
 	
 	Regexp_Index ri;
-	::astl::NFA_mmap< Regexp_Index > re_nfa;
+	NFA_Mmap_Backedge< Regexp_Index > re_nfa;
 
 	{
 		// convert the automaton to an automaton over regular expressions
@@ -114,13 +115,13 @@ int main(int argc, char * argv[])
 
 	{
 		// print the automaton that we read
-		typedef ::astl::transition_cursor< ::astl::NFA_mmap< Regexp_Index > > transition_cursor_t;
+		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
 		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
 		transition_cursor_t tc(re_nfa, 1);
 		tc.first();
 		stack_cursor_t sc(tc);
 		::astl::dfirst_cursor< stack_cursor_t,
-			::astl::set_marker< ::astl::NFA_mmap< Regexp_Index >::state_type > >  first(sc), last;
+			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
 		while (first != last) {
 			do {
 				if (1==first.src()) ::std::cout << 'I';
@@ -137,7 +138,10 @@ int main(int argc, char * argv[])
 
 	{
 		// R_{ijk}
-		State_Degree_Cursor< ::astl::NFA_mmap< Regexp_Index > > sdc(re_nfa);
+		State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index > > sdc(re_nfa);
+		do {
+
+		} while (sdc.forward());
 	}
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
