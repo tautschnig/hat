@@ -21,9 +21,11 @@
 
 .PHONY: doc check dep all clean maintainer-clean distclean
 
-all:
-	$(MAKE) -C src dep
+all: src/Makefile.d
 	$(MAKE) -C src all EXTRA=$(EXTRA)
+
+src/Makefile.d:
+	$(MAKE) -C src dep
 
 doc:
 	doxygen
