@@ -45,6 +45,10 @@ class Regexp_Index {
 
 		Regexp * to_regexp(char_type const& index) const;
 		char_type const& to_index(Regexp * re);
+  
+		static bool lt(const char_type &x, const char_type &y) {
+			return x < y;
+		}
 
 	private:
 		char_type m_max_index;

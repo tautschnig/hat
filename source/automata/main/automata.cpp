@@ -32,6 +32,9 @@
 #include <diagnostics/basic_exceptions/parse_error.hpp>
 #include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #include <nfa_mmap.h>
+#include <automata/regexp/regexp_index.hpp>
+#include <automata/regexp/atomic_regexp.hpp>
+#include <automata/cursors/state_degree_cursor.hpp>
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
 #	include <diagnostics/memory.hpp>
@@ -80,28 +83,61 @@ int main(int argc, char * argv[])
 		return 1;
 	}
 
-	// convert the automaton to an automaton over regular expressions
+	
+	Regexp_Index ri;
+	::astl::NFA_mmap< Regexp_Index > re_nfa;
 
+	{
+		// convert the automaton to an automaton over regular expressions
+		typedef ::astl::transition_cursor< ::astl::NFA_mmap< ::astl::ASCII> > transition_cursor_t;
+		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
+		transition_cursor_t tc(nfa, 1);
+		tc.first();
+		stack_cursor_t sc(tc);
+		::astl::dfirst_cursor< stack_cursor_t,
+			::astl::set_marker< ::astl::NFA_mmap< ::astl::ASCII>::state_type > >  first(sc), last;
+		while (first != last) {
+			do {
+				while (re_nfa.state_count() < first.src() ||
+						re_nfa.state_count() < first.aim()) re_nfa.new_state();
+				if (1==first.src()) re_nfa.initial().insert(first.src());
+				if (first.aim_final()) re_nfa.final(first.aim()) = 1;
+				Regexp * re(0);
+				if (0==first.letter()) re = Epsilon::Factory::instance().create();
+				else re = Atomic_Regexp<char>::Factory::instance().create(first.letter());
+				re_nfa.set_trans(first.src(), ri.to_index(re), first.aim());
+			} while (first.forward());
 
-	// print the automaton that we read
-	typedef ::astl::transition_cursor< ::astl::NFA_mmap< ::astl::ASCII> > transition_cursor_t;
-	transition_cursor_t tc(nfa, 1);
-	tc.first();
-	typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
-	stack_cursor_t sc(tc);
-	::astl::dfirst_cursor< stack_cursor_t,
-		::astl::set_marker< ::astl::NFA_mmap< ::astl::ASCII>::state_type > >  first(sc), last;
-	while (first != last) {
-		do {
-			if (1==first.src()) ::std::cout << 'I';
-			else ::std::cout << (first.src() - 3);
-			::std::cout << "-" << first.letter() << "->";
-			if (first.aim_final()) ::std::cout << 'F';
-			else ::std::cout << (first.aim() - 3);
-			::std::cout << ::std::endl;
-		} while (first.forward());
+			while (!first.forward());
+		}
+	}
 
-		while (!first.forward());
+	{
+		// print the automaton that we read
+		typedef ::astl::transition_cursor< ::astl::NFA_mmap< Regexp_Index > > transition_cursor_t;
+		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
+		transition_cursor_t tc(re_nfa, 1);
+		tc.first();
+		stack_cursor_t sc(tc);
+		::astl::dfirst_cursor< stack_cursor_t,
+			::astl::set_marker< ::astl::NFA_mmap< Regexp_Index >::state_type > >  first(sc), last;
+		while (first != last) {
+			do {
+				if (1==first.src()) ::std::cout << 'I';
+				else ::std::cout << (first.src() - 3);
+				::std::cout << "-" << *(ri.to_regexp(first.letter())) << "->";
+				if (first.aim_final()) ::std::cout << 'F';
+				else ::std::cout << (first.aim() - 3);
+				::std::cout << ::std::endl;
+			} while (first.forward());
+
+			while (!first.forward());
+		}
+	}
+
+	{
+		// R_{ijk}
+		State_Degree_Cursor< ::astl::NFA_mmap< Regexp_Index > > sdc(re_nfa);
 	}
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2

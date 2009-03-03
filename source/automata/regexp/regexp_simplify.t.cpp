@@ -79,6 +79,13 @@ void test_simplify( Test_Data & data )
 	::automata::Concat_Regexp * aSTAR_bSTAR(confactory.create(aSTAR3, bSTAR));
 	::automata::Kleene_Regexp * aSTAR_bSTARSTAR(klfactory.create(aSTAR_bSTAR));
 
+	::automata::Epsilon * eps(::automata::Epsilon::Factory::instance().create());
+	::automata::Alternative_Regexp * aOReps(alfactory.create(a, eps));
+	::automata::Kleene_Regexp * aORepsSTAR(klfactory.create(aOReps));
+	
+	::automata::Emptyset * empty(::automata::Emptyset::Factory::instance().create());
+	::automata::Kleene_Regexp * emptySTAR(klfactory.create(empty));
+
 	{
 		Simplify_Visitor simp;
 		::std::cout << *aSTARSTAR << ::std::endl;
@@ -125,6 +132,29 @@ void test_simplify( Test_Data & data )
 		intermed->destroy();
 		simp.get_simplified_regexp()->destroy();
 	}
+	
+	{
+		Simplify_Visitor simp;
+		::std::cout << *aORepsSTAR << ::std::endl;
+		TEST_ASSERT(!(*aORepsSTAR <= *aSTAR));
+		aORepsSTAR->accept(&simp);
+		TEST_ASSERT(simp.has_simplifications());
+		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *aSTAR);
+		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
+		simp.get_simplified_regexp()->destroy();
+	}
+	
+	{
+		Simplify_Visitor simp;
+		::std::cout << *emptySTAR << ::std::endl;
+		TEST_ASSERT(!(*emptySTAR <= *eps));
+		emptySTAR->accept(&simp);
+		TEST_ASSERT(simp.has_simplifications());
+		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *eps);
+		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
+		simp.get_simplified_regexp()->destroy();
+	}
+
 }
 
 

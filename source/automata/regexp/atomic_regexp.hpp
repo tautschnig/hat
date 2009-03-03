@@ -53,6 +53,9 @@ class Atomic_Regexp_Interface : public Regexp {
 		virtual Self * copy() const = 0;
 		virtual void destroy() = 0;
 
+		virtual bool is_epsilon() const = 0;
+		virtual bool is_emptyset() const = 0;
+
 		/*! \brief Destructor
 		*/
 		virtual ~Atomic_Regexp_Interface();
@@ -61,6 +64,103 @@ class Atomic_Regexp_Interface : public Regexp {
 
 		virtual ::std::ostream& operator<<(::std::ostream & os) const = 0;
 };
+
+class Emptyset : public Atomic_Regexp_Interface {
+		typedef Emptyset Self;
+	
+	public:
+		typedef Regexp_Factory<Self, true> Factory;
+
+		/*! \{
+		 * \brief Accept a visitor 
+		 * \param  v Visitor
+		 */
+		virtual void accept( Regexp_Visitor * v ) const;
+		virtual void accept( Regexp_Visitor const * v ) const;
+		/*! \} */
+		
+		virtual Self * copy() const;
+		virtual void destroy();
+
+		virtual bool is_epsilon() const;
+		virtual bool is_emptyset() const;
+		
+		virtual bool operator<=( Atomic_Regexp_Interface const& ) const;
+		
+		virtual ::std::ostream& operator<<(::std::ostream & os) const;
+
+	private:
+		friend Self * Regexp_Factory<Self, true>::create();
+		friend Regexp_Factory<Self, true>::~Regexp_Factory<Self, true>();
+
+		Emptyset();
+		
+		Emptyset(const Self& rhs);
+		Self& operator=(const Self& rhs);
+
+		/*! \brief Destructor
+		*/
+		virtual ~Emptyset();
+};
+
+class Epsilon : public Atomic_Regexp_Interface {
+		typedef Epsilon Self;
+	
+	public:
+		typedef Regexp_Factory<Self, true> Factory;
+
+		/*! \{
+		 * \brief Accept a visitor 
+		 * \param  v Visitor
+		 */
+		virtual void accept( Regexp_Visitor * v ) const;
+		virtual void accept( Regexp_Visitor const * v ) const;
+		/*! \} */
+		
+		virtual Self * copy() const;
+		virtual void destroy();
+
+		virtual bool is_epsilon() const;
+		virtual bool is_emptyset() const;
+		
+		virtual bool operator<=( Atomic_Regexp_Interface const& ) const;
+		
+		virtual ::std::ostream& operator<<(::std::ostream & os) const;
+
+	private:
+		friend Self * Regexp_Factory<Self, true>::create();
+		friend Regexp_Factory<Self, true>::~Regexp_Factory<Self, true>();
+
+		Epsilon();
+		
+		Epsilon(const Self& rhs);
+		Self& operator=(const Self& rhs);
+
+		/*! \brief Destructor
+		*/
+		virtual ~Epsilon();
+};
+
+template <typename Element, bool reuseable, typename Sigma>
+Element * Regexp_Factory<Element,reuseable,Sigma>::create() {
+	if (!reuseable) {
+		if (!m_available.empty()) {
+			typename ::std::set<Element *>::iterator last(--(m_available.end()));
+			typename ::std::set<Element *>::const_iterator inserted(m_used.insert(*last).first);
+			m_available.erase(last);
+			return *inserted;
+		} else {
+			Element * x(new Element());
+			m_used.insert(x);
+			return x;
+		}
+	} else {
+		if (!m_element) {
+			m_element = new Element();
+		}
+		return m_element;
+	}
+}
 
 template <typename Sigma>
 class Atomic_Regexp : public Atomic_Regexp_Interface {
@@ -79,6 +179,9 @@ class Atomic_Regexp : public Atomic_Regexp_Interface {
 		
 		virtual Self * copy() const;
 		virtual void destroy();
+
+		virtual bool is_epsilon() const;
+		virtual bool is_emptyset() const;
 		
 		virtual bool operator<=( Atomic_Regexp_Interface const& ) const;
 		
@@ -113,6 +216,16 @@ template <typename Sigma>
 void Atomic_Regexp<Sigma>::destroy() {}
 
 template <typename Sigma>
+bool Atomic_Regexp<Sigma>::is_epsilon() const {
+	return false;
+}
+
+template <typename Sigma>
+bool Atomic_Regexp<Sigma>::is_emptyset() const {
+	return false;
+}
+
+template <typename Sigma>
 Atomic_Regexp<Sigma>::~Atomic_Regexp() {}
 
 template <typename Sigma>
@@ -127,6 +240,7 @@ void Atomic_Regexp<Sigma>::accept( Regexp_Visitor const * v ) const {
 
 template <typename Sigma>
 bool Atomic_Regexp<Sigma>::operator<=(Atomic_Regexp_Interface const& rhs) const {
+	if (rhs.is_emptyset() || rhs.is_epsilon()) return false;
 	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, dynamic_cast< Atomic_Regexp<Sigma> const* >(&rhs));
 	return m_letter <= dynamic_cast< Atomic_Regexp<Sigma> const* >(&rhs)->m_letter;
 }

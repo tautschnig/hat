@@ -48,7 +48,8 @@ Regexp_Index::char_type const& Regexp_Index::to_index(Regexp * re) {
 	if (entry != m_to_char_type.end()) {
 		return entry->second;
 	} else {
-		m_to_char_type.insert( ::std::make_pair(re, ++m_max_index));
+		m_to_char_type.insert(::std::make_pair(re, ++m_max_index));
+		m_to_regexp.insert(::std::make_pair(m_max_index, re));
 		return m_max_index;
 	}
 }

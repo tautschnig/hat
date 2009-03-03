@@ -47,6 +47,7 @@ class Regexp_Factory {
 		Element * create(Regexp * a);
 		Element * create(Regexp * a, Regexp * b);
 		Element * create(Sigma const& a);
+		Element * create();
 		void destroy(Element * e);
 
 		/*! \brief Destructor
@@ -57,6 +58,7 @@ class Regexp_Factory {
 		typename ::std::set<Element *> m_used;
 		typename ::std::set<Element *> m_available;
 		typename ::std::map<Sigma,Element *> m_elements;
+		Element * m_element;
 		Regexp_Factory();
 		Regexp_Factory(const Self& rhs);
 		Self& operator=(const Self& rhs);
@@ -69,7 +71,8 @@ Regexp_Factory<Element,reuseable,Sigma>& Regexp_Factory<Element,reuseable,Sigma>
 }
 
 template <typename Element, bool reuseable, typename Sigma>
-Regexp_Factory<Element,reuseable,Sigma>::Regexp_Factory() {}
+Regexp_Factory<Element,reuseable,Sigma>::Regexp_Factory()
+: m_element(0) {}
 
 template <typename Element, bool reuseable, typename Sigma>
 Regexp_Factory<Element,reuseable,Sigma>::~Regexp_Factory() {
@@ -84,6 +87,8 @@ Regexp_Factory<Element,reuseable,Sigma>::~Regexp_Factory() {
 	for (typename ::std::map<Sigma, Element*>::const_iterator iter(m_elements.begin());
 			iter != m_elements.end(); ++iter)
 		delete iter->second;
+
+	if (m_element) delete m_element;
 }
 
 template <typename Element, bool reuseable, typename Sigma>

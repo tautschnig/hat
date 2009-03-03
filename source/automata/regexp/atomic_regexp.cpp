@@ -31,6 +31,76 @@
 AUTOMATA_NAMESPACE_BEGIN;
 
 Atomic_Regexp_Interface::~Atomic_Regexp_Interface() {}
+		
+void Emptyset::accept( Regexp_Visitor * v ) const {
+	v->visit(this);
+}
+
+void Emptyset::accept( Regexp_Visitor const * v ) const {
+	v->visit(this);
+}
+
+Emptyset * Emptyset::copy() const {
+	return Factory::instance().create();
+}
+
+void Emptyset::destroy() {}
+
+bool Emptyset::is_epsilon() const {
+	return false;
+}
+
+bool Emptyset::is_emptyset() const {
+	return true;
+}
+
+bool Emptyset::operator<=( Atomic_Regexp_Interface const& ) const {
+	return true;
+}
+
+::std::ostream& Emptyset::operator<<(::std::ostream & os) const {
+	os << "\\emptyset";
+	return os;
+}
+
+Emptyset::Emptyset() {}
+
+Emptyset::~Emptyset() {}
+		
+void Epsilon::accept( Regexp_Visitor * v ) const {
+	v->visit(this);
+}
+
+void Epsilon::accept( Regexp_Visitor const * v ) const {
+	v->visit(this);
+}
+
+Epsilon * Epsilon::copy() const {
+	return Factory::instance().create();
+}
+
+void Epsilon::destroy() {}
+
+bool Epsilon::is_epsilon() const {
+	return true;
+}
+
+bool Epsilon::is_emptyset() const {
+	return false;
+}
+
+bool Epsilon::operator<=( Atomic_Regexp_Interface const& rhs ) const {
+	return !rhs.is_emptyset();
+}
+
+::std::ostream& Epsilon::operator<<(::std::ostream & os) const {
+	os << "\\epsilon";
+	return os;
+}
+
+Epsilon::Epsilon() {}
+
+Epsilon::~Epsilon() {}
 
 AUTOMATA_NAMESPACE_END;
 
