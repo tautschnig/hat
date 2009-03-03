@@ -56,16 +56,16 @@ int main(int argc, char * argv[])
 	TEST_MEMORY_BALANCE_ENTER(::diagnostics::TYPE_FAILED_ASSERTION);
 #endif
 
-	// new lexer
-	yyFlexLexer lexer;
-	// set the stream as the input to the parser
-	lexer.switch_streams(&(::std::cin), &(::std::cerr));
-	// parse the input
-	int parse_error( 0 );
+	// the automaton that will be read from stdin
+	::astl::NFA_mmap< ::astl::ASCII> nfa;
 	try
 	{
-		// the automaton that will be read from stdin
-		::astl::NFA_mmap< ::astl::ASCII> nfa;
+		// new lexer
+		yyFlexLexer lexer;
+		// set the stream as the input to the parser
+		lexer.switch_streams(&(::std::cin), &(::std::cerr));
+		// parse the input
+		int parse_error( 0 );
 		// reset errno, readline for some reason sets this to EINVAL
 		errno = 0;
 		// yyparse returns 0 iff there was no error
@@ -73,24 +73,35 @@ int main(int argc, char * argv[])
 		// yyerror is defined such as to throw an exception in case of
 		// errors
 		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 0 == parse_error);
-		// print the automaton that we read
-		for (::astl::NFA_mmap< ::astl::ASCII>::const_iterator iter(nfa.begin());
-				iter != nfa.end(); ++iter) {
-			::astl::NFA_mmap< ::astl::ASCII>::edges_type const& edges(nfa.delta2(*iter));
-			for (::astl::NFA_mmap< ::astl::ASCII>::edges_type::const_iterator iter2(edges.begin());
-					iter2 != edges.end(); ++iter2) {
-				if (1==*iter) ::std::cout << 'I';
-				else ::std::cout << (*iter - 3);
-				::std::cout << "-" << iter2->first << "->";
-				if (2==iter2->second) ::std::cout << 'F';
-				else ::std::cout << (iter2->second - 3);
-				::std::cout << ::std::endl;
-			}
-		}
 	}
 	catch( ::diagnostics::Parse_Error const& e )
 	{
 		::std::cerr << e.what() << ::std::endl;
+		return 1;
+	}
+
+	// convert the automaton to an automaton over regular expressions
+
+
+	// print the automaton that we read
+	typedef ::astl::transition_cursor< ::astl::NFA_mmap< ::astl::ASCII> > transition_cursor_t;
+	transition_cursor_t tc(nfa, 1);
+	tc.first();
+	typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
+	stack_cursor_t sc(tc);
+	::astl::dfirst_cursor< stack_cursor_t,
+		::astl::set_marker< ::astl::NFA_mmap< ::astl::ASCII>::state_type > >  first(sc), last;
+	while (first != last) {
+		do {
+			if (1==first.src()) ::std::cout << 'I';
+			else ::std::cout << (first.src() - 3);
+			::std::cout << "-" << first.letter() << "->";
+			if (first.aim_final()) ::std::cout << 'F';
+			else ::std::cout << (first.aim() - 3);
+			::std::cout << ::std::endl;
+		} while (first.forward());
+
+		while (!first.forward());
 	}
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2

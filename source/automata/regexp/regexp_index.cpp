@@ -42,7 +42,7 @@ Regexp * Regexp_Index::to_regexp(char_type const& index) const {
 	return entry->second;
 }
 
-char_type const& Regexp_Index::to_index(Regexp * re) {
+Regexp_Index::char_type const& Regexp_Index::to_index(Regexp * re) {
 	::std::map<Regexp *, char_type>::const_iterator entry(
 			m_to_char_type.find(re));
 	if (entry != m_to_char_type.end()) {
