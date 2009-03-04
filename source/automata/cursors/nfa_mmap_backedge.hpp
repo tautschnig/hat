@@ -77,7 +77,7 @@ template <class _Sigma = ::astl::plain,
 			for (typename super::edges_type::const_iterator iter(this->Q[s]->edges.begin());
 					iter != this->Q[s]->edges.end(); ++iter)
 			{
-				typename super::edges_type::const_iterator iter2(Qbackedge[iter->second]->edges.begin());
+				typename multimap<char_type, state_type>::iterator iter2(Qbackedge[iter->second]->edges.begin());
 				for(;iter2 != Qbackedge[iter->second]->edges.end() && iter2->second != s; ++iter2);
 				Qbackedge[iter->second]->edges.erase(iter2);
 			}

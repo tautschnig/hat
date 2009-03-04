@@ -90,8 +90,17 @@ struct Emptyset_Check : public Regexp_Visitor {
 Simplify_Visitor::Simplify_Visitor()
 	: m_modified(false), m_top(0) {}
 
-Simplify_Visitor::~Simplify_Visitor() {}
-		
+Simplify_Visitor::~Simplify_Visitor() {
+	if (m_top) m_top->destroy();
+}
+
+void Simplify_Visitor::reset() {
+	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, m_stack.empty());
+	m_modified = false;
+	if (m_top) m_top->destroy();
+	m_top = 0;
+}
+
 void Simplify_Visitor::visit( Atomic_Regexp_Interface const* n ) {
 	m_top = n->copy();
 }

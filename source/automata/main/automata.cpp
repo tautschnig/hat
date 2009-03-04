@@ -39,6 +39,7 @@
 #include <automata/regexp/kleene_regexp.hpp>
 #include <automata/cursors/state_degree_cursor.hpp>
 #include <automata/cursors/nfa_mmap_backedge.hpp>
+#include <automata/regexp/simplify_visitor.hpp>
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
 #	include <diagnostics/memory.hpp>
@@ -143,19 +144,88 @@ int main(int argc, char * argv[])
 		// R_{ijk}
 		State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index > > sdc(re_nfa);
 		do {
+			// skip initial and final state
+			if (1==sdc.src() || re_nfa.final(sdc.src())) continue;
+
 			NFA_Mmap_Backedge< Regexp_Index >::edges_type in_edges(re_nfa.delta2_backwards(sdc.src()));
+			NFA_Mmap_Backedge< Regexp_Index >::edges_type out_edges(re_nfa.delta2(sdc.src()));
 			// identify local loops
 			Regexp * loop_re( Epsilon::Factory::instance().create() );
 			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
-					iter != in_edges.end(); ++iter) {
+					iter != in_edges.end(); ) {
 				if (iter->second == sdc.src()) {
 					loop_re = Alternative_Regexp::Factory::instance().create(loop_re, ri.to_regexp(iter->first));
-					re_nfa.del_trans(iter->second, iter->first, iter->second);
+					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
+					++iter;
+					re_nfa.del_trans(iter_bak->second, iter_bak->first, iter_bak->second);
+				} else {
+					++iter;
 				}
 			}
-			loop_re = Kleene_Regexp::Factory::instance().create(loop_re); // maybe simplify afterwards?
+			// no outgoing edges anymore?
+			if (out_edges.empty()) {
+				loop_re->destroy();
+				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
+						iter != in_edges.end(); ) {
+					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
+					++iter;
+					re_nfa.del_trans(iter_bak->second, iter_bak->first, sdc.src());
+				}
+				re_nfa.del_state(sdc.src());
+				continue;
+			}
+			
+			loop_re = Kleene_Regexp::Factory::instance().create(loop_re);
+			// no local loops, do forall inedges, forall outedges
+			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
+					iter != in_edges.end(); ) {
+				Regexp * in_edge_re( Concat_Regexp::Factory::instance().create(
+							ri.to_regexp(iter->first), loop_re));
+				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2(out_edges.begin());
+						iter2 != out_edges.end(); ) {
+					Regexp * edge_r( Concat_Regexp::Factory::instance().create(
+								in_edge_re, ri.to_regexp(iter2->first)));
+					Simplify_Visitor v;
+					do {
+						v.reset();
+						edge_r->accept(&v);
+						edge_r = v.swap(edge_r);
+					} while (v.has_simplifications());
+					re_nfa.set_trans(iter->second, ri.to_index(edge_r), iter2->second);
+					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2_bak(iter2);
+					++iter2;
+					re_nfa.del_trans(sdc.src(), iter2_bak->first, iter2_bak->second);
+				}
+				NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
+				++iter;
+				re_nfa.del_trans(iter_bak->second, iter_bak->first, sdc.src());
+			}
 
+			re_nfa.del_state(sdc.src());
 		} while (sdc.forward());
+	}
+
+	{
+		// print the final automaton
+		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
+		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
+		transition_cursor_t tc(re_nfa, 1);
+		tc.first();
+		stack_cursor_t sc(tc);
+		::astl::dfirst_cursor< stack_cursor_t,
+			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
+		while (first != last) {
+			do {
+				if (1==first.src()) ::std::cout << 'I';
+				else ::std::cout << (first.src() - 3);
+				::std::cout << "-" << *(ri.to_regexp(first.letter())) << "->";
+				if (first.aim_final()) ::std::cout << 'F';
+				else ::std::cout << (first.aim() - 3);
+				::std::cout << ::std::endl;
+			} while (first.forward());
+
+			while (!first.forward());
+		}
 	}
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2

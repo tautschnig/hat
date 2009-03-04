@@ -62,7 +62,8 @@ class Simplify_Visitor : public Regexp_Visitor
 		virtual void visit( Kleene_Regexp const* n );
 
 		inline bool has_simplifications() const;
-		inline Regexp * get_simplified_regexp();
+		inline Regexp * swap(Regexp * r);
+		void reset();
 
 	private:
 		typedef enum {
@@ -89,8 +90,10 @@ inline bool Simplify_Visitor::has_simplifications() const {
 	return m_modified;
 }
 
-inline Regexp * Simplify_Visitor::get_simplified_regexp() {
-	return m_top;
+inline Regexp * Simplify_Visitor::swap(Regexp * r) {
+	Regexp * ret(m_top);
+	m_top = r;
+	return ret;
 }
 
 AUTOMATA_NAMESPACE_END;

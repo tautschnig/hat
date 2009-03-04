@@ -92,9 +92,10 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!(*aSTARSTAR <= *aSTAR));
 		aSTARSTAR->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
-		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *aSTAR);
-		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
-		simp.get_simplified_regexp()->destroy();
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *aSTAR);
+		::std::cout << *s << ::std::endl;
+		s->destroy();
 	}
 
 	{
@@ -103,9 +104,10 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!(*aSTARORbSTAR <= *aORbSTAR));
 		aSTARORbSTAR->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
-		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *aORbSTAR);
-		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
-		simp.get_simplified_regexp()->destroy();
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *aORbSTAR);
+		::std::cout << *s << ::std::endl;
+		s->destroy();
 	}
 
 	{
@@ -114,9 +116,10 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!(*aORa <= *a));
 		aORa->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
-		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *a);
-		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
-		simp.get_simplified_regexp()->destroy();
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *a);
+		::std::cout << *s << ::std::endl;
+		s->destroy();
 	}
 
 	{
@@ -125,12 +128,15 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!(*aSTAR_bSTARSTAR <= *aORbSTAR));
 		aSTAR_bSTARSTAR->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
-		Regexp * intermed(simp.get_simplified_regexp());
+		Regexp * intermed(simp.swap(0));
+		simp.reset();
 		intermed->accept(&simp);
-		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *aORbSTAR);
-		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
+		TEST_ASSERT(simp.has_simplifications());
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *aORbSTAR);
+		::std::cout << *s << ::std::endl;
 		intermed->destroy();
-		simp.get_simplified_regexp()->destroy();
+		s->destroy();
 	}
 	
 	{
@@ -139,9 +145,10 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!(*aORepsSTAR <= *aSTAR));
 		aORepsSTAR->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
-		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *aSTAR);
-		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
-		simp.get_simplified_regexp()->destroy();
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *aSTAR);
+		::std::cout << *s << ::std::endl;
+		s->destroy();
 	}
 	
 	{
@@ -150,9 +157,10 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!(*emptySTAR <= *eps));
 		emptySTAR->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
-		TEST_ASSERT(*(simp.get_simplified_regexp()) <= *eps);
-		::std::cout << *(simp.get_simplified_regexp()) << ::std::endl;
-		simp.get_simplified_regexp()->destroy();
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *eps);
+		::std::cout << *s << ::std::endl;
+		s->destroy();
 	}
 
 }
