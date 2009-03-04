@@ -228,7 +228,7 @@ public:
     pair<typename multimap<char_type, state_type>::iterator, 
       typename multimap<char_type, state_type>::iterator>
       p = Q[s]->edges.equal_range(l);
-    for(; p.first != p.second && (*p).second != aim; ++p.first);
+    for(; p.first != p.second && p.first->second != aim; ++p.first);
     Q[s]->edges.erase(p.first);
     --trans_count_;
   }
