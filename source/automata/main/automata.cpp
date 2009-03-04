@@ -234,6 +234,40 @@ int main(int argc, char * argv[])
 		}
 	}
 
+	{
+		// build the final regexp
+		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
+		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
+		transition_cursor_t tc(re_nfa, 1);
+		tc.first();
+		stack_cursor_t sc(tc);
+		::astl::dfirst_cursor< stack_cursor_t,
+			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
+		Regexp * final_re(0);
+		while (first != last) {
+			do {
+				if (!final_re) final_re = ri.to_regexp(first.letter());
+				else final_re =
+					Alternative_Regexp::Factory::instance().create(final_re,
+							ri.to_regexp(first.letter()));
+			} while (first.forward());
+
+			while (!first.forward());
+		}
+					
+		Simplify_Visitor v;
+		final_re->accept(&v);
+		Regexp * simplified_final_re(v.swap(0));
+		while (v.has_simplifications()) {
+			v.reset();
+			simplified_final_re->accept(&v);
+			simplified_final_re = v.swap(simplified_final_re);
+		}
+
+		::std::cout << "RE:" << ::std::endl << *simplified_final_re << ::std::endl;
+		simplified_final_re->destroy();
+	}
+
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
 	TEST_MEMORY_BALANCE_EXIT;
 	TEST_MEMORY_LOG_EXIT;
