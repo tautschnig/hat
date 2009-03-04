@@ -86,7 +86,9 @@ inline Alternative_Regexp * Regexp_Factory<Alternative_Regexp,false,int>::create
 		::std::set<Alternative_Regexp *>::const_iterator inserted(m_used.insert(*last).first);
 		m_available.erase(last);
 		(*inserted)->m_left = a;
+		a->incr_ref_count();
 		(*inserted)->m_right = b;
+		b->incr_ref_count();
 		return *inserted;
 	} else {
 		Alternative_Regexp * x(new Alternative_Regexp(a, b));

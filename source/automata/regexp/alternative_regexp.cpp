@@ -38,6 +38,9 @@ Alternative_Regexp::Alternative_Regexp(Regexp * left, Regexp * right) :
 	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_left != 0);
 	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_right != 0);
 
+	m_left->incr_ref_count();
+	m_right->incr_ref_count();
+
 	if (!(*m_left <= *m_right)) {
 		Regexp * tmp(m_left);
 		m_left = m_right;
@@ -56,7 +59,10 @@ void Alternative_Regexp::accept( Regexp_Visitor const * v ) const
 }
 
 void Alternative_Regexp::destroy() {
+	if (this->m_ref_count) return;
+	m_left->decr_ref_count();
 	m_left->destroy();
+	m_right->decr_ref_count();
 	m_right->destroy();
 	Factory::instance().destroy(this);
 }

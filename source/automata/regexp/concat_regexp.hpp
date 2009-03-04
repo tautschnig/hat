@@ -86,7 +86,9 @@ inline Concat_Regexp * Regexp_Factory<Concat_Regexp,false,int>::create(Regexp * 
 		::std::set<Concat_Regexp *>::const_iterator inserted(m_used.insert(*last).first);
 		m_available.erase(last);
 		(*inserted)->m_first = a;
+		a->incr_ref_count();
 		(*inserted)->m_next = b;
+		b->incr_ref_count();
 		return *inserted;
 	} else {
 		Concat_Regexp * x(new Concat_Regexp(a, b));

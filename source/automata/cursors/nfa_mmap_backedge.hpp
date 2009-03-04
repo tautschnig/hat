@@ -55,6 +55,14 @@ template <class _Sigma = ::astl::plain,
 
 		vector<state_data*> Qbackedge;
 
+		class backedges_type : public super::edges_type {
+			friend class NFA_Mmap_Backedge<_Sigma, _Tag>;
+
+			protected:
+			backedges_type(const typename super::transition_container *c)
+				: super::edges_type(c) { }
+		};
+
 	public:
 		typedef typename super::const_iterator  const_iterator;
 
@@ -96,7 +104,7 @@ template <class _Sigma = ::astl::plain,
 			pair<typename multimap<char_type, state_type>::iterator, 
 				typename multimap<char_type, state_type>::iterator>
 					p = Qbackedge[aim]->edges.equal_range(l);
-			for(; p.first != p.second && (*p).second != s; ++p.first);
+			for(; p.first != p.second && p.first->second != s; ++p.first);
 			Qbackedge[aim]->edges.erase(p.first);
 			super::del_trans(s, l, aim);
 		}
@@ -139,6 +147,10 @@ template <class _Sigma = ::astl::plain,
 			}
 
 			return s;
+		}
+  
+		typename super::edges_type delta2_backwards(state_type s) const { 
+			return backedges_type(&Qbackedge[s]->edges); 
 		}
 
 		NFA_Mmap_Backedge(unsigned long n = 0) : super(n), Qbackedge(1, static_cast< state_data* >(0)) {}

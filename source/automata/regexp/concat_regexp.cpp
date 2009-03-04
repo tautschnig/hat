@@ -37,6 +37,8 @@ Concat_Regexp::Concat_Regexp(Regexp * first, Regexp * next) :
 	m_first(first), m_next(next) {
 	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_first != 0);
 	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_next != 0);
+	m_first->incr_ref_count();
+	m_next->incr_ref_count();
 }
 
 void Concat_Regexp::accept( Regexp_Visitor * v ) const
@@ -50,7 +52,10 @@ void Concat_Regexp::accept( Regexp_Visitor const * v ) const
 }
 
 void Concat_Regexp::destroy() {
+	if (this->m_ref_count) return;
+	m_first->decr_ref_count();
 	m_first->destroy();
+	m_next->decr_ref_count();
 	m_next->destroy();
 	Factory::instance().destroy(this);
 }

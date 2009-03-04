@@ -31,6 +31,9 @@
 
 AUTOMATA_NAMESPACE_BEGIN;
 
+Regexp::Regexp() :
+	m_ref_count(0) {}
+
 Regexp::~Regexp() {}
 
 bool operator<=(Regexp const& left, Regexp const& right) {

@@ -81,6 +81,7 @@ inline Kleene_Regexp * Regexp_Factory<Kleene_Regexp,false,int>::create(Regexp * 
 		::std::set<Kleene_Regexp *>::const_iterator inserted(m_used.insert(*last).first);
 		m_available.erase(last);
 		(*inserted)->m_child = a;
+		a->incr_ref_count();
 		return *inserted;
 	} else {
 		Kleene_Regexp * x(new Kleene_Regexp(a));

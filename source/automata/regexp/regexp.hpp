@@ -38,8 +38,9 @@ AUTOMATA_NAMESPACE_BEGIN;
 class Regexp_Visitor;
 
 class Regexp {
-	public:
 		typedef Regexp Self;
+	public:
+		Regexp();
 
 		/*! \{
 		 * \brief Accept a visitor 
@@ -50,13 +51,26 @@ class Regexp {
 		/*! \} */
 
 		virtual void destroy() = 0;
+		inline void incr_ref_count();
+		inline void decr_ref_count();
 		
 		virtual ::std::ostream& operator<<(::std::ostream & os) const = 0;
 
 		/*! \brief Destructor
 		*/
 		virtual ~Regexp();
+	
+	protected:
+		int m_ref_count;
 };
+
+void Regexp::incr_ref_count() {
+	++m_ref_count;
+}
+
+void Regexp::decr_ref_count() {
+	--m_ref_count;
+}
 
 bool operator<=(Regexp const& left, Regexp const& right);
 

@@ -34,6 +34,9 @@
 #include <nfa_mmap.h>
 #include <automata/regexp/regexp_index.hpp>
 #include <automata/regexp/atomic_regexp.hpp>
+#include <automata/regexp/alternative_regexp.hpp>
+#include <automata/regexp/concat_regexp.hpp>
+#include <automata/regexp/kleene_regexp.hpp>
 #include <automata/cursors/state_degree_cursor.hpp>
 #include <automata/cursors/nfa_mmap_backedge.hpp>
 
@@ -140,6 +143,17 @@ int main(int argc, char * argv[])
 		// R_{ijk}
 		State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index > > sdc(re_nfa);
 		do {
+			NFA_Mmap_Backedge< Regexp_Index >::edges_type in_edges(re_nfa.delta2_backwards(sdc.src()));
+			// identify local loops
+			Regexp * loop_re( Epsilon::Factory::instance().create() );
+			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
+					iter != in_edges.end(); ++iter) {
+				if (iter->second == sdc.src()) {
+					loop_re = Alternative_Regexp::Factory::instance().create(loop_re, ri.to_regexp(iter->first));
+					re_nfa.del_trans(iter->second, iter->first, iter->second);
+				}
+			}
+			loop_re = Kleene_Regexp::Factory::instance().create(loop_re); // maybe simplify afterwards?
 
 		} while (sdc.forward());
 	}
