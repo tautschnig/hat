@@ -54,7 +54,6 @@ SOURCES=$(shell echo *.cc)
 ALL=$(SOURCES:.cc=)
 
 all: $(ALL)
-	touch ../all-stamp
 
 help what usage howto:
 	@echo "usage: make [all]       builds all binaries"
@@ -77,6 +76,7 @@ $(ALL): %: $(BIN)/% ;
 
 $(BIN)/%: %.o
 	$(COMPILE) $< -o $@
+	touch ../all-stamp
 
 %.o: %.cc
 	$(COMPILE) -c $< -o $@

@@ -35,3 +35,6 @@ all-local:
 		$(top_srcdir)/config/update-makefiles.pl @enable_install_headers@ @disable_update_makefiles@ @with_diagnostics@ automata ; \
 	fi
 
+check-local::
+	$(MAKE) -C $(top_srcdir)/astl check
+
