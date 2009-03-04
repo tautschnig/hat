@@ -101,12 +101,15 @@ int main(int argc, char * argv[])
 		stack_cursor_t sc(tc);
 		::astl::dfirst_cursor< stack_cursor_t,
 			::astl::set_marker< ::astl::NFA_mmap< ::astl::ASCII>::state_type > >  first(sc), last;
+		// our parser guarantees that the initial state is 1 and the (only)
+		// final state is 2
+		re_nfa.initial().insert(re_nfa.new_state());
+		re_nfa.final(re_nfa.new_state()) = 1;
 		while (first != last) {
 			do {
 				while (re_nfa.state_count() < first.src() ||
 						re_nfa.state_count() < first.aim()) re_nfa.new_state();
-				if (1==first.src()) re_nfa.initial().insert(first.src());
-				if (first.aim_final()) re_nfa.final(first.aim()) = 1;
+				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !first.aim_final() || first.aim() == 2);
 				Regexp * re(0);
 				if (0==first.letter()) re = Epsilon::Factory::instance().create();
 				else re = Atomic_Regexp<char>::Factory::instance().create(first.letter());
@@ -114,6 +117,11 @@ int main(int argc, char * argv[])
 			} while (first.forward());
 
 			while (!first.forward());
+		}
+
+		// if there is no transition to the final state add an emptyset transition
+		if (re_nfa.delta2_backwards(2).empty()) {
+			re_nfa.set_trans(1, ri.to_index( Emptyset::Factory::instance().create()), 2);
 		}
 	}
 
