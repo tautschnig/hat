@@ -176,11 +176,13 @@ int main(int argc, char * argv[])
 			}
 			
 			loop_re = Kleene_Regexp::Factory::instance().create(loop_re);
+			loop_re->incr_ref_count(); // make sure loop_re does not get destroyed when destroying in_edge_re
 			// no local loops, do forall inedges, forall outedges
 			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
 					iter != in_edges.end(); ) {
 				Regexp * in_edge_re( Concat_Regexp::Factory::instance().create(
 							ri.to_regexp(iter->first), loop_re));
+				in_edge_re->incr_ref_count(); // make sure in_edge_re does not get destroyed by simplifications
 				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2(out_edges.begin());
 						iter2 != out_edges.end(); ) {
 					Regexp * edge_r( Concat_Regexp::Factory::instance().create(
@@ -199,8 +201,12 @@ int main(int argc, char * argv[])
 				NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
 				++iter;
 				re_nfa.del_trans(iter_bak->second, iter_bak->first, sdc.src());
+				in_edge_re->decr_ref_count();
+				in_edge_re->destroy();
 			}
 
+			loop_re->decr_ref_count();
+			loop_re->destroy();
 			re_nfa.del_state(sdc.src());
 		} while (sdc.forward());
 	}
