@@ -72,6 +72,14 @@ void test_comparison( Test_Data & data )
 	::automata::Kleene_Regexp * aSTAR(klfactory.create(a));
 
 	TEST_ASSERT(*aORb <= *aSTAR);
+
+	::automata::Atomic_Regexp_Interface * c(atfactory.create('c'));
+	::automata::Concat_Regexp * b_c(confactory.create(b, c));
+	::automata::Kleene_Regexp * bSTAR(klfactory.create(b));
+	::automata::Concat_Regexp * a_bSTAR(confactory.create(a, bSTAR));
+
+	TEST_ASSERT(*a_bSTAR <= *b_c);
+	TEST_ASSERT(!(*b_c <= *a_bSTAR));
 }
 
 

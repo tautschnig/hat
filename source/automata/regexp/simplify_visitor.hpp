@@ -30,15 +30,30 @@
 */
 
 #include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
 
 #include <automata/regexp/regexp_visitor.hpp>
 
 #include <vector>
+#include <set>
 
 AUTOMATA_NAMESPACE_BEGIN;
 
 class Regexp;
+
+typedef enum {
+	EMPTYSET,
+	EPSILON,
+	ATOMIC,
+	ALTERNATIVE,
+	CONCAT,
+	KLEENE
+} regexp_op_t;
+
+struct Regexp_Lt_Compare {
+	
+	bool operator()(Regexp const *, Regexp const*);
+	bool operator()(::std::pair<Regexp *, regexp_op_t> const& a, ::std::pair<Regexp *, regexp_op_t> const& b);
+};
 
 class Simplify_Visitor : public Regexp_Visitor
 {
@@ -66,16 +81,10 @@ class Simplify_Visitor : public Regexp_Visitor
 		void reset();
 
 	private:
-		typedef enum {
-			ATOMIC,
-			ALTERNATIVE,
-			CONCAT,
-			KLEENE
-		} regexp_op_t;
-
 		bool m_modified;
 		Regexp * m_top;
-		::std::vector< regexp_op_t > m_stack; 
+		::std::vector< regexp_op_t > m_stack;
+		::std::vector< ::std::set< ::std::pair<Regexp *, regexp_op_t>, Regexp_Lt_Compare > > m_alternatives_eq_stack;
 
 		virtual void visit( Atomic_Regexp_Interface const* n ) const;
 		virtual void visit( Concat_Regexp const* n ) const;

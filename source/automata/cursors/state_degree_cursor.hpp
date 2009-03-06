@@ -30,14 +30,18 @@
 */
 
 #include <automata/config/config.hpp>
+#include <automata/cursors/state_degree_cursor_interface.hpp>
 #include <concept.h>
 #include <map>
+#include <automata/config/annotations.hpp>
+#include <diagnostics/basic_exceptions/invalid_argument.hpp>
+#include <diagnostics/basic_exceptions/violated_invariance.hpp>
 
 AUTOMATA_NAMESPACE_BEGIN;
 
-template <typename NFA>
-class State_Degree_Cursor : public ::astl::cursor_concept {
-		typedef State_Degree_Cursor<NFA> Self;
+template <typename NFA, bool online = false>
+class State_Degree_Cursor : public ::astl::cursor_concept, public State_Degree_Cursor_Interface<NFA> {
+		typedef State_Degree_Cursor<NFA, online> Self;
 	public:
 		typedef typename NFA::char_type char_type;
 		typedef typename NFA::state_type state_type;
@@ -69,6 +73,10 @@ class State_Degree_Cursor : public ::astl::cursor_concept {
 		  exists */
 		bool exists(const char_type &a) const;
 
+		/** Update the cursor in case of changes to the transition relation */
+		void add_trans(state_type const& src, state_type const& aim);
+		void del_trans(state_type const& src, state_type const& aim);
+
 		/*! \brief Destructor
 		*/
 		virtual ~State_Degree_Cursor();
@@ -76,7 +84,11 @@ class State_Degree_Cursor : public ::astl::cursor_concept {
 	private:
 		NFA const& m_nfa;
 		::std::multimap< int, typename NFA::state_type > m_state_degrees;
-		typename ::std::multimap< int, typename NFA::state_type >::const_iterator m_q_iter;
+		::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator > m_reverse_map;
+		typename ::std::multimap< int, typename NFA::state_type >::iterator m_q_iter;
+	
+		typedef ::std::map< typename NFA::state_type, ::std::pair< int, int > > in_out_deg_t;
+		in_out_deg_t m_in_out_deg;
 
 		State_Degree_Cursor(const Self& rhs);
 		Self& operator=(const Self& rhs);
@@ -84,19 +96,17 @@ class State_Degree_Cursor : public ::astl::cursor_concept {
 
 };
 
-template <typename NFA>
-State_Degree_Cursor<NFA>::State_Degree_Cursor(NFA const& nfa) :
+template <typename NFA, bool online>
+State_Degree_Cursor<NFA,online>::State_Degree_Cursor(NFA const& nfa) :
 m_nfa(nfa) {
-	typedef ::std::map< typename NFA::state_type, ::std::pair< int, int > > in_out_deg_t;
-	in_out_deg_t in_out_deg;
 	for (typename NFA::const_iterator iter(m_nfa.begin()); iter != m_nfa.end(); ++iter) {
-		typename in_out_deg_t::iterator entry1(in_out_deg.find(*iter));
-		if (entry1 == in_out_deg.end()) entry1 = in_out_deg.insert(
+		typename in_out_deg_t::iterator entry1(m_in_out_deg.find(*iter));
+		if (entry1 == m_in_out_deg.end()) entry1 = m_in_out_deg.insert(
 				::std::make_pair(*iter, ::std::make_pair(0, 0))).first;
 		for (typename NFA::edges_type::const_iterator iter2(m_nfa.delta2(*iter).begin());
 				iter2 != m_nfa.delta2(*iter).end(); ++iter2) {
-			typename in_out_deg_t::iterator entry2(in_out_deg.find(iter2->second));
-			if (entry2 == in_out_deg.end()) entry2 = in_out_deg.insert(
+			typename in_out_deg_t::iterator entry2(m_in_out_deg.find(iter2->second));
+			if (entry2 == m_in_out_deg.end()) entry2 = m_in_out_deg.insert(
 					::std::make_pair(iter2->second, ::std::make_pair(0, 0))).first;
 			++(entry1->second.first);
 			++(entry2->second.second);
@@ -104,53 +114,145 @@ m_nfa(nfa) {
 		}
 	}
 
-	for (typename in_out_deg_t::const_iterator iter(in_out_deg.begin());
-			iter != in_out_deg.end(); ++iter) {
-		m_state_degrees.insert(::std::make_pair(iter->second.first * iter->second.second,
-					iter->first));
+	for (typename in_out_deg_t::const_iterator iter(m_in_out_deg.begin());
+			iter != m_in_out_deg.end(); ++iter) {
+		m_reverse_map.insert(::std::make_pair(iter->first,
+					m_state_degrees.insert(::std::make_pair(iter->second.first *
+							iter->second.second, iter->first))));
 	}
 
 	m_q_iter = m_state_degrees.begin();
 }
 
-template <typename NFA>
-typename State_Degree_Cursor<NFA>::state_type State_Degree_Cursor<NFA>::src() const {
+template <typename NFA, bool online>
+typename State_Degree_Cursor<NFA,online>::state_type State_Degree_Cursor<NFA,online>::src() const {
 	return m_q_iter->second;
 }
 
-template <typename NFA>
-bool State_Degree_Cursor<NFA>::sink() const {
+template <typename NFA, bool online>
+bool State_Degree_Cursor<NFA,online>::sink() const {
 	return NFA::null_state == m_q_iter->second;
 }
 
-template <typename NFA>
-typename State_Degree_Cursor<NFA>::state_type State_Degree_Cursor<NFA>::sink_state() const {
+template <typename NFA, bool online>
+typename State_Degree_Cursor<NFA,online>::state_type State_Degree_Cursor<NFA,online>::sink_state() const {
 	return NFA::null_state;
 }
 
-template <typename NFA>
-bool State_Degree_Cursor<NFA>::forward() {
-	if (m_q_iter != m_state_degrees.end()) ++m_q_iter;
+template <typename NFA, bool online>
+bool State_Degree_Cursor<NFA,online>::forward() {
+	if (m_q_iter == m_state_degrees.end()) return false;
+
+	if (!online) {
+		++m_q_iter;
+	} else {
+		m_reverse_map.erase(m_q_iter->second);
+		m_state_degrees.erase(m_q_iter);
+		m_q_iter = m_state_degrees.begin();
+	}
+
 	return m_q_iter != m_state_degrees.end();
 }
 
-template <typename NFA>
-bool State_Degree_Cursor<NFA>::src_final() const {
+template <typename NFA, bool online>
+bool State_Degree_Cursor<NFA,online>::src_final() const {
 	return m_nfa.final(m_q_iter->second);
 }
 
-template <typename NFA>
-typename State_Degree_Cursor<NFA>::tag_type const& State_Degree_Cursor<NFA>::src_tag() const {
+template <typename NFA, bool online>
+typename State_Degree_Cursor<NFA,online>::tag_type const& State_Degree_Cursor<NFA,online>::src_tag() const {
 	return m_nfa.tag(m_q_iter->second);
 }
 
-template <typename NFA>
-bool State_Degree_Cursor<NFA>::exists(State_Degree_Cursor<NFA>::char_type const& a) const {
+template <typename NFA, bool online>
+bool State_Degree_Cursor<NFA,online>::exists(State_Degree_Cursor<NFA,online>::char_type const& a) const {
 	return m_nfa.delta1(m_q_iter->second, a) != NFA::null_state;
 }
+	
+template <typename NFA, bool online>
+void State_Degree_Cursor<NFA,online>::add_trans(state_type const& src, state_type const& aim) {
+	if (!online) return;
 
-template <typename NFA>
-State_Degree_Cursor<NFA>::~State_Degree_Cursor() {
+	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
+	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
+	++(io_entry_src->second.second);
+	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
+	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
+	++(io_entry_aim->second.first);
+
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
+		>::iterator rev_entry_src(m_reverse_map.find(src));
+	if(rev_entry_src != m_reverse_map.end()) {
+		m_state_degrees.erase(rev_entry_src->second);
+		if (m_q_iter == rev_entry_src->second) {
+			rev_entry_src->second = m_state_degrees.insert(::std::make_pair(io_entry_src->second.first *
+								io_entry_src->second.second, src));
+			m_q_iter = rev_entry_src->second;
+		} else {
+			rev_entry_src->second = m_state_degrees.insert(::std::make_pair(io_entry_src->second.first *
+								io_entry_src->second.second, src));
+		}
+	}
+	
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
+		>::iterator rev_entry_aim(m_reverse_map.find(aim));
+	if(rev_entry_aim != m_reverse_map.end()) {
+		m_state_degrees.erase(rev_entry_aim->second);
+		if (m_q_iter == rev_entry_aim->second) {
+			rev_entry_aim->second = m_state_degrees.insert(::std::make_pair(io_entry_aim->second.first *
+								io_entry_aim->second.second, aim));
+			m_q_iter = rev_entry_aim->second;
+		} else {
+			rev_entry_aim->second = m_state_degrees.insert(::std::make_pair(io_entry_aim->second.first *
+								io_entry_aim->second.second, aim));
+		}
+	}
+}
+
+template <typename NFA, bool online>
+void State_Degree_Cursor<NFA,online>::del_trans(state_type const& src, state_type const& aim) {
+	if (!online) return;
+
+	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
+	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
+	--(io_entry_src->second.second);
+	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_src->second.second >= 0);
+	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
+	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
+	--(io_entry_aim->second.first);
+	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_aim->second.first >= 0);
+
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
+		>::iterator rev_entry_src(m_reverse_map.find(src));
+	if(rev_entry_src != m_reverse_map.end()) {
+		m_state_degrees.erase(rev_entry_src->second);
+		if (m_q_iter == rev_entry_src->second) {
+			rev_entry_src->second = m_state_degrees.insert(::std::make_pair(io_entry_src->second.first *
+								io_entry_src->second.second, src));
+			m_q_iter = rev_entry_src->second;
+		} else {
+			rev_entry_src->second = m_state_degrees.insert(::std::make_pair(io_entry_src->second.first *
+								io_entry_src->second.second, src));
+		}
+	}
+	
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
+		>::iterator rev_entry_aim(m_reverse_map.find(aim));
+	if(rev_entry_aim != m_reverse_map.end()) {
+		m_state_degrees.erase(rev_entry_aim->second);
+		if (m_q_iter == rev_entry_aim->second) {
+			rev_entry_aim->second = m_state_degrees.insert(::std::make_pair(io_entry_aim->second.first *
+								io_entry_aim->second.second, aim));
+			m_q_iter = rev_entry_aim->second;
+		} else {
+			rev_entry_aim->second = m_state_degrees.insert(::std::make_pair(io_entry_aim->second.first *
+								io_entry_aim->second.second, aim));
+		}
+	}
+}
+
+template <typename NFA, bool online>
+State_Degree_Cursor<NFA,online>::~State_Degree_Cursor() {
 }
 
 AUTOMATA_NAMESPACE_END;

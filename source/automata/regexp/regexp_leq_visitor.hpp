@@ -33,6 +33,7 @@
 #include <automata/config/annotations.hpp>
 
 #include <diagnostics/basic_exceptions/not_implemented.hpp>
+#include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #include <automata/regexp/regexp_visitor.hpp>
 #include <automata/regexp/atomic_regexp.hpp>
 #include <automata/regexp/alternative_regexp.hpp>
@@ -244,8 +245,10 @@ inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Atomic_Reg
 template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Alternative_Regexp const* b )
 {
+	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, cmp_leq(a->get_left(), a->get_right()));
+	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, cmp_leq(b->get_left(), b->get_right()));
 	if (!cmp_leq(a->get_left(), b->get_left())) return false;
-	return (cmp_leq(b->get_left(), a->get_left()) && cmp_leq(a->get_right(), b->get_right()));
+	return (!cmp_leq(b->get_left(), a->get_left()) || cmp_leq(a->get_right(), b->get_right()));
 }
 
 template<>
@@ -278,7 +281,7 @@ template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Concat_Regexp const* a, Concat_Regexp const* b )
 {
 	if (!cmp_leq(a->get_first(), b->get_first())) return false;
-	return (cmp_leq(b->get_first(), a->get_first()) && cmp_leq(a->get_next(), b->get_next()));
+	return (!cmp_leq(b->get_first(), a->get_first()) || cmp_leq(a->get_next(), b->get_next()));
 }
 
 template<>

@@ -8,9 +8,9 @@ include $(top_srcdir)/model.am
 # SUBDIRS = dir1 dir2 dirX
 SUBDIRS =
 
-noinst_HEADERS = regexp.hpp regexp_visitor.hpp alternative_regexp.hpp atomic_regexp.hpp concat_regexp.hpp kleene_regexp.hpp  regexp_factory.hpp regexp_leq_visitor.hpp simplify_visitor.hpp regexp_index.hpp
+noinst_HEADERS = regexp.hpp regexp_visitor.hpp alternative_regexp.hpp atomic_regexp.hpp concat_regexp.hpp kleene_regexp.hpp  regexp_factory.hpp regexp_leq_visitor.hpp simplify_visitor.hpp regexp_index.hpp statistics_visitor.hpp
 noinst_LTLIBRARIES = libregexp.la
-libregexp_la_SOURCES = alternative_regexp.cpp atomic_regexp.cpp concat_regexp.cpp kleene_regexp.cpp regexp.cpp regexp_visitor.cpp  regexp_leq_visitor.cpp simplify_visitor.cpp regexp_index.cpp
+libregexp_la_SOURCES = alternative_regexp.cpp atomic_regexp.cpp concat_regexp.cpp kleene_regexp.cpp regexp.cpp regexp_visitor.cpp  regexp_leq_visitor.cpp simplify_visitor.cpp regexp_index.cpp statistics_visitor.cpp
 check_PROGRAMS = regexp_cmp regexp_simplify regexp_refcount
 regexp_cmp_SOURCES = regexp_cmp.t.cpp
 # add additional objects required to build regexp_cmp here, like
