@@ -31,7 +31,7 @@
 AUTOMATA_NAMESPACE_BEGIN;
 
 Atomic_Regexp_Interface::~Atomic_Regexp_Interface() {}
-		
+
 void Emptyset::accept( Regexp_Visitor * v ) const {
 	v->visit(this);
 }

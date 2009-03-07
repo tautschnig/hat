@@ -33,6 +33,7 @@
 #include <automata/config/annotations.hpp>
 #include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #include <set>
+#include <vector>
 #include <map>
 
 AUTOMATA_NAMESPACE_BEGIN;
@@ -46,6 +47,7 @@ class Regexp_Factory {
 
 		Element * create(Regexp * a);
 		Element * create(Regexp * a, Regexp * b);
+		Element * create(::std::set<Regexp *, Regexp_Lt_Compare> & children);
 		Element * create(Sigma const& a);
 		Element * create();
 		void destroy(Element * e);
@@ -55,8 +57,8 @@ class Regexp_Factory {
 		virtual ~Regexp_Factory();
 	
 	private:
-		typename ::std::set<Element *> m_used;
-		typename ::std::set<Element *> m_available;
+		typename ::std::set<Element *, Regexp_Lt_Compare> m_used;
+		typename ::std::vector<Element *> m_available;
 		typename ::std::map<Sigma,Element *> m_elements;
 		Element * m_element;
 		Regexp_Factory();
@@ -80,7 +82,7 @@ Regexp_Factory<Element,reuseable,Sigma>::~Regexp_Factory() {
 			iter != m_used.end(); ++iter)
 		delete *iter;
 	
-	for (typename ::std::set<Element *>::const_iterator iter(m_available.begin());
+	for (typename ::std::vector<Element *>::const_iterator iter(m_available.begin());
 			iter != m_available.end(); ++iter)
 		delete *iter;
 
@@ -94,10 +96,10 @@ Regexp_Factory<Element,reuseable,Sigma>::~Regexp_Factory() {
 template <typename Element, bool reuseable, typename Sigma>
 void Regexp_Factory<Element,reuseable,Sigma>::destroy(Element * e) {
 	if (!reuseable) {
-		typename ::std::set<Element *>::const_iterator entry(m_used.find(e));
+		typename ::std::set<Element *, Regexp_Lt_Compare>::const_iterator entry(m_used.find(e));
 		AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_used.end());
 		m_used.erase(entry);
-		m_available.insert(e);
+		m_available.push_back(e);
 	}
 }
 

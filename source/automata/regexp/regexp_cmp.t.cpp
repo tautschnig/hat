@@ -31,6 +31,7 @@
 #include <automata/config/annotations.hpp>
 
 #include <automata/regexp/regexp_leq_visitor.hpp>
+#include <automata/regexp/regexp_lt_visitor.hpp>
 
 #define TEST_COMPONENT_NAME Regexp_Cmp
 #define TEST_COMPONENT_NAMESPACE automata
@@ -80,6 +81,10 @@ void test_comparison( Test_Data & data )
 
 	TEST_ASSERT(*a_bSTAR <= *b_c);
 	TEST_ASSERT(!(*b_c <= *a_bSTAR));
+
+	Regexp_Lt_Visitor lt;
+	TEST_ASSERT(!lt(a, a));
+	TEST_ASSERT(!lt(a_b, a_b2));
 }
 
 

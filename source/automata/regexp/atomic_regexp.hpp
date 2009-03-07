@@ -143,23 +143,11 @@ class Epsilon : public Atomic_Regexp_Interface {
 
 template <typename Element, bool reuseable, typename Sigma>
 Element * Regexp_Factory<Element,reuseable,Sigma>::create() {
-	if (!reuseable) {
-		if (!m_available.empty()) {
-			typename ::std::set<Element *>::iterator last(--(m_available.end()));
-			typename ::std::set<Element *>::const_iterator inserted(m_used.insert(*last).first);
-			m_available.erase(last);
-			return *inserted;
-		} else {
-			Element * x(new Element());
-			m_used.insert(x);
-			return x;
-		}
-	} else {
-		if (!m_element) {
-			m_element = new Element();
-		}
-		return m_element;
+	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, reuseable);
+	if (!m_element) {
+		m_element = new Element();
 	}
+	return m_element;
 }
 
 template <typename Sigma>
@@ -253,27 +241,14 @@ template <typename Sigma>
 
 template <typename Element, bool reuseable, typename Sigma>
 Element * Regexp_Factory<Element,reuseable,Sigma>::create(Sigma const& a) {
-	if (!reuseable) {
-		if (!m_available.empty()) {
-			typename ::std::set<Element *>::iterator last(--(m_available.end()));
-			typename ::std::set<Element *>::const_iterator inserted(m_used.insert(*last).first);
-			m_available.erase(last);
-			(*inserted)->m_letter = a;
-			return *inserted;
-		} else {
-			Element * x(new Element(a));
-			m_used.insert(x);
-			return x;
-		}
+	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, reuseable);
+	typename ::std::map<Sigma, Element *>::const_iterator entry(m_elements.find(a));
+	if (entry != m_elements.end()) {
+		return entry->second;
 	} else {
-		typename ::std::map<Sigma, Element *>::const_iterator entry(m_elements.find(a));
-		if (entry != m_elements.end()) {
-			return entry->second;
-		} else {
-			Element * x(new Element(a));
-			m_elements.insert(::std::make_pair(a, x));
-			return x;
-		}
+		Element * x(new Element(a));
+		m_elements.insert(::std::make_pair(a, x));
+		return x;
 	}
 }
 

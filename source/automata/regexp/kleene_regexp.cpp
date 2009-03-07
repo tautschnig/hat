@@ -36,7 +36,6 @@ AUTOMATA_NAMESPACE_BEGIN;
 Kleene_Regexp::Kleene_Regexp(Regexp * child) :
 	m_child(child) {
 	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_child != 0);
-	m_child->incr_ref_count();
 }
 
 void Kleene_Regexp::accept( Regexp_Visitor * v ) const
@@ -51,18 +50,17 @@ void Kleene_Regexp::accept( Regexp_Visitor const * v ) const
 
 void Kleene_Regexp::destroy() {
 	if (this->m_ref_count) return;
+	Factory::instance().destroy(this);
 	m_child->decr_ref_count();
 	m_child->destroy();
-	Factory::instance().destroy(this);
 }
 
 Kleene_Regexp::~Kleene_Regexp() {
 }
 	
 ::std::ostream& Kleene_Regexp::operator<<(::std::ostream & os) const {
-	os << "(";
 	m_child->operator<<(os);
-	os << ")*";
+	os << "*";
 	return os;
 }
 

@@ -76,18 +76,19 @@ inline Regexp const * Kleene_Regexp::get_child() const {
 
 template <>
 inline Kleene_Regexp * Regexp_Factory<Kleene_Regexp,false,int>::create(Regexp * a) {
-	if (!m_available.empty()) {
-		::std::set<Kleene_Regexp *>::iterator last(--(m_available.end()));
-		::std::set<Kleene_Regexp *>::const_iterator inserted(m_used.insert(*last).first);
-		m_available.erase(last);
-		(*inserted)->m_child = a;
-		a->incr_ref_count();
-		return *inserted;
-	} else {
-		Kleene_Regexp * x(new Kleene_Regexp(a));
-		m_used.insert(x);
-		return x;
+	if (m_available.empty()) {
+		m_available.push_back(new Kleene_Regexp(a));
 	}
+
+	m_available.back()->m_child = a;
+	::std::pair< ::std::set<Kleene_Regexp *, Regexp_Lt_Compare>::const_iterator, bool > inserted(
+			m_used.insert(m_available.back()));
+	if (inserted.second) {
+		m_available.pop_back();
+		a->incr_ref_count();
+	}
+
+	return *(inserted.first);
 }
 
 AUTOMATA_NAMESPACE_END;

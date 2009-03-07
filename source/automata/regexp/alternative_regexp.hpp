@@ -32,6 +32,7 @@
 #include <automata/config/config.hpp>
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_factory.hpp>
+#include <set>
 
 AUTOMATA_NAMESPACE_BEGIN;
 
@@ -48,8 +49,7 @@ class Alternative_Regexp : public Regexp {
 		virtual void accept( Regexp_Visitor const * v ) const;
 		/*! \} */
 
-		inline Regexp const * get_left() const;
-		inline Regexp const * get_right() const;
+		inline ::std::set<Regexp *, Regexp_Lt_Compare> const& get_children() const;
 
 		virtual void destroy();
 		
@@ -57,12 +57,13 @@ class Alternative_Regexp : public Regexp {
 
 	private:
 		friend Self * Regexp_Factory<Self>::create(Regexp *, Regexp *);
+		friend Self * Regexp_Factory<Self>::create(::std::set<Regexp *, Regexp_Lt_Compare> &);
 		friend Regexp_Factory<Self>::~Regexp_Factory<Self>();
 
 		Alternative_Regexp(Regexp * left, Regexp * right);
+		Alternative_Regexp(::std::set<Regexp *, Regexp_Lt_Compare> & children);
 
-		Regexp * m_left;
-		Regexp * m_right;
+		::std::set<Regexp *, Regexp_Lt_Compare> m_children;
 
 		Alternative_Regexp(const Self& rhs);
 		Self& operator=(const Self& rhs);
@@ -71,30 +72,56 @@ class Alternative_Regexp : public Regexp {
 		virtual ~Alternative_Regexp();
 };
 
-inline Regexp const * Alternative_Regexp::get_left() const {
-	return m_left;
-}
-
-inline Regexp const * Alternative_Regexp::get_right() const {
-	return m_right;
+inline ::std::set<Regexp *, Regexp_Lt_Compare> const& Alternative_Regexp::get_children() const {
+	return m_children;
 }
 
 template <>
 inline Alternative_Regexp * Regexp_Factory<Alternative_Regexp,false,int>::create(Regexp * a, Regexp * b) {
-	if (!m_available.empty()) {
-		::std::set<Alternative_Regexp *>::iterator last(--(m_available.end()));
-		::std::set<Alternative_Regexp *>::const_iterator inserted(m_used.insert(*last).first);
-		m_available.erase(last);
-		(*inserted)->m_left = a;
-		a->incr_ref_count();
-		(*inserted)->m_right = b;
-		b->incr_ref_count();
-		return *inserted;
-	} else {
-		Alternative_Regexp * x(new Alternative_Regexp(a, b));
-		m_used.insert(x);
-		return x;
+	if (m_available.empty()) {
+		m_available.push_back(new Alternative_Regexp(a, b));
 	}
+
+	m_available.back()->m_children.clear();
+	m_available.back()->m_children.insert(a);
+	bool b_new(m_available.back()->m_children.insert(b).second);
+	::std::pair< ::std::set<Alternative_Regexp *, Regexp_Lt_Compare>::const_iterator, bool > inserted(
+			m_used.insert(m_available.back()));
+	if (inserted.second) {
+		m_available.pop_back();
+		a->incr_ref_count();
+		if (b_new) b->incr_ref_count();
+	}
+
+	return *(inserted.first);
+}
+
+template <>
+inline Alternative_Regexp * Regexp_Factory<Alternative_Regexp,false,int>::create(::std::set<Regexp *, Regexp_Lt_Compare> & children) {
+	if (m_available.empty()) {
+		m_available.push_back(new Alternative_Regexp(children));
+	} else {
+		m_available.back()->m_children.clear();
+		m_available.back()->m_children.swap(children);
+	}
+
+	::std::pair< ::std::set<Alternative_Regexp *, Regexp_Lt_Compare>::const_iterator, bool > inserted(
+			m_used.insert(m_available.back()));
+	if (inserted.second) {
+		m_available.pop_back();
+		for (::std::set<Regexp *, Regexp_Lt_Compare>::iterator iter((*inserted.first)->m_children.begin());
+				iter != (*inserted.first)->m_children.end(); ++iter) {
+			(*iter)->incr_ref_count();
+		}
+	} else {
+		for (::std::set<Regexp *, Regexp_Lt_Compare>::iterator iter(m_available.back()->m_children.begin());
+				iter != m_available.back()->m_children.end(); ++iter) {
+			(*iter)->destroy();
+		}
+		m_available.back()->m_children.clear();
+	}
+
+	return *(inserted.first);
 }
 
 AUTOMATA_NAMESPACE_END;

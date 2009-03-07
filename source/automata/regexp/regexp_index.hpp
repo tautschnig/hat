@@ -30,6 +30,7 @@
 */
 
 #include <automata/config/config.hpp>
+
 #include <map>
 
 AUTOMATA_NAMESPACE_BEGIN;
@@ -49,6 +50,8 @@ class Regexp_Index {
 		static bool lt(const char_type &x, const char_type &y) {
 			return x < y;
 		}
+
+		~Regexp_Index();
 
 	private:
 		char_type m_max_index;

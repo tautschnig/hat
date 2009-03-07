@@ -151,6 +151,7 @@ class Regexp_Leq_Visitor : public Regexp_Visitor
 template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Regexp const* a, Regexp const* b )
 {
+	if (a == b) return true;
 	m_other = b;
 	a->accept(this);
 	return m_leq;
@@ -213,6 +214,7 @@ void Regexp_Leq_Visitor::Compare_To_Visitor<T>::visit( CL const* a ) const \
 template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Atomic_Regexp_Interface const* a, Atomic_Regexp_Interface const* b )
 {
+	if (a == b) return true;
 	return *a <= *b;
 }
 
@@ -245,10 +247,15 @@ inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Atomic_Reg
 template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Alternative_Regexp const* b )
 {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, cmp_leq(a->get_left(), a->get_right()));
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, cmp_leq(b->get_left(), b->get_right()));
-	if (!cmp_leq(a->get_left(), b->get_left())) return false;
-	return (!cmp_leq(b->get_left(), a->get_left()) || cmp_leq(a->get_right(), b->get_right()));
+	for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator itera(a->get_children().begin()),
+			iterb(b->get_children().begin());
+			itera != a->get_children().end() && iterb != b->get_children().end();
+			++itera, ++iterb) {
+		if (*itera == *iterb) continue;
+		if (!cmp_leq(*itera, *iterb)) return false;
+		if (!cmp_leq(*iterb, *itera)) return true;
+	}
+	return a->get_children().size() <= b->get_children().size();
 }
 
 template<>
@@ -280,6 +287,7 @@ inline bool Regexp_Leq_Visitor::cmp_leq( Concat_Regexp const* a, Alternative_Reg
 template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Concat_Regexp const* a, Concat_Regexp const* b )
 {
+	if (a->get_first() == b->get_first()) return cmp_leq(a->get_next(), b->get_next());
 	if (!cmp_leq(a->get_first(), b->get_first())) return false;
 	return (!cmp_leq(b->get_first(), a->get_first()) || cmp_leq(a->get_next(), b->get_next()));
 }

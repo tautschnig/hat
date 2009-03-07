@@ -133,6 +133,8 @@ void test_simplify( Test_Data & data )
 	::automata::Kleene_Regexp * aORbSTAR2(klfactory.create(aORb3));
 	::automata::Concat_Regexp * a_aORbSTAR(confactory.create(a, aORbSTAR2));
 
+	::automata::Alternative_Regexp * emptyORa(alfactory.create(empty, a));
+
 	{
 		Simplify_Visitor simp;
 		::std::cout << *aSTARSTAR << ::std::endl;
@@ -242,14 +244,17 @@ void test_simplify( Test_Data & data )
 		bORbORaORepsORaSTAR->accept(&simp);
 		TEST_ASSERT(simp.has_simplifications());
 		Regexp * s(simp.swap(0));
+		simp.reset();
+		s->accept(&simp);
+		TEST_ASSERT(simp.has_simplifications());
+		s = simp.swap(s);
+		simp.reset();
+		s->accept(&simp);
 		TEST_ASSERT(*s <= *aORbSTAR);
 		TEST_ASSERT(!(*s <= *bSTAR));
 		::std::cout << *s << ::std::endl;
-		simp.reset();
-		s->accept(&simp);
 		TEST_ASSERT(!simp.has_simplifications());
 		s->destroy();
-		simp.swap(0)->destroy();
 	}
 	
 	{
@@ -263,7 +268,6 @@ void test_simplify( Test_Data & data )
 		s->accept(&simp);
 		TEST_ASSERT(!simp.has_simplifications());
 		s->destroy();
-		simp.swap(0)->destroy();
 	}
 	
 	{
@@ -273,6 +277,18 @@ void test_simplify( Test_Data & data )
 		TEST_ASSERT(!simp.has_simplifications());
 		Regexp * s(simp.swap(0));
 		TEST_ASSERT(*a_aORbSTAR <= *s);
+		::std::cout << *s << ::std::endl;
+		s->destroy();
+	}
+	
+	{
+		Simplify_Visitor simp;
+		::std::cout << *emptyORa << ::std::endl;
+		TEST_ASSERT(!(*emptyORa <= *a));
+		emptyORa->accept(&simp);
+		TEST_ASSERT(simp.has_simplifications());
+		Regexp * s(simp.swap(0));
+		TEST_ASSERT(*s <= *a);
 		::std::cout << *s << ::std::endl;
 		s->destroy();
 	}

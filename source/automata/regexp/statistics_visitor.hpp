@@ -33,7 +33,8 @@
 
 #include <automata/regexp/regexp_visitor.hpp>
 
-#include <vector>
+#include <map>
+#include <tr1/tuple>
 
 AUTOMATA_NAMESPACE_BEGIN;
 
@@ -47,6 +48,7 @@ class Statistics_Visitor : public Regexp_Visitor
 		typedef Statistics_Visitor Self;
 
 	public:
+		typedef uint64_t count_t;
 		/*! \brief Constructor
 		*/
 		Statistics_Visitor();
@@ -60,16 +62,22 @@ class Statistics_Visitor : public Regexp_Visitor
 		virtual void visit( Alternative_Regexp const* n );
 		virtual void visit( Kleene_Regexp const* n );
 
-		inline int get_num_letters() const;
-		inline int get_num_concat() const;
-		inline int get_num_alternatives() const;
-		inline int get_num_kleene() const;
+		inline count_t get_num_letters() const;
+		inline count_t get_num_concat() const;
+		inline count_t get_num_alternatives() const;
+		inline count_t get_num_kleene() const;
 
 	private:
-		int m_num_letters;
-		int m_num_concat;
-		int m_num_alternatives;
-		int m_num_kleene;
+		typedef ::std::map< Regexp const*, ::std::tr1::tuple<count_t, count_t, count_t, count_t> > cache_t;
+		cache_t m_cache;
+
+		count_t m_num_letters;
+		count_t m_num_concat;
+		count_t m_num_alternatives;
+		count_t m_num_kleene;
+
+		bool cached(Regexp const* r);
+		void update_cache(Regexp const* r);
 
 		virtual void visit( Atomic_Regexp_Interface const* n ) const;
 		virtual void visit( Concat_Regexp const* n ) const;
@@ -80,19 +88,19 @@ class Statistics_Visitor : public Regexp_Visitor
 		Self& operator=( Self const& rhs );
 };
 		
-inline int Statistics_Visitor::get_num_letters() const {
+inline Statistics_Visitor::count_t Statistics_Visitor::get_num_letters() const {
 	return m_num_letters;
 }
 
-inline int Statistics_Visitor::get_num_concat() const {
+inline Statistics_Visitor::count_t Statistics_Visitor::get_num_concat() const {
 	return m_num_concat;
 }
 
-inline int Statistics_Visitor::get_num_alternatives() const {
+inline Statistics_Visitor::count_t Statistics_Visitor::get_num_alternatives() const {
 	return m_num_alternatives;
 }
 
-inline int Statistics_Visitor::get_num_kleene() const {
+inline Statistics_Visitor::count_t Statistics_Visitor::get_num_kleene() const {
 	return m_num_kleene;
 }
 

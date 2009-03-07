@@ -40,26 +40,76 @@ Statistics_Visitor::Statistics_Visitor()
 
 Statistics_Visitor::~Statistics_Visitor() {
 }
+		
+bool Statistics_Visitor::cached(Regexp const* r) {
+	cache_t::const_iterator entry(m_cache.find(r));
+	if (m_cache.end() != entry) {
+		m_num_letters = ::std::tr1::get<0>(entry->second);
+		m_num_concat = ::std::tr1::get<1>(entry->second);
+		m_num_alternatives = ::std::tr1::get<2>(entry->second);
+		m_num_kleene = ::std::tr1::get<3>(entry->second);
+		return true;
+	}
+	return false;
+}
+
+void Statistics_Visitor::update_cache(Regexp const* r) {
+	m_cache.insert(::std::make_pair(r, ::std::tr1::make_tuple(
+					m_num_letters, m_num_concat,
+					m_num_alternatives, m_num_kleene)));
+}
+
 
 void Statistics_Visitor::visit( Atomic_Regexp_Interface const* n ) {
-	if (!n->is_epsilon() && !n->is_emptyset()) ++m_num_letters;
+	if (!n->is_epsilon() && !n->is_emptyset()) m_num_letters = 1;
+	m_num_concat = 0;
+	m_num_alternatives = 0;
+	m_num_kleene = 0;
 }
 
 void Statistics_Visitor::visit( Concat_Regexp const* n ) {
+	if (cached(n)) return;
 	n->get_first()->accept(this);
+	count_t l_num_letters = m_num_letters;
+	count_t l_num_concat = m_num_concat;
+	count_t l_num_alternatives = m_num_alternatives;
+	count_t l_num_kleene = m_num_kleene;
 	n->get_next()->accept(this);
+	m_num_letters += l_num_letters;
+	m_num_concat += l_num_concat;
+	m_num_alternatives += l_num_alternatives;
+	m_num_kleene += l_num_kleene;
 	++m_num_concat;
+	update_cache(n);
 }
 
 void Statistics_Visitor::visit( Alternative_Regexp const* n ) {
-	n->get_left()->accept(this);
-	n->get_right()->accept(this);
-	++m_num_alternatives;
+	if (cached(n)) return;
+	count_t l_num_letters = 0;
+	count_t l_num_concat = 0;
+	count_t l_num_alternatives = 0;
+	count_t l_num_kleene = 0;
+	for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator iter(n->get_children().begin());
+			iter != n->get_children().end(); ++iter) {
+		(*iter)->accept(this);
+		l_num_letters += m_num_letters;
+		l_num_concat += m_num_concat;
+		l_num_alternatives += m_num_alternatives;
+		l_num_kleene += m_num_kleene;
+	}
+	m_num_letters = l_num_letters;
+	m_num_concat = l_num_concat;
+	m_num_alternatives = l_num_alternatives;
+	m_num_kleene = l_num_kleene;
+	m_num_alternatives += (n->get_children().empty()?0:(n->get_children().size()-1));
+	update_cache(n);
 }
 
 void Statistics_Visitor::visit( Kleene_Regexp const* n ) {
+	if (cached(n)) return;
 	n->get_child()->accept(this);
 	++m_num_kleene;
+	update_cache(n);
 }
 		
 void Statistics_Visitor::visit( Atomic_Regexp_Interface const* n ) const {

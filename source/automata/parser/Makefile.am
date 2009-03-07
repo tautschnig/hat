@@ -9,9 +9,9 @@ include $(top_srcdir)/model.am
 SUBDIRS =
 
 if DIAGNOSTICS
-BUILT_SOURCES += parser.h
+BUILT_SOURCES += parser.h re_parser.h
 else
-BUILT_SOURCES = parser.h
+BUILT_SOURCES = parser.h re_parser.h
 endif
 
 #debug bison-parser
@@ -20,5 +20,5 @@ AM_YFLAGS = -d
 AM_LFLAGS = -o$(LEX_OUTPUT_ROOT).c
 
 noinst_LTLIBRARIES = libparser.la
-libparser_la_SOURCES = lexer.ll parser.yy
-noinst_HEADERS = parser.h
+libparser_la_SOURCES = lexer.ll parser.yy re_lexer.ll re_parser.yy
+noinst_HEADERS = parser.h re_parser.h

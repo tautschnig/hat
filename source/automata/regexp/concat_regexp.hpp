@@ -81,20 +81,21 @@ inline Regexp const * Concat_Regexp::get_next() const {
 
 template <>
 inline Concat_Regexp * Regexp_Factory<Concat_Regexp,false,int>::create(Regexp * a, Regexp * b) {
-	if (!m_available.empty()) {
-		::std::set<Concat_Regexp *>::iterator last(--(m_available.end()));
-		::std::set<Concat_Regexp *>::const_iterator inserted(m_used.insert(*last).first);
-		m_available.erase(last);
-		(*inserted)->m_first = a;
-		a->incr_ref_count();
-		(*inserted)->m_next = b;
-		b->incr_ref_count();
-		return *inserted;
-	} else {
-		Concat_Regexp * x(new Concat_Regexp(a, b));
-		m_used.insert(x);
-		return x;
+	if (m_available.empty()) {
+		m_available.push_back(new Concat_Regexp(a, b));
 	}
+
+	m_available.back()->m_first = a;
+	m_available.back()->m_next = b;
+	::std::pair< ::std::set<Concat_Regexp *, Regexp_Lt_Compare>::const_iterator, bool > inserted(
+			m_used.insert(m_available.back()));
+	if (inserted.second) {
+		m_available.pop_back();
+		a->incr_ref_count();
+		b->incr_ref_count();
+	}
+
+	return *(inserted.first);
 }
 
 AUTOMATA_NAMESPACE_END;

@@ -28,6 +28,7 @@
 
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_leq_visitor.hpp>
+#include <automata/regexp/regexp_lt_visitor.hpp>
 
 AUTOMATA_NAMESPACE_BEGIN;
 
@@ -38,6 +39,10 @@ Regexp::~Regexp() {}
 
 bool operator<=(Regexp const& left, Regexp const& right) {
 	return Regexp_Leq_Visitor()(left, right);
+}
+
+bool Regexp_Lt_Compare::operator()(Regexp const * a, Regexp const* b) {
+	return Regexp_Lt_Visitor()(a, b);
 }
 
 ::std::ostream& operator<<(::std::ostream& os, Regexp const& r) {

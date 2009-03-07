@@ -48,8 +48,13 @@
 
 /* parser */
 #include <FlexLexer.h>
+#undef yyFlexLexer
+#define yyFlexLexer REFlexLexer
+#include <FlexLexer.h>
+#undef yyFlexLexer
 
 extern int yyparse( yyFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &);
+extern int REparse( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &);
 // extern int yydebug;
 /* end parser */
 
@@ -67,6 +72,9 @@ int main(int argc, char * argv[])
   
 	int verbose(0);
 	int strategy(-1);
+	bool simplify(true);
+	bool re_parser(false);
+	bool print_re(false);
 	int option(-1);
 #ifdef AUTOMATA_HAVE_GETOPT_H
 	int opt_index(0);
@@ -85,9 +93,9 @@ int main(int argc, char * argv[])
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
-				getopt_long( argc, argv, "hvVs::", long_options, &opt_index )
+				getopt_long( argc, argv, "hvVs::nrp", long_options, &opt_index )
 #else
-				getopt( argc, argv, "hvVs::" )
+				getopt( argc, argv, "hvVs::nrp" )
 #endif
 		   ) != -1 )
 	{
@@ -120,6 +128,15 @@ int main(int argc, char * argv[])
 						strategy = entry->second.second;
 				}
 				break;
+			case 'n':
+				simplify = false;
+				break;
+			case 'r':
+				re_parser = true;
+				break;
+			case 'p':
+				print_re = true;
+				break;
 			default:
 				::std::cerr << "Unknown option -- try " << argv[ 0 ] << " -h" <<
 					::std::endl;
@@ -128,6 +145,8 @@ int main(int argc, char * argv[])
 	}
 
 	if (-1 == strategy) {
+		::std::cerr << "No strategy given -- try " << argv[ 0 ] << " -h" <<
+			::std::endl;
 		USAGE;
 		return 0;
 	}
@@ -136,16 +155,25 @@ int main(int argc, char * argv[])
 	::astl::NFA_mmap< ::astl::ASCII> nfa;
 	try
 	{
-		// new lexer
-		yyFlexLexer lexer;
-		// set the stream as the input to the parser
-		lexer.switch_streams(&(::std::cin), &(::std::cerr));
 		// parse the input
 		int parse_error( 0 );
 		// reset errno, readline for some reason sets this to EINVAL
 		errno = 0;
-		// yyparse returns 0 iff there was no error
-		parse_error = yyparse(&lexer, nfa);
+		if (!re_parser) {
+			// new lexer
+			yyFlexLexer lexer;
+			// set the stream as the input to the parser
+			lexer.switch_streams(&(::std::cin), &(::std::cerr));
+			// yyparse returns 0 iff there was no error
+			parse_error = yyparse(&lexer, nfa);
+		} else {
+			// new lexer
+			REFlexLexer lexer;
+			// set the stream as the input to the parser
+			lexer.switch_streams(&(::std::cin), &(::std::cerr));
+			// yyparse returns 0 iff there was no error
+			parse_error = REparse(&lexer, nfa);
+		}
 		// yyerror is defined such as to throw an exception in case of
 		// errors
 		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 0 == parse_error);
@@ -174,7 +202,7 @@ int main(int argc, char * argv[])
 		// final state is 2
 		re_nfa.initial().insert(re_nfa.new_state());
 		re_nfa.final(re_nfa.new_state()) = 1;
-		while (first != last) {
+		while (first != last && nfa.trans_count()) {
 			do {
 				while (re_nfa.state_count() < first.src() ||
 						re_nfa.state_count() < first.aim()) re_nfa.new_state();
@@ -196,7 +224,7 @@ int main(int argc, char * argv[])
 	::std::cout << "Alphabet size: " << input_alphabet.size() << ::std::endl;
 	::std::cout << "#Transitions: " << re_nfa.trans_count() << ::std::endl;
 
-	if (verbose > 0) {
+	if (verbose > 1) {
 		// print the automaton that we read
 		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
 		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
@@ -205,7 +233,7 @@ int main(int argc, char * argv[])
 		stack_cursor_t sc(tc);
 		::astl::dfirst_cursor< stack_cursor_t,
 			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
-		while (first != last) {
+		while (first != last && nfa.trans_count()) {
 			do {
 				if (1==first.src()) ::std::cout << 'I';
 				else ::std::cout << (first.src() - 3);
@@ -223,7 +251,7 @@ int main(int argc, char * argv[])
 		// R_{ijk}
 		// add an emptyset transition to make sure there is at least one
 		// transition from the initial to the final state
-		re_nfa.set_trans(1, ri.to_index( Emptyset::Factory::instance().create()), 2);
+		re_nfa.set_trans(1, ri.to_index(Emptyset::Factory::instance().create()), 2);
 		
 		State_Degree_Cursor_Interface< NFA_Mmap_Backedge< Regexp_Index > > * sdc(0);
 		switch (strategy) {
@@ -240,15 +268,17 @@ int main(int argc, char * argv[])
 		do {
 			// skip initial and final state
 			if (1==sdc->src() || re_nfa.final(sdc->src())) continue;
+			
+			(verbose) && ::std::cerr << "Eliminating state " << sdc->src() << " (" << (re_nfa.state_count() - 2) << " states left)" << ::std::endl;
 
 			NFA_Mmap_Backedge< Regexp_Index >::edges_type in_edges(re_nfa.delta2_backwards(sdc->src()));
 			NFA_Mmap_Backedge< Regexp_Index >::edges_type out_edges(re_nfa.delta2(sdc->src()));
 			// identify local loops
-			Regexp * loop_re( Epsilon::Factory::instance().create() );
+			::std::set<Regexp *, Regexp_Lt_Compare> candidates;
 			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
 					iter != in_edges.end(); ) {
 				if (iter->second == sdc->src()) {
-					loop_re = Alternative_Regexp::Factory::instance().create(loop_re, ri.to_regexp(iter->first));
+					candidates.insert(ri.to_regexp(iter->first));
 					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
 					++iter;
 					re_nfa.del_trans(iter_bak->second, iter_bak->first, iter_bak->second);
@@ -259,7 +289,6 @@ int main(int argc, char * argv[])
 			}
 			// no outgoing edges anymore?
 			if (out_edges.empty()) {
-				loop_re->destroy();
 				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
 						iter != in_edges.end(); ) {
 					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
@@ -270,43 +299,76 @@ int main(int argc, char * argv[])
 				re_nfa.del_state(sdc->src());
 				continue;
 			}
-			
-			loop_re = Kleene_Regexp::Factory::instance().create(loop_re);
-			loop_re->incr_ref_count(); // make sure loop_re does not get destroyed when destroying in_edge_re
+	
+			Regexp * loop_re_stared = Kleene_Regexp::Factory::instance().create(
+					Alternative_Regexp::Factory::instance().create(candidates));
+			if (simplify) {
+				Simplify_Visitor v;
+				do {
+					v.reset();
+					loop_re_stared->accept(&v);
+					loop_re_stared = v.swap(loop_re_stared);
+				} while (v.has_simplifications());
+			}
+			loop_re_stared->incr_ref_count(); // make sure loop_re does not get destroyed when destroying in_edge_re
 			// no local loops, do forall inedges, forall outedges
 			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
 					iter != in_edges.end(); ) {
 				Regexp * in_edge_re( Concat_Regexp::Factory::instance().create(
-							ri.to_regexp(iter->first), loop_re));
-				in_edge_re->incr_ref_count(); // make sure in_edge_re does not get destroyed by simplifications
-				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2(out_edges.begin());
-						iter2 != out_edges.end(); ) {
-					Regexp * edge_r( Concat_Regexp::Factory::instance().create(
-								in_edge_re, ri.to_regexp(iter2->first)));
+							ri.to_regexp(iter->first), loop_re_stared));
+				/*if (simplify) {
+					//::std::cerr << "Simplify: " << *in_edge_re << ::std::flush;
 					Simplify_Visitor v;
 					do {
 						v.reset();
-						edge_r->accept(&v);
-						edge_r = v.swap(edge_r);
+						in_edge_re->accept(&v);
+						in_edge_re = v.swap(in_edge_re);
+						//::std::cerr << " -> " << *in_edge_re << ::std::flush;
 					} while (v.has_simplifications());
+					//::std::cerr << ::std::endl;
+				}*/
+				in_edge_re->incr_ref_count(); // make sure in_edge_re does not get destroyed by simplifications
+				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2(out_edges.begin());
+						iter2 != out_edges.end(); ++iter2) {
+					Regexp * edge_r( Concat_Regexp::Factory::instance().create(
+								in_edge_re, ri.to_regexp(iter2->first)));
+					/*if (simplify) {
+						//::std::cerr << "Simplify: " << *edge_r << ::std::flush;
+						Simplify_Visitor v;
+						do {
+							v.reset();
+							edge_r->accept(&v);
+							edge_r = v.swap(edge_r);
+							//::std::cerr << " -> " << *edge_r << ::std::flush;
+						} while (v.has_simplifications());
+						//::std::cerr << ::std::endl;
+					}*/
 					re_nfa.set_trans(iter->second, ri.to_index(edge_r), iter2->second);
 					sdc->add_trans(iter->second, iter2->second);
-					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2_bak(iter2);
-					++iter2;
-					re_nfa.del_trans(sdc->src(), iter2_bak->first, iter2_bak->second);
-					sdc->del_trans(sdc->src(), iter2_bak->second);
 				}
+				
 				NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
 				++iter;
+				
 				re_nfa.del_trans(iter_bak->second, iter_bak->first, sdc->src());
 				sdc->del_trans(iter_bak->second, sdc->src());
+				
 				in_edge_re->decr_ref_count();
 				in_edge_re->destroy();
+
 			}
 
-			loop_re->decr_ref_count();
-			loop_re->destroy();
+			loop_re_stared->decr_ref_count();
+			loop_re_stared->destroy();
+			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(out_edges.begin());
+					iter != out_edges.end(); ) {
+				NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter_bak(iter);
+				++iter;
+				re_nfa.del_trans(sdc->src(), iter_bak->first, iter_bak->second);
+				sdc->del_trans(sdc->src(), iter_bak->second);
+			}
 			re_nfa.del_state(sdc->src());
+
 		} while (sdc->forward());
 
 		delete sdc;
@@ -336,6 +398,7 @@ int main(int argc, char * argv[])
 	}
 
 	{
+		(verbose) && ::std::cerr << "Building final RE from " << re_nfa.trans_count() << " alternatives" << ::std::endl;
 		// build the final regexp
 		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
 		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
@@ -344,28 +407,37 @@ int main(int argc, char * argv[])
 		stack_cursor_t sc(tc);
 		::astl::dfirst_cursor< stack_cursor_t,
 			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
-		Regexp * final_re(0);
+		::std::set<Regexp *, Regexp_Lt_Compare> candidates;
+		int i(0);
 		while (first != last) {
 			do {
-				if (!final_re) final_re = ri.to_regexp(first.letter());
-				else final_re =
-					Alternative_Regexp::Factory::instance().create(final_re,
-							ri.to_regexp(first.letter()));
+				++i;
+				candidates.insert(ri.to_regexp(first.letter()));
+				if (verbose && 0 == i % 1000) ::std::cerr << "." << ::std::flush;
 			} while (first.forward());
 
 			while (!first.forward());
 		}
-		
-		Simplify_Visitor v;
-		final_re->accept(&v);
-		Regexp * simplified_final_re(v.swap(0));
-		while (v.has_simplifications()) {
-			v.reset();
-			simplified_final_re->accept(&v);
-			simplified_final_re = v.swap(simplified_final_re);
+		(verbose) && ::std::cerr << ::std::endl;
+	
+		Regexp * final_re(Alternative_Regexp::Factory::instance().create(candidates));
+		Regexp * simplified_final_re(final_re);
+		if (simplify) {
+			(verbose) && ::std::cerr << "Simplifying final RE ";;
+			Simplify_Visitor v;
+			final_re->accept(&v);
+			simplified_final_re = v.swap(0);
+			(verbose) && ::std::cerr << "." << ::std::flush;
+			while (v.has_simplifications()) {
+				v.reset();
+				simplified_final_re->accept(&v);
+				simplified_final_re = v.swap(simplified_final_re);
+				(verbose) && ::std::cerr << "." << ::std::flush;
+			}
+			(verbose) && ::std::cerr << ::std::endl;
 		}
 
-		::std::cout << "Regular expression: " << *simplified_final_re << ::std::endl;
+		(print_re) && ::std::cout << "Regular expression: " << *simplified_final_re << ::std::endl;
 		Statistics_Visitor stat;
 		simplified_final_re->accept(&stat);
 		::std::cout << "Letters: " << stat.get_num_letters() << ::std::endl;

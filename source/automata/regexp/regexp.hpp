@@ -64,15 +64,19 @@ class Regexp {
 		int m_ref_count;
 };
 
-void Regexp::incr_ref_count() {
+inline void Regexp::incr_ref_count() {
 	++m_ref_count;
 }
 
-void Regexp::decr_ref_count() {
+inline void Regexp::decr_ref_count() {
 	--m_ref_count;
 }
 
 bool operator<=(Regexp const& left, Regexp const& right);
+
+struct Regexp_Lt_Compare {
+	bool operator()(Regexp const *, Regexp const*);
+};
 
 ::std::ostream& operator<<(::std::ostream& os, Regexp const& r);
 

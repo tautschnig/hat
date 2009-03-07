@@ -42,6 +42,9 @@ static struct option long_options[] =
   { "verbose", 0, 0, 'V' },
   { "version", 0, 0, 'v' },
   { "strategy", 2, 0, 's' },
+  { "dont-simplify", 0, 0, 'n' },
+  { "regexp", 0, 0, 'r' },
+  { "print-re", 0, 0, 'p' },
   { 0, 0, 0, 0 }
 };
 
@@ -56,6 +59,9 @@ static struct option long_options[] =
 "        -s | --strategy=[<NAME>]  Enable strategy <NAME>\n" \
 "                                  If no <NAME> is given, the list of\n" \
 "                                  available strategies is printed.\n" \
+"        -n | --dont-simplify      Display version info\n" \
+"        -r | --regexp             Input is regular expression\n" \
+"        -p | --print-re           Print resulting regexp (may be huge)\n" \
 << ::std::endl
 
 /* end longopt-usage */
@@ -74,6 +80,9 @@ static struct option long_options[] =
 "        -s   Enable strategy <NAME>\n" \
 "             If no <NAME> is given, the list of\n" \
 "             available strategies is printed.\n" \
+"        -n   Display version info\n" \
+"        -r   Input is regular expression\n" \
+"        -p   Print resulting regexp (may be huge)\n" \
 << ::std::endl
 
 
