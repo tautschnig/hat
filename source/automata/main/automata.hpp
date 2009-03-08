@@ -45,6 +45,7 @@ static struct option long_options[] =
   { "dont-simplify", 0, 0, 'n' },
   { "regexp", 0, 0, 'r' },
   { "print-re", 0, 0, 'p' },
+  { "file", 1, 0, 'f' },
   { 0, 0, 0, 0 }
 };
 
@@ -62,6 +63,7 @@ static struct option long_options[] =
 "        -n | --dont-simplify      Display version info\n" \
 "        -r | --regexp             Input is regular expression\n" \
 "        -p | --print-re           Print resulting regexp (may be huge)\n" \
+"        -f | --file=<NAME>        Read from file <NAME>\n" \
 << ::std::endl
 
 /* end longopt-usage */
@@ -83,6 +85,7 @@ static struct option long_options[] =
 "        -n   Display version info\n" \
 "        -r   Input is regular expression\n" \
 "        -p   Print resulting regexp (may be huge)\n" \
+"        -f   Read from file <NAME>\n" \
 << ::std::endl
 
 

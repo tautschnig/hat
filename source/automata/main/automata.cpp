@@ -77,6 +77,7 @@ int main(int argc, char * argv[])
 	bool re_parser(false);
 	bool print_re(false);
 	int option(-1);
+  	::std::ifstream * ifile(0);
 #ifdef AUTOMATA_HAVE_GETOPT_H
 	int opt_index(0);
 #endif
@@ -98,9 +99,9 @@ int main(int argc, char * argv[])
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
-				getopt_long( argc, argv, "hvVs::nrp", long_options, &opt_index )
+				getopt_long( argc, argv, "hvVs::nrpf:", long_options, &opt_index )
 #else
-				getopt( argc, argv, "hvVs::nrp" )
+				getopt( argc, argv, "hvVs::nrpf:" )
 #endif
 		   ) != -1 )
 	{
@@ -108,9 +109,11 @@ int main(int argc, char * argv[])
 		{
 			case 'h':
 				USAGE;
+				delete ifile;
 				return 0;
 			case 'v':
 				VERSION_INFO;
+				delete ifile;
 				return 0;
 			case 'V':
 				++verbose;
@@ -122,11 +125,13 @@ int main(int argc, char * argv[])
 					for (strategy_map_t::const_iterator iter(strategies.begin()); iter != strategies.end(); ++iter)
 						::std::cerr << "\t" << iter->first << "\t  " << iter->second.first << ::std::endl;
 					::std::cerr << ::std::endl;
+					delete ifile;
 					return 0;
 				} else {
 					strategy_map_t::const_iterator entry(strategies.find(::std::string(optarg)));
 					if(strategies.end() == entry) {
 						::std::cerr << "No such strategy as " << optarg << ::std::endl;
+						delete ifile;
 						return 1;
 					}
 					else
@@ -142,9 +147,29 @@ int main(int argc, char * argv[])
 			case 'p':
 				print_re = true;
 				break;
+			case 'f':
+				if( ! optarg || 0 == ::strcmp( optarg, "-" ) )
+				{
+					break;
+				}
+				if( ifile )
+				{
+					::std::cerr << "Only one file can be given at a time - " <<
+						optarg << " ignored." << ::std::endl;
+					break;
+				}
+				ifile = new ::std::ifstream( optarg );
+				if( ! ifile->is_open() )
+				{
+					::std::cerr << "Failed to open " << optarg << ::std::endl;
+					delete ifile;
+					return 1;
+				}
+				break;
 			default:
 				::std::cerr << "Unknown option -- try " << argv[ 0 ] << " -h" <<
 					::std::endl;
+				delete ifile;
 				return 1;
 		}
 	}
@@ -153,6 +178,7 @@ int main(int argc, char * argv[])
 		::std::cerr << "No strategy given -- try " << argv[ 0 ] << " -h" <<
 			::std::endl;
 		USAGE;
+		delete ifile;
 		return 0;
 	}
 
@@ -168,17 +194,18 @@ int main(int argc, char * argv[])
 			// new lexer
 			yyFlexLexer lexer;
 			// set the stream as the input to the parser
-			lexer.switch_streams(&(::std::cin), &(::std::cerr));
+			lexer.switch_streams(ifile?ifile:&(::std::cin), &(::std::cerr));
 			// yyparse returns 0 iff there was no error
 			parse_error = yyparse(&lexer, nfa);
 		} else {
 			// new lexer
 			REFlexLexer lexer;
 			// set the stream as the input to the parser
-			lexer.switch_streams(&(::std::cin), &(::std::cerr));
+			lexer.switch_streams(ifile?ifile:&(::std::cin), &(::std::cerr));
 			// yyparse returns 0 iff there was no error
 			parse_error = REparse(&lexer, nfa);
 		}
+		delete ifile;
 		// yyerror is defined such as to throw an exception in case of
 		// errors
 		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 0 == parse_error);
@@ -186,6 +213,7 @@ int main(int argc, char * argv[])
 	catch( ::diagnostics::Parse_Error const& e )
 	{
 		::std::cerr << e.what() << ::std::endl;
+		delete ifile;
 		return 1;
 	}
 
