@@ -33,33 +33,36 @@
 
 AUTOMATA_NAMESPACE_BEGIN;
 
-Regexp_Index::Regexp_Index() :
-m_max_index(-1) {}
+Regexp_Index::Regexp_Index() /*:
+m_max_index(-1)*/ {}
 
 Regexp_Index::~Regexp_Index() {
-	for(::std::map<Regexp *, char_type>::iterator iter(m_to_char_type.begin());
+	/*for(::std::map<Regexp *, char_type>::iterator iter(m_to_char_type.begin());
 			iter != m_to_char_type.end(); ++iter)
-		iter->first->decr_ref_count();
+		iter->first->decr_ref_count();*/
 }
 
 Regexp * Regexp_Index::to_regexp(char_type const& index) const {
-	::std::map<char_type, Regexp *>::const_iterator entry(
+	/*::std::map<char_type, Regexp *>::const_iterator entry(
 			m_to_regexp.find(index));
 	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_to_regexp.end());
-	return entry->second;
+	return entry->second;*/
+	return index;
 }
 
-Regexp_Index::char_type const& Regexp_Index::to_index(Regexp * re) {
-	::std::map<Regexp *, char_type>::const_iterator entry(
+Regexp_Index::char_type Regexp_Index::to_index(Regexp * re) {
+	/*::std::map<Regexp *, char_type>::const_iterator entry(
 			m_to_char_type.find(re));
 	if (entry != m_to_char_type.end()) {
 		return entry->second;
 	} else {
 		re->incr_ref_count();
-		m_to_char_type.insert(::std::make_pair(re, ++m_max_index));
+		/m_to_char_type.insert(::std::make_pair(re, ++m_max_index));
 		m_to_regexp.insert(::std::make_pair(m_max_index, re));
 		return m_max_index;
-	}
+	}*/
+	re->incr_ref_count();
+	return re;
 }
 
 AUTOMATA_NAMESPACE_END;

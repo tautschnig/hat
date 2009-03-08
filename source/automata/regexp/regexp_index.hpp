@@ -40,12 +40,12 @@ class Regexp;
 class Regexp_Index {
 		typedef Regexp_Index Self;
 	public:
-		typedef int char_type;
+		typedef Regexp * char_type;
 
 		Regexp_Index();
 
 		Regexp * to_regexp(char_type const& index) const;
-		char_type const& to_index(Regexp * re);
+		char_type to_index(Regexp * re);
   
 		static bool lt(const char_type &x, const char_type &y) {
 			return x < y;
@@ -54,9 +54,9 @@ class Regexp_Index {
 		~Regexp_Index();
 
 	private:
-		char_type m_max_index;
+		/*char_type m_max_index;
 		::std::map<char_type, Regexp *> m_to_regexp;
-		::std::map<Regexp *, char_type> m_to_char_type;
+		::std::map<Regexp *, char_type> m_to_char_type;*/
 
 		Regexp_Index(Self const& rhs);
 		Self& operator=(Self const& rhs);

@@ -38,6 +38,7 @@
 #include <automata/regexp/concat_regexp.hpp>
 #include <automata/regexp/kleene_regexp.hpp>
 #include <automata/cursors/state_degree_cursor.hpp>
+#include <automata/cursors/delgado_morais.hpp>
 #include <automata/cursors/nfa_mmap_backedge.hpp>
 #include <automata/regexp/simplify_visitor.hpp>
 #include <automata/regexp/statistics_visitor.hpp>
@@ -82,6 +83,7 @@ int main(int argc, char * argv[])
 
 #define STRATEGY_0A 1
 #define STRATEGY_0B 2
+#define STRATEGY_DM 3
 	typedef ::std::map< ::std::string, ::std::pair< const char*, int > > strategy_map_t;
 	strategy_map_t strategies;
 	strategies.insert(::std::make_pair("0A", ::std::make_pair(
@@ -90,6 +92,9 @@ int main(int argc, char * argv[])
 	strategies.insert(::std::make_pair("0B", ::std::make_pair(
 					"state sorting by in-degree * out-degree with online updates",
 					STRATEGY_0B)));
+	strategies.insert(::std::make_pair("DM", ::std::make_pair(
+					"Delgado-Morais CIAA 2004",
+					STRATEGY_DM)));
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
@@ -260,6 +265,9 @@ int main(int argc, char * argv[])
 				break;
 			case STRATEGY_0B:
 				sdc = new State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, true >(re_nfa);
+				break;
+			case STRATEGY_DM:
+				sdc = new Delgado_Morais< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
 			default:
 				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);

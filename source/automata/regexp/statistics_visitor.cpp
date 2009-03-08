@@ -36,12 +36,21 @@
 AUTOMATA_NAMESPACE_BEGIN;
 		
 Statistics_Visitor::Statistics_Visitor()
-	: m_num_letters(0), m_num_concat(0), m_num_alternatives(0), m_num_kleene(0) {}
+	: m_num_letters(0), m_num_concat(0), m_num_alternatives(0), m_num_kleene(0) {
+		static cache_t c;
+		m_cache = &c;
+		//m_cache = new cache_t();
+	}
 
 Statistics_Visitor::~Statistics_Visitor() {
+	m_cache->clear();
+	//delete m_cache;
 }
 		
 bool Statistics_Visitor::cached(Regexp const* r) {
+	m_cache->insert(::std::make_pair((Regexp const*)0, 1));
+	return true;
+	/*
 	cache_t::const_iterator entry(m_cache.find(r));
 	if (m_cache.end() != entry) {
 		m_num_letters = ::std::tr1::get<0>(entry->second);
@@ -49,14 +58,15 @@ bool Statistics_Visitor::cached(Regexp const* r) {
 		m_num_alternatives = ::std::tr1::get<2>(entry->second);
 		m_num_kleene = ::std::tr1::get<3>(entry->second);
 		return true;
-	}
+	}*/
 	return false;
 }
 
 void Statistics_Visitor::update_cache(Regexp const* r) {
-	m_cache.insert(::std::make_pair(r, ::std::tr1::make_tuple(
+	m_cache->insert(::std::make_pair((Regexp const*)0, 1));
+	/*::std::tr1::make_tuple(
 					m_num_letters, m_num_concat,
-					m_num_alternatives, m_num_kleene)));
+					m_num_alternatives, m_num_kleene)));*/
 }
 
 

@@ -34,7 +34,7 @@
 #include <automata/regexp/regexp_visitor.hpp>
 
 #include <map>
-#include <tr1/tuple>
+//#include <tr1/tuple>
 
 AUTOMATA_NAMESPACE_BEGIN;
 
@@ -68,8 +68,8 @@ class Statistics_Visitor : public Regexp_Visitor
 		inline count_t get_num_kleene() const;
 
 	private:
-		typedef ::std::map< Regexp const*, ::std::tr1::tuple<count_t, count_t, count_t, count_t> > cache_t;
-		cache_t m_cache;
+		typedef ::std::map< Regexp const*, int/*::std::tr1::tuple<count_t, count_t, count_t, count_t>*/ > cache_t;
+		cache_t * m_cache;
 
 		count_t m_num_letters;
 		count_t m_num_concat;
