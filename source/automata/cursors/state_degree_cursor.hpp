@@ -74,8 +74,8 @@ class State_Degree_Cursor : public ::astl::cursor_concept, public State_Degree_C
 		bool exists(const char_type &a) const;
 
 		/** Update the cursor in case of changes to the transition relation */
-		void add_trans(state_type const& src, state_type const& aim);
-		void del_trans(state_type const& src, state_type const& aim);
+		void add_trans(state_type const src, state_type const aim);
+		void del_trans(state_type const src, state_type const aim);
 
 		/*! \brief Destructor
 		*/
@@ -170,7 +170,7 @@ bool State_Degree_Cursor<NFA,online>::exists(State_Degree_Cursor<NFA,online>::ch
 }
 	
 template <typename NFA, bool online>
-void State_Degree_Cursor<NFA,online>::add_trans(state_type const& src, state_type const& aim) {
+void State_Degree_Cursor<NFA,online>::add_trans(state_type const src, state_type const aim) {
 	if (!online) return;
 
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
@@ -210,7 +210,7 @@ void State_Degree_Cursor<NFA,online>::add_trans(state_type const& src, state_typ
 }
 
 template <typename NFA, bool online>
-void State_Degree_Cursor<NFA,online>::del_trans(state_type const& src, state_type const& aim) {
+void State_Degree_Cursor<NFA,online>::del_trans(state_type const src, state_type const aim) {
 	if (!online) return;
 
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));

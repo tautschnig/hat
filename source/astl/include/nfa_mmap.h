@@ -213,7 +213,7 @@ public:
     I.erase(s);
   }
 
-  void set_trans(state_type s, const char_type &l, state_type aim)
+  void set_trans(state_type s, char_type l, state_type aim)
   {
     Q[s]->edges.insert(make_pair(l, aim));
     ++trans_count_;
@@ -223,7 +223,7 @@ public:
     trans_count_ -= Q[s]->edges.erase(l);
   }
 
-  void del_trans(state_type s, const char_type &l, state_type aim)
+  void del_trans(state_type s, char_type l, state_type aim)
   {
     pair<typename multimap<char_type, state_type>::iterator, 
       typename multimap<char_type, state_type>::iterator>

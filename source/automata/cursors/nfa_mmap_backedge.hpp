@@ -84,13 +84,13 @@ template <class _Sigma = ::astl::plain,
 			super::del_state(s);
 		}
 
-		void set_trans(state_type s, const char_type &l, state_type aim)
+		void set_trans(state_type s, char_type l, state_type aim)
 		{
 			Qbackedge[aim]->edges.insert(make_pair(l,s));
 			super::set_trans(s, l, aim);
 		}
 
-		void del_trans(state_type s, const char_type &l) {
+		void del_trans(state_type s, char_type l) {
 			pair<typename multimap<char_type, state_type>::iterator, 
 				typename multimap<char_type, state_type>::iterator>
 					p = this->Q[s]->edges.equal_range(l);
@@ -99,7 +99,7 @@ template <class _Sigma = ::astl::plain,
 			super::del_trans(s, l);
 		}
 
-		void del_trans(state_type s, const char_type &l, state_type aim)
+		void del_trans(state_type s, char_type l, state_type aim)
 		{
 			pair<typename multimap<char_type, state_type>::iterator, 
 				typename multimap<char_type, state_type>::iterator>
@@ -109,7 +109,7 @@ template <class _Sigma = ::astl::plain,
 			super::del_trans(s, l, aim);
 		}
 
-		void change_trans(state_type s, const char_type &l, 
+		void change_trans(state_type s, char_type l, 
 				state_type former_aim, state_type new_aim)
 		{
 			typename super::transition_container &e = Qbackedge[former_aim]->edges;

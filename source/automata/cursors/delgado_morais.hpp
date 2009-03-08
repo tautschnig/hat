@@ -79,8 +79,8 @@ class Delgado_Morais : public ::astl::cursor_concept, public State_Degree_Cursor
 		bool exists(const char_type &a) const;
 
 		/** Update the cursor in case of changes to the transition relation */
-		void add_trans(state_type const& src, state_type const& aim);
-		void del_trans(state_type const& src, state_type const& aim);
+		void add_trans(state_type const src, state_type const aim);
+		void del_trans(state_type const src, state_type const aim);
 
 		/*! \brief Destructor
 		*/
@@ -234,7 +234,7 @@ void Delgado_Morais<NFA>::update(Delgado_Morais<NFA>::state_type const& v, uint6
 }
 	
 template <typename NFA>
-void Delgado_Morais<NFA>::add_trans(state_type const& src, state_type const& aim) {
+void Delgado_Morais<NFA>::add_trans(state_type const src, state_type const aim) {
 	Statistics_Visitor stat;
 	
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
@@ -251,7 +251,7 @@ void Delgado_Morais<NFA>::add_trans(state_type const& src, state_type const& aim
 }
 
 template <typename NFA>
-void Delgado_Morais<NFA>::del_trans(state_type const& src, state_type const& aim) {
+void Delgado_Morais<NFA>::del_trans(state_type const src, state_type const aim) {
 	Statistics_Visitor stat;
 	
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));

@@ -47,8 +47,8 @@ class State_Degree_Cursor_Interface {
 		virtual bool forward() = 0;
 
 		/** Update the cursor in case of changes to the transition relation */
-		virtual void add_trans(state_type const& src, state_type const& aim) = 0;
-		virtual void del_trans(state_type const& src, state_type const& aim) = 0;
+		virtual void add_trans(state_type const src, state_type const aim) = 0;
+		virtual void del_trans(state_type const src, state_type const aim) = 0;
 
 		/*! \brief Destructor
 		*/
