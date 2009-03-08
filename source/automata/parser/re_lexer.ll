@@ -25,6 +25,7 @@ $Id$
 \date   Mon Mar 02 19:06:02 CET 2009
 */
 
+#include <iostream>
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
 

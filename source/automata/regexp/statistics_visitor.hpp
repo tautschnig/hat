@@ -33,6 +33,7 @@
 
 #include <automata/regexp/regexp_visitor.hpp>
 
+#include <stdint.h>
 #include <map>
 #include <tr1/tuple>
 

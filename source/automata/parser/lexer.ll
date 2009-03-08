@@ -25,10 +25,6 @@ $Id$
 \date   Mon Mar 02 19:06:02 CET 2009
 */
 
-#ifndef yyFlexLexer
-#  include <FlexLexer.h>
-#endif
-
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
 

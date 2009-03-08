@@ -146,10 +146,12 @@ void Simplify_Visitor::visit( Alternative_Regexp const* n ) {
 				continue;
 			case ALTERNATIVE:
 				m_modified = true;
-				Alternative_Regexp * c(dynamic_cast<Alternative_Regexp *>(child));
-				for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator iterc(c->get_children().begin());
-						iterc != c->get_children().end(); ++iterc)
-					candidates.insert(*iterc);
+				{
+					Alternative_Regexp * c(dynamic_cast<Alternative_Regexp *>(child));
+					for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator iterc(c->get_children().begin());
+							iterc != c->get_children().end(); ++iterc)
+						candidates.insert(*iterc);
+				}
 				maybe_destroy.insert(child);
 				break;
 			default:

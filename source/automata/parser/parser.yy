@@ -38,7 +38,7 @@ $Id$
 
 extern "C"
 {
-  void yyerror( yyFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char* );
+  void yyerror( yyFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* );
 }
 
 #define yylex() lexer->yylex()
@@ -98,7 +98,7 @@ cmd:	START NUM
 
 #include <iostream>
 
-void yyerror( yyFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char* errstr )
+void yyerror( yyFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* errstr )
 {
   AUTOMATA_PROD_CHECK1( ::diagnostics::Parse_Error, false,
   ::diagnostics::internal::to_string( 

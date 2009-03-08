@@ -25,6 +25,7 @@ $Id$
 \date   Mon Mar 02 19:06:02 CET 2009
 */
 
+#include <iostream>
 #undef yyFlexLexer
 #define yyFlexLexer REFlexLexer
 #include <FlexLexer.h>
@@ -44,7 +45,7 @@ $Id$
 
 extern "C"
 {
-  void yyerror( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char* );
+  void yyerror( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* );
 }
 
 #define yylex() lexer->yylex()
@@ -168,7 +169,7 @@ factor : SYMBOL
 
 #include <iostream>
 
-void yyerror( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char* errstr )
+void yyerror( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* errstr )
 {
   AUTOMATA_PROD_CHECK1( ::diagnostics::Parse_Error, false,
   ::diagnostics::internal::to_string( 
