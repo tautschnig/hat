@@ -50,7 +50,7 @@ class Kleene_Regexp : public Regexp {
 
 		inline Regexp const * get_child() const;
 		
-		virtual void destroy();
+		virtual bool destroy();
 		
 		virtual ::std::ostream& operator<<(::std::ostream & os) const;
 

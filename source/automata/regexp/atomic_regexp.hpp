@@ -51,7 +51,7 @@ class Atomic_Regexp_Interface : public Regexp {
 		/*! \} */
 
 		virtual Self * copy() const = 0;
-		virtual void destroy() = 0;
+		virtual bool destroy() = 0;
 
 		virtual bool is_epsilon() const = 0;
 		virtual bool is_emptyset() const = 0;
@@ -80,7 +80,7 @@ class Emptyset : public Atomic_Regexp_Interface {
 		/*! \} */
 		
 		virtual Self * copy() const;
-		virtual void destroy();
+		virtual bool destroy();
 
 		virtual bool is_epsilon() const;
 		virtual bool is_emptyset() const;
@@ -118,7 +118,7 @@ class Epsilon : public Atomic_Regexp_Interface {
 		/*! \} */
 		
 		virtual Self * copy() const;
-		virtual void destroy();
+		virtual bool destroy();
 
 		virtual bool is_epsilon() const;
 		virtual bool is_emptyset() const;
@@ -166,7 +166,7 @@ class Atomic_Regexp : public Atomic_Regexp_Interface {
 		/*! \} */
 		
 		virtual Self * copy() const;
-		virtual void destroy();
+		virtual bool destroy();
 
 		virtual bool is_epsilon() const;
 		virtual bool is_emptyset() const;
@@ -201,7 +201,9 @@ Atomic_Regexp<Sigma> * Atomic_Regexp<Sigma>::copy() const {
 }
 
 template <typename Sigma>
-void Atomic_Regexp<Sigma>::destroy() {}
+bool Atomic_Regexp<Sigma>::destroy() {
+	return false;
+}
 
 template <typename Sigma>
 bool Atomic_Regexp<Sigma>::is_epsilon() const {

@@ -78,10 +78,13 @@ class Simplify_Visitor : public Regexp_Visitor
 		bool m_modified;
 		Regexp * m_top;
 		::std::vector< regexp_op_t > m_stack;
-		::std::map<Regexp const *, ::std::pair< Regexp *, regexp_op_t >, Regexp_Lt_Compare > m_cache;
+		typedef ::std::map<Regexp const *, ::std::pair< Regexp *, regexp_op_t >, Regexp_Lt_Compare > cache_t;
+		cache_t m_cache;
+		::std::multimap<Regexp *, cache_t::iterator> m_reverse_cache;
 
 		bool cached(Regexp const * r);
 		void update_cache(Regexp const * r);
+		void prune_cache(Regexp * r);
 
 		virtual void visit( Atomic_Regexp_Interface const* n ) const;
 		virtual void visit( Concat_Regexp const* n ) const;

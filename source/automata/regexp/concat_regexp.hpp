@@ -51,7 +51,7 @@ class Concat_Regexp : public Regexp {
 		inline Regexp const * get_first() const;
 		inline Regexp const * get_next() const;
 		
-		virtual void destroy();
+		virtual bool destroy();
 		
 		virtual ::std::ostream& operator<<(::std::ostream & os) const;
 

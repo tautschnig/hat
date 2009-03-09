@@ -49,13 +49,14 @@ void Concat_Regexp::accept( Regexp_Visitor const * v ) const
 	v->visit(this);
 }
 
-void Concat_Regexp::destroy() {
-	if (this->m_ref_count) return;
+bool Concat_Regexp::destroy() {
+	if (this->m_ref_count) return false;
 	Factory::instance().destroy(this);
 	m_first->decr_ref_count();
 	m_first->destroy();
 	m_next->decr_ref_count();
 	m_next->destroy();
+	return true;
 }
 
 Concat_Regexp::~Concat_Regexp() {

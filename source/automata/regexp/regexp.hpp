@@ -50,7 +50,7 @@ class Regexp {
 		virtual void accept( Regexp_Visitor const * v ) const = 0;
 		/*! \} */
 
-		virtual void destroy() = 0;
+		virtual bool destroy() = 0;
 		inline void incr_ref_count();
 		inline void decr_ref_count();
 		

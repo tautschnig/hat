@@ -44,7 +44,9 @@ Emptyset * Emptyset::copy() const {
 	return Factory::instance().create();
 }
 
-void Emptyset::destroy() {}
+bool Emptyset::destroy() {
+	return false;
+}
 
 bool Emptyset::is_epsilon() const {
 	return false;
@@ -79,7 +81,9 @@ Epsilon * Epsilon::copy() const {
 	return Factory::instance().create();
 }
 
-void Epsilon::destroy() {}
+bool Epsilon::destroy() {
+	return false;
+}
 
 bool Epsilon::is_epsilon() const {
 	return true;

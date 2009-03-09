@@ -51,7 +51,7 @@ class Alternative_Regexp : public Regexp {
 
 		inline ::std::set<Regexp *, Regexp_Lt_Compare> const& get_children() const;
 
-		virtual void destroy();
+		virtual bool destroy();
 		
 		virtual ::std::ostream& operator<<(::std::ostream & os) const;
 

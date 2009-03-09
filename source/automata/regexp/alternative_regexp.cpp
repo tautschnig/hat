@@ -53,8 +53,8 @@ void Alternative_Regexp::accept( Regexp_Visitor const * v ) const
 	v->visit(this);
 }
 		
-void Alternative_Regexp::destroy() {
-	if (this->m_ref_count) return;
+bool Alternative_Regexp::destroy() {
+	if (this->m_ref_count) return false;
 	Factory::instance().destroy(this);
 	for (::std::set<Regexp *, Regexp_Lt_Compare>::iterator iter(m_children.begin());
 			iter != m_children.end(); ++iter) {
@@ -62,6 +62,7 @@ void Alternative_Regexp::destroy() {
 		(*iter)->destroy();
 	}
 	m_children.clear();
+	return true;
 }
 
 Alternative_Regexp::~Alternative_Regexp() {
