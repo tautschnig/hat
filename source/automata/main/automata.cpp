@@ -311,6 +311,7 @@ int main(int argc, char * argv[])
 			NFA_Mmap_Backedge< Regexp_Index >::edges_type out_edges(re_nfa.delta2(sdc->src()));
 			// identify local loops
 			::std::set<Regexp *, Regexp_Lt_Compare> candidates;
+			candidates.insert(Emptyset::Factory::instance().create());
 			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter(in_edges.begin());
 					iter != in_edges.end(); ) {
 				if (iter->second == sdc->src()) {
@@ -335,7 +336,7 @@ int main(int argc, char * argv[])
 				re_nfa.del_state(sdc->src());
 				continue;
 			}
-	
+
 			Regexp * loop_re_stared = Kleene_Regexp::Factory::instance().create(
 					Alternative_Regexp::Factory::instance().create(candidates));
 			if (simplify) {
@@ -366,8 +367,21 @@ int main(int argc, char * argv[])
 				in_edge_re->incr_ref_count(); // make sure in_edge_re does not get destroyed by simplifications
 				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter2(out_edges.begin());
 						iter2 != out_edges.end(); ++iter2) {
-					Regexp * edge_r( Concat_Regexp::Factory::instance().create(
+					// first find all edges from iter->second to iter2->second
+					::std::set<Regexp *, Regexp_Lt_Compare> alt_candidates;
+					NFA_Mmap_Backedge< Regexp_Index >::edges_type alt_edges(re_nfa.delta2(iter->second));
+					for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter3(alt_edges.begin());
+							iter3 != alt_edges.end(); ++iter3) {
+						if (iter3->second != iter2->second) continue;
+						alt_candidates.insert(ri.to_regexp(iter3->first));
+						NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter3_bak(iter3);
+						++iter3;
+						re_nfa.del_trans(iter->second, iter3_bak->first, iter3_bak->second);
+						sdc->del_trans(iter->second, iter3_bak->second);
+					}
+					alt_candidates.insert(Concat_Regexp::Factory::instance().create(
 								in_edge_re, ri.to_regexp(iter2->first)));
+					Regexp * edge_r(Alternative_Regexp::Factory::instance().create(alt_candidates));
 					/*if (simplify) {
 						//::std::cerr << "Simplify: " << *edge_r << ::std::flush;
 						Simplify_Visitor v;
@@ -434,32 +448,12 @@ int main(int argc, char * argv[])
 	}
 
 	{
-		(verbose) && ::std::cerr << "Building final RE from " << re_nfa.trans_count() << " alternatives" << ::std::endl;
-		// build the final regexp
-		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
-		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
-		transition_cursor_t tc(re_nfa, 1);
-		tc.first();
-		stack_cursor_t sc(tc);
-		::astl::dfirst_cursor< stack_cursor_t,
-			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
-		::std::set<Regexp *, Regexp_Lt_Compare> candidates;
-		int i(0);
-		while (first != last) {
-			do {
-				++i;
-				candidates.insert(ri.to_regexp(first.letter()));
-				if (verbose && 0 == i % 1000) ::std::cerr << "." << ::std::flush;
-			} while (first.forward());
-
-			while (!first.forward());
-		}
-		(verbose) && ::std::cerr << ::std::endl;
-	
-		Regexp * final_re(Alternative_Regexp::Factory::instance().create(candidates));
+		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 1 == re_nfa.trans_count());
+		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 1 == re_nfa.delta2(1).size());
+		Regexp * final_re(ri.to_regexp(re_nfa.delta2(1).begin()->first));
 		Regexp * simplified_final_re(final_re);
 		if (simplify) {
-			(verbose) && ::std::cerr << "Simplifying final RE ";;
+			(verbose) && ::std::cerr << "Simplifying final RE ";
 			Simplify_Visitor v;
 			final_re->accept(&v);
 			simplified_final_re = v.swap(0);
