@@ -30,7 +30,7 @@
 */
 
 #include <automata/config/config.hpp>
-#include <automata/cursors/state_degree_cursor_interface.hpp>
+#include <automata/cursors/state_elimination_cursor.hpp>
 #include <concept.h>
 #include <map>
 #include <automata/config/annotations.hpp>
@@ -40,7 +40,7 @@
 AUTOMATA_NAMESPACE_BEGIN;
 
 template <typename NFA, bool online = false>
-class State_Degree_Cursor : public ::astl::cursor_concept, public State_Degree_Cursor_Interface<NFA> {
+class State_Degree_Cursor : public ::astl::cursor_concept, public State_Elimination_Cursor<NFA> {
 		typedef State_Degree_Cursor<NFA, online> Self;
 	public:
 		typedef typename NFA::char_type char_type;

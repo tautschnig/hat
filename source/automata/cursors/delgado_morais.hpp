@@ -30,7 +30,7 @@
 */
 
 #include <automata/config/config.hpp>
-#include <automata/cursors/state_degree_cursor_interface.hpp>
+#include <automata/cursors/state_elimination_cursor.hpp>
 #include <concept.h>
 #include <map>
 #include <automata/config/annotations.hpp>
@@ -40,12 +40,10 @@
 #include <automata/regexp/statistics_visitor.hpp>
 #include <automata/regexp/regexp.hpp>
 
-#include <iostream>
-
 AUTOMATA_NAMESPACE_BEGIN;
 
 template <typename NFA>
-class Delgado_Morais : public ::astl::cursor_concept, public State_Degree_Cursor_Interface<NFA> {
+class Delgado_Morais : public ::astl::cursor_concept, public State_Elimination_Cursor<NFA> {
 		typedef Delgado_Morais<NFA> Self;
 	public:
 		typedef typename NFA::char_type char_type;

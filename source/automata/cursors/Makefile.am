@@ -8,6 +8,6 @@ include $(top_srcdir)/model.am
 # SUBDIRS = dir1 dir2 dirX
 SUBDIRS =
 
-noinst_HEADERS =  state_degree_cursor.hpp nfa_mmap_backedge.hpp state_degree_cursor_interface.hpp delgado_morais.hpp
+noinst_HEADERS =  state_degree_cursor.hpp nfa_mmap_backedge.hpp  delgado_morais.hpp independent_set_cursor.hpp state_elimination_cursor.hpp
 noinst_LTLIBRARIES = libcursors.la
-libcursors_la_SOURCES = state_degree_cursor.cpp delgado_morais.cpp
+libcursors_la_SOURCES = state_degree_cursor.cpp delgado_morais.cpp independent_set_cursor.cpp

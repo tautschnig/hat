@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__STATE_DEGREE_CURSOR_INTERFACE_HPP
-#define AUTOMATA__CURSORS__STATE_DEGREE_CURSOR_INTERFACE_HPP
+#ifndef AUTOMATA__CURSORS__STATE_ELIMINATION_CURSOR_HPP
+#define AUTOMATA__CURSORS__STATE_ELIMINATION_CURSOR_HPP
 
-/*! \file automata/cursors/state_degree_cursor_interface.hpp
+/*! \file automata/cursors/state_elimination_cursor.hpp
  * \brief TODO
  *
  * $Id$
@@ -34,8 +34,8 @@
 AUTOMATA_NAMESPACE_BEGIN;
 
 template <typename NFA>
-class State_Degree_Cursor_Interface {
-		typedef State_Degree_Cursor_Interface<NFA> Self;
+class State_Elimination_Cursor {
+		typedef State_Elimination_Cursor<NFA> Self;
 	public:
 		typedef typename NFA::state_type state_type;
 
@@ -52,15 +52,15 @@ class State_Degree_Cursor_Interface {
 
 		/*! \brief Destructor
 		*/
-		virtual ~State_Degree_Cursor_Interface();
+		virtual ~State_Elimination_Cursor();
 
 };
 
 template <typename NFA>
-State_Degree_Cursor_Interface<NFA>::~State_Degree_Cursor_Interface() {
+State_Elimination_Cursor<NFA>::~State_Elimination_Cursor() {
 }
 
 AUTOMATA_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__STATE_DEGREE_CURSOR_INTERFACE_HPP */
+#endif /* AUTOMATA__CURSORS__STATE_ELIMINATION_CURSOR_HPP */
 

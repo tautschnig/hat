@@ -39,6 +39,7 @@
 #include <automata/regexp/kleene_regexp.hpp>
 #include <automata/cursors/state_degree_cursor.hpp>
 #include <automata/cursors/delgado_morais.hpp>
+#include <automata/cursors/independent_set_cursor.hpp>
 #include <automata/cursors/nfa_mmap_backedge.hpp>
 #include <automata/regexp/simplify_visitor.hpp>
 #include <automata/regexp/statistics_visitor.hpp>
@@ -85,17 +86,21 @@ int main(int argc, char * argv[])
 #define STRATEGY_0A 1
 #define STRATEGY_0B 2
 #define STRATEGY_DM 3
+#define STRATEGY_IS 4
 	typedef ::std::map< ::std::string, ::std::pair< const char*, int > > strategy_map_t;
 	strategy_map_t strategies;
 	strategies.insert(::std::make_pair("0A", ::std::make_pair(
-					"offline state sorting by in-degree * out-degree",
+					"Offline state sorting by in-degree * out-degree",
 					STRATEGY_0A)));
 	strategies.insert(::std::make_pair("0B", ::std::make_pair(
-					"state sorting by in-degree * out-degree with online updates",
+					"State sorting by in-degree * out-degree with online updates",
 					STRATEGY_0B)));
 	strategies.insert(::std::make_pair("DM", ::std::make_pair(
 					"Delgado-Morais CIAA 2004",
 					STRATEGY_DM)));
+	strategies.insert(::std::make_pair("IS", ::std::make_pair(
+					"Online: Independent set",
+					STRATEGY_IS)));
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
@@ -286,7 +291,7 @@ int main(int argc, char * argv[])
 		// transition from the initial to the final state
 		re_nfa.set_trans(1, ri.to_index(Emptyset::Factory::instance().create()), 2);
 		
-		State_Degree_Cursor_Interface< NFA_Mmap_Backedge< Regexp_Index > > * sdc(0);
+		State_Elimination_Cursor< NFA_Mmap_Backedge< Regexp_Index > > * sdc(0);
 		switch (strategy) {
 			case STRATEGY_0A: 
 				sdc = new State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, false >(re_nfa);
@@ -296,6 +301,9 @@ int main(int argc, char * argv[])
 				break;
 			case STRATEGY_DM:
 				sdc = new Delgado_Morais< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
+				break;
+			case STRATEGY_IS:
+				sdc = new Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa);
 				break;
 			default:
 				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);
