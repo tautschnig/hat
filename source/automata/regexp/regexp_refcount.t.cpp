@@ -65,7 +65,7 @@ void test_refcount( Test_Data & data )
 	
 	::automata::Alternative_Regexp * aSTARORb(alfactory.create(aSTAR, b));
 
-	aSTAR->destroy();
+	TEST_ASSERT(!aSTAR->destroy());
 	::automata::Kleene_Regexp * bSTAR(klfactory.create(b));
 	::automata::Alternative_Regexp * bSTARORb(alfactory.create(bSTAR, b));
 	TEST_ASSERT(!(bSTARORb <= aSTARORb));

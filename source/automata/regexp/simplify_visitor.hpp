@@ -75,8 +75,22 @@ class Simplify_Visitor : public Regexp_Visitor
 		void reset();
 
 	private:
+		class Smart_Regexp_Ptr {
+				typedef Smart_Regexp_Ptr Self;
+			public:
+				explicit Smart_Regexp_Ptr(Simplify_Visitor & vs);
+				Smart_Regexp_Ptr(Self const& rhs);
+				Self& operator=(Self const& rhs);
+				void operator=(Regexp * rhs);
+				Regexp * get_ptr();
+				~Smart_Regexp_Ptr();
+			private:
+				Simplify_Visitor & m_simplify;
+				Regexp * m_ptr;
+		};
+
 		bool m_modified;
-		Regexp * m_top;
+		Smart_Regexp_Ptr m_top;
 		::std::vector< regexp_op_t > m_stack;
 		typedef ::std::map<Regexp const *, ::std::pair< Regexp *, regexp_op_t >, Regexp_Lt_Compare > cache_t;
 		cache_t m_cache;
@@ -100,8 +114,10 @@ inline bool Simplify_Visitor::has_simplifications() const {
 }
 
 inline Regexp * Simplify_Visitor::swap(Regexp * r) {
-	Regexp * ret(m_top);
+	Regexp * ret(m_top.get_ptr());
+	ret->incr_ref_count();
 	m_top = r;
+	ret->decr_ref_count();
 	return ret;
 }
 

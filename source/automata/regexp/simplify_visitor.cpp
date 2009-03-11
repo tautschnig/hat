@@ -38,12 +38,56 @@
 #include <automata/regexp/kleene_regexp.hpp>
 
 AUTOMATA_NAMESPACE_BEGIN;
+		
+Simplify_Visitor::Smart_Regexp_Ptr::Smart_Regexp_Ptr(Simplify_Visitor & vs)
+	: m_simplify(vs), m_ptr(0) {
+}
+
+Simplify_Visitor::Smart_Regexp_Ptr::Smart_Regexp_Ptr(Self const& rhs)
+	: m_simplify(rhs.m_simplify), m_ptr(rhs.m_ptr) {
+	if (0 != m_ptr) {
+		m_ptr->incr_ref_count();
+	}
+}
+
+void Simplify_Visitor::Smart_Regexp_Ptr::operator=(Regexp * rhs) {
+	if (m_ptr == rhs) return;
+	if (0 != m_ptr) {
+		m_ptr->decr_ref_count();
+		if (m_ptr->destroy()) m_simplify.prune_cache(m_ptr);
+	}
+	m_ptr = rhs;
+	if (0 != m_ptr) m_ptr->incr_ref_count();
+}
+
+Simplify_Visitor::Smart_Regexp_Ptr& Simplify_Visitor::Smart_Regexp_Ptr::operator=(Self const& rhs) {
+	if (m_ptr == rhs.m_ptr) return *this;
+	if (0 != m_ptr) {
+		m_ptr->decr_ref_count();
+		if (m_ptr->destroy()) m_simplify.prune_cache(m_ptr);
+	}
+	m_ptr = rhs.m_ptr;
+	if (0 != m_ptr) m_ptr->incr_ref_count();
+	return *this;
+}
+
+Regexp * Simplify_Visitor::Smart_Regexp_Ptr::get_ptr() {
+	return m_ptr;
+}
+
+Simplify_Visitor::Smart_Regexp_Ptr::~Smart_Regexp_Ptr() {
+	if (0 != m_ptr) {
+		m_ptr->decr_ref_count();
+		if (m_ptr->destroy()) m_simplify.prune_cache(m_ptr);
+	}
+	m_ptr = 0;
+}
 
 Simplify_Visitor::Simplify_Visitor()
-	: m_modified(false), m_top(0) {}
+	: m_modified(false), m_top(*this) {}
 
 Simplify_Visitor::~Simplify_Visitor() {
-	if (m_modified && m_top) m_top->destroy();
+	m_top = 0; // reset before clearing the cache
 }
 
 void Simplify_Visitor::reset() {
@@ -51,7 +95,6 @@ void Simplify_Visitor::reset() {
 	m_stack.clear();
 	m_cache.clear();
 	m_reverse_cache.clear();
-	if (m_modified && m_top) m_top->destroy();
 	m_modified = false;
 	m_top = 0;
 }
@@ -68,19 +111,20 @@ bool Simplify_Visitor::cached( Regexp const * r) {
 }
 		
 void Simplify_Visitor::update_cache(Regexp const * r) {
+	Regexp * const m_top_ptr(m_top.get_ptr());
 	cache_t::iterator entry(m_cache.find(r));
 	if (m_cache.end() != entry) {
-		if (entry->second.first == m_top) return;
+		if (entry->second.first == m_top_ptr) return;
 		m_cache.erase(entry);
 		::std::pair< ::std::multimap<Regexp *, cache_t::iterator>::iterator,
 			::std::multimap<Regexp *, cache_t::iterator>::iterator > iters(
-					m_reverse_cache.equal_range(m_top));
+					m_reverse_cache.equal_range(m_top_ptr));
 		for (;iters.first != iters.second && iters.first->second != entry; ++(iters.first));
 		m_reverse_cache.erase(iters.first);
 	}
-	m_reverse_cache.insert(::std::make_pair(m_top, m_cache.insert(
+	m_reverse_cache.insert(::std::make_pair(m_top_ptr, m_cache.insert(
 					::std::make_pair(r,
-						::std::make_pair(m_top, m_stack.back()))).first));
+						::std::make_pair(m_top_ptr, m_stack.back()))).first));
 }
 
 void Simplify_Visitor::prune_cache(Regexp * r) {
@@ -107,15 +151,14 @@ void Simplify_Visitor::visit( Concat_Regexp const* n ) {
 	
 	m_stack.push_back(CONCAT);
 	n->get_first()->accept(this);
-	Regexp * first(m_top);
+	Smart_Regexp_Ptr first(m_top);
 	regexp_op_t t_first(m_stack.back()); m_stack.pop_back();
 	n->get_next()->accept(this);
-	Regexp * next(m_top);
+	Smart_Regexp_Ptr next(m_top);
 	regexp_op_t t_next(m_stack.back()); m_stack.pop_back();
 
 	// check for \emptyset.r or r.\emptyset and r.\epsilon or \epsilon.r
 	if (EMPTYSET == t_first || EPSILON == t_next) {
-		if (next->destroy()) prune_cache(next);
 		m_top = first;
 		m_stack.pop_back(); m_stack.push_back(t_first);
 		m_modified = true;
@@ -123,7 +166,6 @@ void Simplify_Visitor::visit( Concat_Regexp const* n ) {
 		return;
 	}
 	if (EMPTYSET == t_next || EPSILON == t_first) {
-		if (first->destroy()) prune_cache(first);
 		m_top = next;
 		m_stack.pop_back(); m_stack.push_back(t_next);
 		m_modified = true;
@@ -135,11 +177,11 @@ void Simplify_Visitor::visit( Concat_Regexp const* n ) {
 	if (KLEENE == t_first && KLEENE == t_next &&
 			m_stack.size() > 1 && KLEENE == *(++(m_stack.rbegin()))) {
 		// make it (r* + s*)* and have that simplified in the next run
-		m_top = Alternative_Regexp::Factory::instance().create(first, next);
+		m_top = Alternative_Regexp::Factory::instance().create(first.get_ptr(), next.get_ptr());
 		m_stack.pop_back(); m_stack.push_back(ALTERNATIVE);
 		m_modified = true;
 	} else {
-		m_top = Concat_Regexp::Factory::instance().create(first, next);
+		m_top = Concat_Regexp::Factory::instance().create(first.get_ptr(), next.get_ptr());
 	}
 
 	update_cache(n);
@@ -150,32 +192,28 @@ void Simplify_Visitor::visit( Alternative_Regexp const* n ) {
 
 	m_stack.push_back(ALTERNATIVE);
 	::std::set<Regexp *, Regexp_Lt_Compare> candidates;
-	::std::set<Regexp *> maybe_destroy;
 	bool has_epsilon(false);
 	regexp_op_t t_first(EMPTYSET);
 	for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator iter(n->get_children().begin());
 			iter != n->get_children().end(); ++iter) {
 		(*iter)->accept(this);
-		Regexp * child(m_top);
 		regexp_op_t t_child(m_stack.back()); m_stack.pop_back();
 		switch (t_child) {
 			case EMPTYSET:
 				m_modified = true;
-				if (child->destroy()) prune_cache(child);
 				continue;
 			case EPSILON:
 				has_epsilon = true;
-				if (child->destroy()) prune_cache(child);
 				continue;
 			case ALTERNATIVE:
 				m_modified = true;
 				{
-					Alternative_Regexp * c(dynamic_cast<Alternative_Regexp *>(child));
+					Alternative_Regexp * c(dynamic_cast<Alternative_Regexp *>(m_top.get_ptr()));
 					for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator iterc(c->get_children().begin());
-							iterc != c->get_children().end(); ++iterc)
-						candidates.insert(*iterc);
+							iterc != c->get_children().end(); ++iterc) {
+						if (candidates.insert(*iterc).second) (*iterc)->incr_ref_count();
+					}
 				}
-				maybe_destroy.insert(child);
 				break;
 			default:
 				if (candidates.empty()) {
@@ -183,8 +221,10 @@ void Simplify_Visitor::visit( Alternative_Regexp const* n ) {
 				} 
 				// plain copy - may only result in modified object if any of the
 				// above caused modifications
-				candidates.insert(candidates.end(), child);
-				maybe_destroy.insert(child);
+				size_t const n_cand(candidates.size());
+				candidates.insert(candidates.end(), m_top.get_ptr());
+				if (candidates.size() > n_cand)
+					m_top.get_ptr()->incr_ref_count();
 		}
 	}
 	
@@ -192,8 +232,8 @@ void Simplify_Visitor::visit( Alternative_Regexp const* n ) {
 	if (candidates.empty()) {
 		m_modified = true;
 		if (!has_epsilon) {
-			m_stack.pop_back(); m_stack.push_back(EMPTYSET);
 			m_top = Emptyset::Factory::instance().create();
+			m_stack.pop_back(); m_stack.push_back(EMPTYSET);
 		} else {
 			m_top = Epsilon::Factory::instance().create();
 			m_stack.pop_back(); m_stack.push_back(EPSILON);
@@ -214,16 +254,14 @@ void Simplify_Visitor::visit( Alternative_Regexp const* n ) {
 	if (candidates.size() == 1) {
 		m_modified = true;
 		m_top = *candidates.begin();
+		(*candidates.begin())->decr_ref_count();
 		m_stack.pop_back(); m_stack.push_back(t_first);
 	} else {
 		m_top = Alternative_Regexp::Factory::instance().create(candidates);
+		for (::std::set<Regexp *, Regexp_Lt_Compare>::iterator iter(candidates.begin());
+				iter != candidates.end(); ++iter)
+			(*iter)->decr_ref_count();
 	}
-
-	m_top->incr_ref_count();
-	for (::std::set<Regexp *>::iterator iter(maybe_destroy.begin());
-			iter != maybe_destroy.end(); ++iter)
-		if ((*iter)->destroy()) prune_cache(*iter);
-	m_top->decr_ref_count();
 
 	update_cache(n);
 }
@@ -236,7 +274,6 @@ void Simplify_Visitor::visit( Kleene_Regexp const* n ) {
 	regexp_op_t t_child(m_stack.back()); m_stack.pop_back();
 	// check for \emptyset*
 	if (EMPTYSET == t_child) {
-		if (m_top->destroy()) prune_cache(m_top);
 		m_top = Epsilon::Factory::instance().create();
 		m_stack.pop_back(); m_stack.push_back(EPSILON);
 		m_modified = true;
@@ -270,7 +307,7 @@ void Simplify_Visitor::visit( Kleene_Regexp const* n ) {
 		break;
 	}
 	if (!found) {
-		m_top = Kleene_Regexp::Factory::instance().create(m_top);
+		m_top = Kleene_Regexp::Factory::instance().create(m_top.get_ptr());
 	} else {
 		m_stack.pop_back(); m_stack.push_back(t_child);
 		m_modified = true;
