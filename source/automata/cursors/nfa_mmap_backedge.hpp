@@ -31,7 +31,7 @@
 
 #include <automata/config/config.hpp>
 
-#include <nfa_mmap.h>
+#include <astl/include/nfa_mmap.h>
 
 AUTOMATA_NAMESPACE_BEGIN;
 

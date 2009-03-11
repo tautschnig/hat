@@ -3,6 +3,10 @@
 CFLAGS = -g  -Wall 
 #CFLAGS = -D DEBUG -g -Wall
 
+libplanar.a: planarise
+	$(AR) cru $@ $(shell ls *.o)
+	ranlib $@
+
 planarise:   main.o linkList.o node.o menu.o graph.o addVertexAlg.o subsetRem.o removeVertexAlg.o graphGen.o genRandGraph.o runTests.o bollobas.o hybridAlg.o tree.o H_Lau.o K_Alg.o K2_Alg.o linkList2.o node2.o mixture.o mixture2.o rome.o
 	gcc $(CFLAGS) -o planarise main.o linkList.o node.o menu.o graph.o addVertexAlg.o subsetRem.o removeVertexAlg.o graphGen.o genRandGraph.o runTests.o bollobas.o hybridAlg.o tree.o H_Lau.o K2_Alg.o K_Alg.o linkList2.o node2.o mixture.o mixture2.o rome.o -lm
 

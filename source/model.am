@@ -1,4 +1,4 @@
-# vi: set ft=automake
+# vi: set ft=automake:
 
 VPATH =
 vpath %.cpp $(srcdir)
@@ -32,6 +32,7 @@ AM_CPPFLAGS += -I@DIAGNOSTICSDIR@/include
 AM_LDFLAGS += -L@DIAGNOSTICSDIR@/lib
 
 check-local::
+	if [ "$(top_builddir)" = "." ] ; then $(MAKE) -C $(top_srcdir)/astl check ; fi
 	mkdir -p $(top_srcdir)/test
 	for t in $(check_PROGRAMS) ; do \
 		( check_path=`pwd` ; cd $(top_srcdir) ; \
@@ -39,6 +40,7 @@ check-local::
   done
 else
 check-local::
+	if [ "$(top_builddir)" = "." ] ; then $(MAKE) -C $(top_srcdir)/astl check ; fi
 	mkdir -p $(top_srcdir)/test
 	for t in $(check_PROGRAMS) ; do \
 		( check_path=`pwd` ; cd $(top_srcdir) ; \

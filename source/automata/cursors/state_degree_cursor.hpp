@@ -33,7 +33,7 @@
 #include <automata/config/annotations.hpp>
 
 #include <automata/cursors/state_elimination_cursor.hpp>
-#include <concept.h>
+#include <astl/include/concept.h>
 #include <map>
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1

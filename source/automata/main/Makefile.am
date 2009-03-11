@@ -15,6 +15,6 @@ noinst_HEADERS = automata.hpp
 
 bin_PROGRAMS = automata
 automata_SOURCES = main.cpp
-automata_LDFLAGS = libmain.la
+automata_LDFLAGS = libmain.la -L../../planar -lplanar
 
 automata_DEPENDENCIES = libmain.la
