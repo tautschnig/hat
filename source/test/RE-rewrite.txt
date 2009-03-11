@@ -1,0 +1,10 @@
+(a+b+c+d)*
+(a+b+c+d)(x+y+z)*
+(a+b)(a+b)(a+b)
+(ab)*
+(L+U)(a+b+c+d+e)
+a+b+c+d
+bb+a+cd+""
+(abcde)*
+(abcde)*
+abc+def

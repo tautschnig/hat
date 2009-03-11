@@ -1,0 +1,10 @@
+(((a+"")*+(b+"")*)*((c+"")*+(d+"")*)*)*
+a(x+y+z)*+b(x+y+z)*+c(x+y+z)*+d(x+y+z)*
+aaa+aab+aba+abb+baa+bab+bba+bbb
+(abc{}+(ab+cd{})*+de{}f+ghi{})
+La+Lb+Lc+Ld+Le+Ua+Ub+Uc+Ud+Ue
+(a+(b+(c+d)))+(d+(c+(b+a)))
+""""""""+""""""a+b""""""""b+c""""""""d+("""""""")*
+abcde+(abcde)*
+(((((abcde)*)*)*)*)*
+abc+def+abc+def+abc+def+abc+def
