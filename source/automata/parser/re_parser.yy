@@ -26,6 +26,7 @@ $Id$
 */
 
 #include <iostream>
+#include <sstream>
 #undef yyFlexLexer
 #define yyFlexLexer REFlexLexer
 #include <FlexLexer.h>
@@ -35,9 +36,13 @@ $Id$
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
+#  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
+#else
+#  include <string>
+#  define PARSE_ERR_EXCEP ::std::string
 #endif
 
-#include <nfa_mmap.h>
+#include <astl/include/nfa_mmap.h>
 
 #define yyparse REparse
 #define yyerror REerror
@@ -173,9 +178,9 @@ factor : SYMBOL
 
 void yyerror( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* errstr )
 {
-  AUTOMATA_PROD_CHECK1( ::diagnostics::Parse_Error, false,
-  ::diagnostics::internal::to_string( 
-    errstr, "; type \"help\" to get usage information" ) );
+  ::std::ostringstream os;
+  os << errstr << "; type \"help\" to get usage information";
+  AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, false, os.str());
 }
 
 

@@ -25,6 +25,7 @@ $Id$
 \date   Mon Mar 02 19:06:02 CET 2009
 */
 
+#include <sstream>
 #ifndef yyFlexLexer
 #  include <FlexLexer.h>
 #endif
@@ -34,9 +35,13 @@ $Id$
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
+#  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
+#else
+#  include <string>
+#  define PARSE_ERR_EXCEP ::std::string
 #endif
 
-#include <nfa_mmap.h>
+#include <astl/include/nfa_mmap.h>
 
 extern "C"
 {
@@ -78,19 +83,19 @@ input:	/* empty */ | input cmd ;
 
 cmd:	START NUM 
   {
-    AUTOMATA_PROD_CHECK(::diagnostics::Parse_Error, $2 >= 0);
+    AUTOMATA_PROD_CHECK(PARSE_ERR_EXCEP, $2 >= 0);
     while (nfa.state_count() <= static_cast<unsigned>($2) + 2) nfa.new_state();
     nfa.set_trans(1, 0, $2+3);
   }
 	| NUM FINAL
   {
-    AUTOMATA_PROD_CHECK(::diagnostics::Parse_Error, $1 >= 0);
+    AUTOMATA_PROD_CHECK(PARSE_ERR_EXCEP, $1 >= 0);
     while (nfa.state_count() <= static_cast<unsigned>($1) + 2) nfa.new_state();
     nfa.set_trans($1+3, 0, 2);
   }
 	| NUM SYMBOL NUM
   {
-    AUTOMATA_PROD_CHECK(::diagnostics::Parse_Error, $1 >= 0 && $3 >= 0);
+    AUTOMATA_PROD_CHECK(PARSE_ERR_EXCEP, $1 >= 0 && $3 >= 0);
     while (nfa.state_count() <= static_cast<unsigned>($1) + 2 || 
       nfa.state_count() <= static_cast<unsigned>($3) + 2) nfa.new_state();
     nfa.set_trans($1+3, $2, $3+3);
@@ -102,9 +107,9 @@ cmd:	START NUM
 
 void yyerror( yyFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* errstr )
 {
-  AUTOMATA_PROD_CHECK1( ::diagnostics::Parse_Error, false,
-  ::diagnostics::internal::to_string( 
-    errstr, "; type \"help\" to get usage information" ) );
+  ::std::ostringstream os;
+  os << errstr << "; type \"help\" to get usage information";
+  AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, false, os.str());
 }
 
 

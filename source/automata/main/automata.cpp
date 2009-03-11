@@ -48,7 +48,11 @@
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
+#  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
+#else
+#  include <string>
+#  define PARSE_ERR_EXCEP ::std::string
 #endif
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
@@ -226,9 +230,13 @@ int main(int argc, char * argv[])
 		// errors
 		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 0 == parse_error);
 	}
-	catch( ::diagnostics::Parse_Error const& e )
+	catch( PARSE_ERR_EXCEP const& e )
 	{
+#if AUTOMATA_DEBUG__LEVEL__ > -1
 		::std::cerr << e.what() << ::std::endl;
+#else
+		::std::cerr << e << ::std::endl;
+#endif
 		delete ifile;
 		return 1;
 	}

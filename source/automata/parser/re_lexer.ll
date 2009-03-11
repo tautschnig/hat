@@ -32,11 +32,7 @@ $Id$
 #include <cerrno>
 #include <cstdlib>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
-#  include <diagnostics/basic_exceptions/parse_error.hpp>
-#endif
-
-#include <nfa_mmap.h>
+#include <astl/include/nfa_mmap.h>
 
 #ifdef __ICC
 #  define YY_NO_UNISTD_H

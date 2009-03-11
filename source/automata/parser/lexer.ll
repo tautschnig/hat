@@ -33,6 +33,10 @@ $Id$
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
+#  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
+#else
+#  include <string>
+#  define PARSE_ERR_EXCEP ::std::string
 #endif
 
 #ifdef __ICC
@@ -72,9 +76,9 @@ WS	[ \t\n]+
 
 [0-9]+			{ 
               yylval = strtol( yytext, 0, 10 );
-              AUTOMATA_PROD_CHECK1(::diagnostics::Parse_Error, 
+              AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP,
                   EINVAL != errno, "Invalid number" );
-              AUTOMATA_PROD_CHECK1(::diagnostics::Parse_Error, 
+              AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, 
                   ERANGE != errno, "Number out of range" );
               return NUM; 
             }
