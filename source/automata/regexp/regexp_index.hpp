@@ -31,7 +31,7 @@
 
 #include <automata/config/config.hpp>
 
-#include <map>
+//#include <map>
 
 AUTOMATA_NAMESPACE_BEGIN;
 

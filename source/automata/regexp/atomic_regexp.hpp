@@ -30,11 +30,15 @@
 */
 
 #include <automata/config/config.hpp>
+#include <automata/config/annotations.hpp>
+
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_visitor.hpp>
 #include <automata/regexp/regexp_factory.hpp>
 
-#include <diagnostics/basic_exceptions/not_implemented.hpp>
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/not_implemented.hpp>
+#endif
 
 AUTOMATA_NAMESPACE_BEGIN;
 

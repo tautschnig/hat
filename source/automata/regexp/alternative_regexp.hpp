@@ -30,6 +30,7 @@
 */
 
 #include <automata/config/config.hpp>
+
 #include <automata/regexp/regexp.hpp>
 #include <automata/regexp/regexp_factory.hpp>
 #include <set>

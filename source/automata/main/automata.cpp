@@ -29,20 +29,27 @@
 #include <automata/main/automata.hpp>
 #include <automata/config/annotations.hpp>
 #include <cerrno>
-#include <diagnostics/basic_exceptions/parse_error.hpp>
-#include <diagnostics/basic_exceptions/violated_invariance.hpp>
+
 #include <nfa_mmap.h>
+#include <automata/cursors/nfa_mmap_backedge.hpp>
+
 #include <automata/regexp/regexp_index.hpp>
 #include <automata/regexp/atomic_regexp.hpp>
 #include <automata/regexp/alternative_regexp.hpp>
 #include <automata/regexp/concat_regexp.hpp>
 #include <automata/regexp/kleene_regexp.hpp>
+
+#include <automata/regexp/simplify_visitor.hpp>
+#include <automata/regexp/statistics_visitor.hpp>
+
 #include <automata/cursors/state_degree_cursor.hpp>
 #include <automata/cursors/delgado_morais.hpp>
 #include <automata/cursors/independent_set_cursor.hpp>
-#include <automata/cursors/nfa_mmap_backedge.hpp>
-#include <automata/regexp/simplify_visitor.hpp>
-#include <automata/regexp/statistics_visitor.hpp>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/parse_error.hpp>
+#  include <diagnostics/basic_exceptions/violated_invariance.hpp>
+#endif
 
 #if AUTOMATA_DEBUG__LEVEL__ >= 2
 #	include <diagnostics/memory.hpp>

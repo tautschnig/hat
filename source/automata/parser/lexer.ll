@@ -30,7 +30,10 @@ $Id$
 
 #include <cerrno>
 #include <cstdlib>
-#include <diagnostics/basic_exceptions/parse_error.hpp>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/parse_error.hpp>
+#endif
 
 #ifdef __ICC
 #  define YY_NO_UNISTD_H

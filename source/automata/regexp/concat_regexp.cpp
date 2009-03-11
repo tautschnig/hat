@@ -28,8 +28,12 @@
 
 #include <automata/regexp/concat_regexp.hpp>
 #include <automata/config/annotations.hpp>
-#include <diagnostics/basic_exceptions/invalid_argument.hpp>
+
 #include <automata/regexp/regexp_visitor.hpp>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/invalid_argument.hpp>
+#endif
 
 AUTOMATA_NAMESPACE_BEGIN;
 

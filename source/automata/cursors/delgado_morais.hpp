@@ -30,15 +30,19 @@
 */
 
 #include <automata/config/config.hpp>
+#include <automata/config/annotations.hpp>
+
 #include <automata/cursors/state_elimination_cursor.hpp>
 #include <concept.h>
 #include <map>
-#include <automata/config/annotations.hpp>
-#include <diagnostics/basic_exceptions/invalid_argument.hpp>
-#include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #include <automata/regexp/regexp_index.hpp>
 #include <automata/regexp/statistics_visitor.hpp>
 #include <automata/regexp/regexp.hpp>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/invalid_argument.hpp>
+#  include <diagnostics/basic_exceptions/violated_invariance.hpp>
+#endif
 
 AUTOMATA_NAMESPACE_BEGIN;
 

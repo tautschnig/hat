@@ -31,10 +31,14 @@
 
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
-#include <diagnostics/basic_exceptions/invalid_argument.hpp>
+
 #include <set>
 #include <vector>
 #include <map>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/invalid_argument.hpp>
+#endif
 
 AUTOMATA_NAMESPACE_BEGIN;
 

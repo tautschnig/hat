@@ -32,13 +32,16 @@
 #include <automata/config/config.hpp>
 #include <automata/config/annotations.hpp>
 
-#include <diagnostics/basic_exceptions/not_implemented.hpp>
-#include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #include <automata/regexp/regexp_visitor.hpp>
 #include <automata/regexp/atomic_regexp.hpp>
 #include <automata/regexp/alternative_regexp.hpp>
 #include <automata/regexp/concat_regexp.hpp>
 #include <automata/regexp/kleene_regexp.hpp>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/not_implemented.hpp>
+#  include <diagnostics/basic_exceptions/violated_invariance.hpp>
+#endif
 
 AUTOMATA_NAMESPACE_BEGIN;
 

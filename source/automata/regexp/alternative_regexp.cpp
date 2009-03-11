@@ -28,9 +28,13 @@
 
 #include <automata/regexp/alternative_regexp.hpp>
 #include <automata/config/annotations.hpp>
-#include <diagnostics/basic_exceptions/invalid_argument.hpp>
-#include <diagnostics/basic_exceptions/violated_invariance.hpp>
+
 #include <automata/regexp/regexp_visitor.hpp>
+
+#if AUTOMATA_DEBUG__LEVEL__ > -1
+#  include <diagnostics/basic_exceptions/invalid_argument.hpp>
+#  include <diagnostics/basic_exceptions/violated_invariance.hpp>
+#endif
 
 AUTOMATA_NAMESPACE_BEGIN;
 

@@ -57,20 +57,14 @@ if test "x$ac_cv_cxx_have_stl" != "xyes" ; then
   AC_MSG_ERROR([C++ standard template library not found])
 fi
 AC_CHECK_HEADERS([FlexLexer.h \
-                  glob.h \
-                  signal.h \
-                  sys/wait.h \
+                  stdint.h \
+                  tr1/tuple
                   ],
                   [],
                   AC_MSG_ERROR([Essential header $ac_header missing]))
 
 # platform specific or non-essential headers
-AC_CHECK_HEADERS([ctime \
-                  sys/time.h \
-                  sys/resource.h \
-                  unistd.h \
-                  tr1/unordered_map \
-                  ext/hash_map \
+AC_CHECK_HEADERS([unistd.h
                   ])
 
 # Checks for library functions.
