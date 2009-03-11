@@ -98,7 +98,7 @@ int main(int argc, char * argv[])
 #define STRATEGY_0B 2
 #define STRATEGY_DM 3
 #define STRATEGY_IS 4
-#define STRATEGY_B3S 5
+#define STRATEGY_B3 5
 	typedef ::std::map< ::std::string, ::std::pair< const char*, int > > strategy_map_t;
 	strategy_map_t strategies;
 	strategies.insert(::std::make_pair("0A", ::std::make_pair(
@@ -113,9 +113,9 @@ int main(int argc, char * argv[])
 	strategies.insert(::std::make_pair("IS", ::std::make_pair(
 					"Online: Independent set",
 					STRATEGY_IS)));
-	strategies.insert(::std::make_pair("B3S", ::std::make_pair(
+	strategies.insert(::std::make_pair("B3", ::std::make_pair(
 					"Offline: Balanced 3-separators",
-					STRATEGY_B3S)));
+					STRATEGY_B3)));
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
@@ -331,7 +331,7 @@ int main(int argc, char * argv[])
 			case STRATEGY_IS:
 				sdc = new Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa);
 				break;
-			case STRATEGY_B3S:
+			case STRATEGY_B3:
 				sdc = new Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa);
 				break;
 			default:
