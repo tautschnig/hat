@@ -37,6 +37,7 @@
 #include <map>
 #include <set>
 #include <list>
+#include <vector>
 #include <iostream>
 
 extern "C" {
@@ -107,41 +108,192 @@ class Balanced_3_Separator_Cursor : public ::astl::cursor_concept, public State_
 template <typename NFA>
 Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa)
 : m_nfa(nfa) {
-	typedef ::std::map< typename NFA::state_type, ::std::set< typename NFA::state_type > > in_out_deg_t;
-	in_out_deg_t in_out_deg;
-	
+
+	::std::set< typename NFA::state_type > planarity_unknown;
 	for (typename NFA::const_iterator iter(m_nfa.begin()); iter != m_nfa.end(); ++iter) {
-		if (1 == *iter) continue; // skip initial/final states
-		typename in_out_deg_t::iterator entry1(in_out_deg.find(*iter));
-		if (entry1 == in_out_deg.end()) entry1 = in_out_deg.insert(
-				::std::make_pair(*iter, ::std::set< typename NFA::state_type >())).first;
-		for (typename NFA::edges_type::const_iterator iter2(m_nfa.delta2(*iter).begin());
-				iter2 != m_nfa.delta2(*iter).end(); ++iter2) {
-			typename in_out_deg_t::iterator entry2(in_out_deg.find(iter2->second));
-			if (entry2 == in_out_deg.end()) entry2 = in_out_deg.insert(
-					::std::make_pair(iter2->second, ::std::set< typename NFA::state_type >())).first;
-			if (*iter == iter2->second) continue; // no loops
-			if (2 == iter2->second) continue; // skip initial/final states
-			entry1->second.insert(iter2->second);
-			entry2->second.insert(*iter);
+		if (1 == *iter || 2 == *iter) continue; // skip initial/final states
+		planarity_unknown.insert(*iter);
+	}
+
+	while (!planarity_unknown.empty()) {
+		typedef ::std::map< typename NFA::state_type, ::std::set< typename NFA::state_type > > in_out_deg_t;
+		in_out_deg_t in_out_deg;
+
+		for (typename ::std::set< typename NFA::state_type >::const_iterator iter(planarity_unknown.begin());
+				iter != planarity_unknown.end(); ++iter) {
+			typename in_out_deg_t::iterator entry1(in_out_deg.find(*iter));
+			if (entry1 == in_out_deg.end()) entry1 = in_out_deg.insert(
+					::std::make_pair(*iter, ::std::set< typename NFA::state_type >())).first;
+			for (typename NFA::edges_type::const_iterator iter2(m_nfa.delta2(*iter).begin());
+					iter2 != m_nfa.delta2(*iter).end(); ++iter2) {
+				if (*iter == iter2->second) continue; // no loops
+				if (planarity_unknown.end() == planarity_unknown.find(iter2->second)) continue; // only consider remaining subset
+				typename in_out_deg_t::iterator entry2(in_out_deg.find(iter2->second));
+				if (entry2 == in_out_deg.end()) entry2 = in_out_deg.insert(
+						::std::make_pair(iter2->second, ::std::set< typename NFA::state_type >())).first;
+				entry1->second.insert(iter2->second);
+				entry2->second.insert(*iter);
+			}
+		}
+
+		Vertex * G(initGraph(m_nfa.state_count()));
+		for (typename in_out_deg_t::const_iterator iter(in_out_deg.begin());
+				iter != in_out_deg.end(); ++iter) {
+			G[iter->first-1].degree = iter->second.size();
+			G[iter->first-1].adjVerts = (int*)malloc(sizeof(int)*G[iter->first-1].degree);
+			size_t i(0);
+			for (typename ::std::set< typename NFA::state_type >::const_iterator adj_iter(iter->second.begin());
+					adj_iter != iter->second.end(); ++adj_iter, ++i)
+				G[iter->first-1].adjVerts[i] = *adj_iter - 1;
+		}
+
+		initMembers(G, m_nfa.state_count());
+		initAdjLists(G, m_nfa.state_count());
+		subsetRemove(G, m_nfa.state_count(), 0);
+
+		::std::set< typename NFA::state_type > planar;
+		for (typename in_out_deg_t::const_iterator iter(in_out_deg.begin());
+				iter != in_out_deg.end(); ++iter) {
+			if (KNOWN == G[iter->first-1].member) {
+				planar.insert(iter->first);
+				planarity_unknown.erase(iter->first);
+			}
+		}
+		killGraph(G, m_nfa.state_count());
+
+		// ::std::cerr << "Planar subset has size " << planar.size() << ::std::endl;
+		::std::list< typename NFA::state_type > state_permuation_local;
+
+		while (planar.size() > 2) {
+			// compute balanced 3 separator
+			// outer: for each subset X of V having size at most 3
+			//   run a BFS on G[V \setminus X] to determine CCs
+			//   for each(connected component C of G[V \setminus X])
+			//     if |C| > 1/2 |V\setminus X| then
+			//       X is not a 3 separator.
+			//       break outer;
+			//     fi
+			//   rof
+			// rof
+			::std::set< typename NFA::state_type > candidate;
+			for (typename ::std::set< typename NFA::state_type >::const_iterator i1(planar.begin());
+					i1 != planar.end() && 1 != candidate.size(); ++i1) {
+				for (typename ::std::set< typename NFA::state_type >::const_iterator i2((++i1)--);
+						i2 != planar.end() && 1 != candidate.size(); ++i2) {
+					for (typename ::std::set< typename NFA::state_type >::const_iterator i3((++i2)--);
+							i3 != planar.end() && 1 != candidate.size(); ++i3) {
+						int Xstart(0);
+						if (i1 != planar.begin()) Xstart = 6;
+						else if (i2 != ++planar.begin()) Xstart = 5;
+						else if (i3 != ++(++planar.begin())) Xstart = 2;
+						for (int Xc(Xstart); Xc < 7 && 1 != candidate.size(); ++Xc) {
+							::std::set< typename NFA::state_type > separator;
+							::std::vector< int > seen(m_nfa.state_count(), 0);
+							switch (Xc) {
+								case 0:
+									if (i1 != planar.begin()) continue;
+									// ::std::cerr << "Trying sep " << *i1 << ::std::endl;
+									separator.insert(*i1);
+									seen[*i1-1] = 1;
+									break;
+								case 1:
+									// ::std::cerr << "Trying sep " << *i2 << ::std::endl;
+									separator.insert(*i2);
+									seen[*i2-1] = 1;
+									break;
+								case 2:
+									// ::std::cerr << "Trying sep " << *i3 << ::std::endl;
+									separator.insert(*i3);
+									seen[*i3-1] = 1;
+									break;
+								case 3:
+									if (!candidate.empty() && candidate.size() <= 2) continue;
+									// ::std::cerr << "Trying sep " << *i1 << "," << *i2 << ::std::endl;
+									separator.insert(*i1);
+									seen[*i1-1] = 1;
+									separator.insert(*i2);
+									seen[*i2-1] = 1;
+									break;
+								case 4:
+									if (!candidate.empty() && candidate.size() <= 2) continue;
+									// ::std::cerr << "Trying sep " << *i1 << "," << *i3 << ::std::endl;
+									separator.insert(*i1);
+									seen[*i1-1] = 1;
+									separator.insert(*i3);
+									seen[*i3-1] = 1;
+									break;
+								case 5:
+									if (!candidate.empty() && candidate.size() <= 2) continue;
+									// ::std::cerr << "Trying sep " << *i2 << "," << *i3 << ::std::endl;
+									separator.insert(*i2);
+									seen[*i2-1] = 1;
+									separator.insert(*i3);
+									seen[*i3-1] = 1;
+									break;
+								default:
+									if (!candidate.empty() && candidate.size() <= 3) continue;
+									// ::std::cerr << "Trying sep " << *i1 << "," << *i2 << "," << *i3 << ::std::endl;
+									separator.insert(*i1);
+									seen[*i1-1] = 1;
+									separator.insert(*i2);
+									seen[*i2-1] = 1;
+									separator.insert(*i3);
+									seen[*i3-1] = 1;
+									break;
+							}
+
+							::std::list< typename NFA::state_type > queue;
+							bool ok(true);
+							for (typename ::std::set< typename NFA::state_type >::const_iterator bfs_root(planar.begin());
+									bfs_root != planar.end() && ok; ++bfs_root) {
+								if (seen[*bfs_root-1]) continue;
+								queue.push_back(*bfs_root);
+								size_t CC_size(0);
+								while (!queue.empty()) {
+									if (seen[queue.front()-1]) { // we might have duplicates on the queue
+										queue.pop_front();
+										continue;
+									}
+									seen[queue.front()-1] = 1;
+									++CC_size;
+									typename in_out_deg_t::const_iterator entry(in_out_deg.find(queue.front()));
+									queue.pop_front();
+									for (typename ::std::set< typename NFA::state_type >::const_iterator adj(entry->second.begin());
+											adj != entry->second.end(); ++adj) {
+										if (0 == seen[*adj-1] && planar.end() != planar.find(*adj)) queue.push_back(*adj);
+									}
+								}
+								if (CC_size > (planar.size() - separator.size())/2) ok = false;
+							}
+							if (ok) {
+								candidate.swap(separator);
+								break;
+							}
+						}
+					}
+				}
+			}
+			// ::std::cerr << "Separator: ";
+			while (!candidate.empty()) {
+				// ::std::cerr << *(--candidate.end()) << ",";
+				planar.erase(*(--candidate.end()));
+				state_permuation_local.push_front(*(--candidate.end()));
+				candidate.erase(--(candidate.end()));
+			}
+			// ::std::cerr << ::std::endl;
+		}
+
+
+		while (!planar.empty()) {
+			state_permuation_local.push_front(*(--planar.end()));
+			planar.erase(--(planar.end()));
+		}
+
+		while (!state_permuation_local.empty()) {
+			m_state_permutation.push_back(state_permuation_local.front());
+			state_permuation_local.pop_front();
 		}
 	}
-
-	Vertex * G(initGraph(m_nfa.state_count() - 2)); // exclude initial/final states
-	for (typename in_out_deg_t::const_iterator iter(in_out_deg.begin());
-			iter != in_out_deg.end(); ++iter) {
-		if (1 == iter->first || 2 == iter->first) continue; // skip initial/final states
-		G[iter->first-3].degree = iter->second.size();
-		G[iter->first-3].adjVerts = (int*)malloc(sizeof(int)*G[iter->first-3].degree);
-		size_t i(0);
-		for (typename ::std::set< typename NFA::state_type >::const_iterator adj_iter(iter->second.begin());
-				adj_iter != iter->second.end(); ++adj_iter, ++i)
-			G[iter->first-3].adjVerts[i] = *adj_iter - 3;
-	}
-
-	initMembers(G, m_nfa.state_count() - 2);
-	initAdjLists(G, m_nfa.state_count() - 2);
-	::std::cerr << "Planar subset size: " << subsetRemove(G, m_nfa.state_count() - 2, 0) << " of " << (m_nfa.state_count() - 2) << ::std::endl;
 	
 	m_q_iter = m_state_permutation.begin();
 }
