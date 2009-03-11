@@ -107,7 +107,7 @@ class Delgado_Morais : public ::astl::cursor_concept, public State_Elimination_C
 template <typename NFA>
 uint64_t Delgado_Morais<NFA>::compute_d_m(Delgado_Morais<NFA>::state_type const& v, int in, int out, Statistics_Visitor & stat) const {
 	uint64_t sum(0);
-	if ((in + out) < 2) return 0;
+	if (0 == in || 0 == out) return 0;
 	
 	uint64_t W_loop(0);
 			
@@ -140,6 +140,8 @@ uint64_t Delgado_Morais<NFA>::compute_d_m(Delgado_Morais<NFA>::state_type const&
 	}
 
 	sum += W_loop * ((in * out) - 1);
+	// ::std::cerr << "Finalizing " << v << ": in=" << in << " out=" << out << " Wloop=" << W_loop << ::std::endl;
+	// ::std::cerr << "New weight of " << v << " is " << sum << ::std::endl;
 	return sum;
 }
 
@@ -158,8 +160,8 @@ Delgado_Morais<NFA>::Delgado_Morais(NFA const& nfa, Regexp_Index const& ri)
 			typename in_out_deg_t::iterator entry2(m_in_out_deg.find(iter2->second));
 			if (entry2 == m_in_out_deg.end()) entry2 = m_in_out_deg.insert(
 					::std::make_pair(iter2->second, ::std::make_pair(0, 0))).first;
-			++(entry1->second.first);
-			++(entry2->second.second);
+			++(entry1->second.second);
+			++(entry2->second.first);
 			
 		}
 	}

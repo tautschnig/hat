@@ -108,8 +108,8 @@ m_nfa(nfa) {
 			typename in_out_deg_t::iterator entry2(m_in_out_deg.find(iter2->second));
 			if (entry2 == m_in_out_deg.end()) entry2 = m_in_out_deg.insert(
 					::std::make_pair(iter2->second, ::std::make_pair(0, 0))).first;
-			++(entry1->second.first);
-			++(entry2->second.second);
+			++(entry1->second.second);
+			++(entry2->second.first);
 			
 		}
 	}

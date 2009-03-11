@@ -222,39 +222,51 @@ int main(int argc, char * argv[])
 		return 1;
 	}
 
-	
 	Regexp_Index ri;
 	NFA_Mmap_Backedge< Regexp_Index > re_nfa;
 	::std::set<char> input_alphabet;
 
 	{
 		// convert the automaton to an automaton over regular expressions
-		typedef ::astl::transition_cursor< ::astl::NFA_mmap< ::astl::ASCII> > transition_cursor_t;
-		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
-		transition_cursor_t tc(nfa, 1);
-		tc.first();
-		stack_cursor_t sc(tc);
-		::astl::dfirst_cursor< stack_cursor_t,
-			::astl::set_marker< ::astl::NFA_mmap< ::astl::ASCII>::state_type > >  first(sc), last;
 		// our parser guarantees that the initial state is 1 and the (only)
 		// final state is 2
 		re_nfa.initial().insert(re_nfa.new_state());
 		re_nfa.final(re_nfa.new_state()) = 1;
-		while (first != last && nfa.trans_count()) {
-			do {
-				while (re_nfa.state_count() < first.src() ||
-						re_nfa.state_count() < first.aim()) re_nfa.new_state();
+		for (::astl::NFA_mmap< ::astl::ASCII >::const_iterator iter(nfa.begin());
+				iter != nfa.end(); ++iter) {
+			while (re_nfa.state_count() < *iter) re_nfa.new_state();
+			::astl::NFA_mmap< ::astl::ASCII >::edges_type out_edges(nfa.delta2(*iter));
+			for (::astl::NFA_mmap< ::astl::ASCII >::edges_type::const_iterator out_iter(out_edges.begin());
+					out_iter != out_edges.end(); ++out_iter) {
+				while (re_nfa.state_count() < out_iter->second) re_nfa.new_state();
+
 				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !first.aim_final() || first.aim() == 2);
 				Regexp * re(0);
-				if (0==first.letter()) re = Epsilon::Factory::instance().create();
+				if (0==out_iter->first) re = Epsilon::Factory::instance().create();
 				else {
-					input_alphabet.insert(first.letter());
-					re = Atomic_Regexp<char>::Factory::instance().create(first.letter());
+					input_alphabet.insert(out_iter->first);
+					re = Atomic_Regexp<char>::Factory::instance().create(out_iter->first);
 				}
-				re_nfa.set_trans(first.src(), ri.to_index(re), first.aim());
-			} while (first.forward());
-
-			while (!first.forward());
+				////////// check for multiple src-aim edges and replace them by
+				////////// a single regexp
+				::std::set<Regexp *, Regexp_Lt_Compare> alt_candidates;
+				NFA_Mmap_Backedge< Regexp_Index >::edges_type alt_edges(re_nfa.delta2(*iter));
+				for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator alt_iter(alt_edges.begin());
+						alt_iter != alt_edges.end(); ) {
+					if (alt_iter->second != out_iter->second) { ++alt_iter; continue; }
+					alt_candidates.insert(ri.to_regexp(alt_iter->first));
+					NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator alt_iter_bak(alt_iter);
+					++alt_iter;
+					re_nfa.del_trans(*iter, alt_iter_bak->first, alt_iter_bak->second);
+				}
+				if (!alt_candidates.empty()) {
+					alt_candidates.insert(re);
+					Regexp * edge_r(Alternative_Regexp::Factory::instance().create(alt_candidates));
+					re_nfa.set_trans(*iter, ri.to_index(edge_r), out_iter->second);
+				} else {
+					re_nfa.set_trans(*iter, ri.to_index(re), out_iter->second);
+				}
+			}
 		}
 	}
 
@@ -264,24 +276,19 @@ int main(int argc, char * argv[])
 
 	if (verbose > 1) {
 		// print the automaton that we read
-		typedef ::astl::transition_cursor< NFA_Mmap_Backedge< Regexp_Index > > transition_cursor_t;
-		typedef ::astl::stack_cursor< transition_cursor_t > stack_cursor_t;
-		transition_cursor_t tc(re_nfa, 1);
-		tc.first();
-		stack_cursor_t sc(tc);
-		::astl::dfirst_cursor< stack_cursor_t,
-			::astl::set_marker< NFA_Mmap_Backedge< Regexp_Index >::state_type > >  first(sc), last;
-		while (first != last && nfa.trans_count()) {
-			do {
-				if (1==first.src()) ::std::cout << 'I';
-				else ::std::cout << (first.src() - 3);
-				::std::cout << "-" << *(ri.to_regexp(first.letter())) << "->";
-				if (first.aim_final()) ::std::cout << 'F';
-				else ::std::cout << (first.aim() - 3);
+		for (NFA_Mmap_Backedge< Regexp_Index >::const_iterator iter(re_nfa.begin());
+				iter != re_nfa.end(); ++iter) {
+			NFA_Mmap_Backedge< Regexp_Index >::edges_type out_edges(re_nfa.delta2(*iter));
+			for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator out_iter(out_edges.begin());
+					out_iter != out_edges.end(); ++out_iter) {
+				if (1==*iter) ::std::cout << 'I';
+				else ::std::cout << (*iter - 3);
+				::std::cout << "-" << *(ri.to_regexp(out_iter->first)) << "->";
+				if (2==out_iter->second) ::std::cout << 'F';
+				else ::std::cout << (out_iter->second - 3);
 				::std::cout << ::std::endl;
-			} while (first.forward());
-
-			while (!first.forward());
+				
+			}
 		}
 	}
 
@@ -352,7 +359,7 @@ int main(int argc, char * argv[])
 				do {
 					v.reset();
 					loop_re_stared->accept(&v);
-					loop_re_stared = v.swap(loop_re_stared);
+					loop_re_stared = v.swap(v.has_simplifications()?loop_re_stared:0);
 				} while (v.has_simplifications());
 			}
 			loop_re_stared->incr_ref_count(); // make sure loop_re does not get destroyed when destroying in_edge_re
@@ -367,7 +374,7 @@ int main(int argc, char * argv[])
 					do {
 						v.reset();
 						in_edge_re->accept(&v);
-						in_edge_re = v.swap(in_edge_re);
+						in_edge_re = v.swap(v.has_simplifications()?in_edge_re:0);
 						//::std::cerr << " -> " << *in_edge_re << ::std::flush;
 					} while (v.has_simplifications());
 					//::std::cerr << ::std::endl;
@@ -379,8 +386,8 @@ int main(int argc, char * argv[])
 					::std::set<Regexp *, Regexp_Lt_Compare> alt_candidates;
 					NFA_Mmap_Backedge< Regexp_Index >::edges_type alt_edges(re_nfa.delta2(iter->second));
 					for (NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter3(alt_edges.begin());
-							iter3 != alt_edges.end(); ++iter3) {
-						if (iter3->second != iter2->second) continue;
+							iter3 != alt_edges.end(); ) {
+						if (iter3->second != iter2->second) { ++iter3; continue; }
 						alt_candidates.insert(ri.to_regexp(iter3->first));
 						NFA_Mmap_Backedge< Regexp_Index >::edges_type::const_iterator iter3_bak(iter3);
 						++iter3;
@@ -396,7 +403,7 @@ int main(int argc, char * argv[])
 						do {
 							v.reset();
 							edge_r->accept(&v);
-							edge_r = v.swap(edge_r);
+							edge_r = v.swap(v.has_simplifications()?edge_r:0);
 							//::std::cerr << " -> " << *edge_r << ::std::flush;
 						} while (v.has_simplifications());
 						//::std::cerr << ::std::endl;
@@ -469,7 +476,7 @@ int main(int argc, char * argv[])
 			while (v.has_simplifications()) {
 				v.reset();
 				simplified_final_re->accept(&v);
-				simplified_final_re = v.swap(simplified_final_re);
+				simplified_final_re = v.swap(v.has_simplifications()?simplified_final_re:0);
 				(verbose) && ::std::cerr << "." << ::std::flush;
 			}
 			(verbose) && ::std::cerr << ::std::endl;

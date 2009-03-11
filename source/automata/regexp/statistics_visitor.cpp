@@ -62,7 +62,7 @@ void Statistics_Visitor::update_cache(Regexp const* r) {
 
 
 void Statistics_Visitor::visit( Atomic_Regexp_Interface const* n ) {
-	if (!n->is_epsilon() && !n->is_emptyset()) m_num_letters = 1;
+	m_num_letters = (!n->is_epsilon() && !n->is_emptyset())?1:0;
 	m_num_concat = 0;
 	m_num_alternatives = 0;
 	m_num_kleene = 0;
