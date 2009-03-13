@@ -101,8 +101,6 @@ class Balanced_3_Separator_Cursor : public ::astl::cursor_concept, public State_
 
 		Balanced_3_Separator_Cursor(const Self& rhs);
 		Self& operator=(const Self& rhs);
-
-
 };
 
 template <typename NFA>
@@ -164,135 +162,151 @@ Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa)
 		// ::std::cerr << "Planar subset has size " << planar.size() << ::std::endl;
 		::std::list< typename NFA::state_type > state_permuation_local;
 
-		while (planar.size() > 2) {
-			// compute balanced 3 separator
-			// outer: for each subset X of V having size at most 3
-			//   run a BFS on G[V \setminus X] to determine CCs
-			//   for each(connected component C of G[V \setminus X])
-			//     if |C| > 1/2 |V\setminus X| then
-			//       X is not a 3 separator.
-			//       break outer;
-			//     fi
-			//   rof
-			// rof
-			::std::set< typename NFA::state_type > candidate;
-			for (typename ::std::set< typename NFA::state_type >::const_iterator i1(planar.begin());
-					i1 != planar.end() && 1 != candidate.size(); ++i1) {
-				for (typename ::std::set< typename NFA::state_type >::const_iterator i2((++i1)--);
-						i2 != planar.end() && 1 != candidate.size(); ++i2) {
-					for (typename ::std::set< typename NFA::state_type >::const_iterator i3((++i2)--);
-							i3 != planar.end() && 1 != candidate.size(); ++i3) {
-						int Xstart(0);
-						if (i1 != planar.begin()) Xstart = 6;
-						else if (i2 != ++planar.begin()) Xstart = 5;
-						else if (i3 != ++(++planar.begin())) Xstart = 2;
-						for (int Xc(Xstart); Xc < 7 && 1 != candidate.size(); ++Xc) {
-							::std::set< typename NFA::state_type > separator;
-							::std::vector< int > seen(m_nfa.state_count(), 0);
-							switch (Xc) {
-								case 0:
-									if (i1 != planar.begin()) continue;
-									// ::std::cerr << "Trying sep " << *i1 << ::std::endl;
-									separator.insert(*i1);
-									seen[*i1-1] = 1;
-									break;
-								case 1:
-									// ::std::cerr << "Trying sep " << *i2 << ::std::endl;
-									separator.insert(*i2);
-									seen[*i2-1] = 1;
-									break;
-								case 2:
-									// ::std::cerr << "Trying sep " << *i3 << ::std::endl;
-									separator.insert(*i3);
-									seen[*i3-1] = 1;
-									break;
-								case 3:
-									if (!candidate.empty() && candidate.size() <= 2) continue;
-									// ::std::cerr << "Trying sep " << *i1 << "," << *i2 << ::std::endl;
-									separator.insert(*i1);
-									seen[*i1-1] = 1;
-									separator.insert(*i2);
-									seen[*i2-1] = 1;
-									break;
-								case 4:
-									if (!candidate.empty() && candidate.size() <= 2) continue;
-									// ::std::cerr << "Trying sep " << *i1 << "," << *i3 << ::std::endl;
-									separator.insert(*i1);
-									seen[*i1-1] = 1;
-									separator.insert(*i3);
-									seen[*i3-1] = 1;
-									break;
-								case 5:
-									if (!candidate.empty() && candidate.size() <= 2) continue;
-									// ::std::cerr << "Trying sep " << *i2 << "," << *i3 << ::std::endl;
-									separator.insert(*i2);
-									seen[*i2-1] = 1;
-									separator.insert(*i3);
-									seen[*i3-1] = 1;
-									break;
-								default:
-									if (!candidate.empty() && candidate.size() <= 3) continue;
-									// ::std::cerr << "Trying sep " << *i1 << "," << *i2 << "," << *i3 << ::std::endl;
-									separator.insert(*i1);
-									seen[*i1-1] = 1;
-									separator.insert(*i2);
-									seen[*i2-1] = 1;
-									separator.insert(*i3);
-									seen[*i3-1] = 1;
-									break;
-							}
+		::std::list< ::std::set< typename NFA::state_type > > component_queue(1);
+		component_queue.front().swap(planar);
 
-							::std::list< typename NFA::state_type > queue;
-							bool ok(true);
-							for (typename ::std::set< typename NFA::state_type >::const_iterator bfs_root(planar.begin());
-									bfs_root != planar.end() && ok; ++bfs_root) {
-								if (seen[*bfs_root-1]) continue;
-								queue.push_back(*bfs_root);
-								size_t CC_size(0);
-								while (!queue.empty()) {
-									if (seen[queue.front()-1]) { // we might have duplicates on the queue
-										queue.pop_front();
-										continue;
-									}
-									seen[queue.front()-1] = 1;
-									++CC_size;
-									typename in_out_deg_t::const_iterator entry(in_out_deg.find(queue.front()));
-									queue.pop_front();
-									for (typename ::std::set< typename NFA::state_type >::const_iterator adj(entry->second.begin());
-											adj != entry->second.end(); ++adj) {
-										if (0 == seen[*adj-1] && planar.end() != planar.find(*adj)) queue.push_back(*adj);
-									}
+		while (!component_queue.empty()) {
+			::std::set< typename NFA::state_type > current;
+			current.swap(component_queue.front());
+			component_queue.pop_front();
+		
+			if (current.size() > 2) {
+				// compute balanced 3 separator
+				// outer: for each subset X of V having size at most 3
+				//   run a BFS on G[V \setminus X] to determine CCs
+				//   for each(connected component C of G[V \setminus X])
+				//     if |C| > 1/2 |V\setminus X| then
+				//       X is not a 3 separator.
+				//       break outer;
+				//     fi
+				//   rof
+				// rof
+				::std::set< typename NFA::state_type > candidate;
+				::std::list< ::std::set< typename NFA::state_type > > new_components;
+				for (typename ::std::set< typename NFA::state_type >::const_iterator i1(current.begin());
+						i1 != current.end() && 1 != candidate.size(); ++i1) {
+					for (typename ::std::set< typename NFA::state_type >::const_iterator i2((++i1)--);
+							i2 != current.end() && 1 != candidate.size(); ++i2) {
+						for (typename ::std::set< typename NFA::state_type >::const_iterator i3((++i2)--);
+								i3 != current.end() && 1 != candidate.size(); ++i3) {
+							int Xstart(0);
+							if (i1 != current.begin()) Xstart = 6;
+							else if (i2 != ++current.begin()) Xstart = 5;
+							else if (i3 != ++(++current.begin())) Xstart = 2;
+							for (int Xc(Xstart); Xc < 7 && 1 != candidate.size(); ++Xc) {
+								::std::set< typename NFA::state_type > separator;
+								::std::list< ::std::set< typename NFA::state_type > > CCs;
+								::std::vector< int > seen(m_nfa.state_count(), 0);
+								switch (Xc) {
+									case 0:
+										// ::std::cerr << "Trying sep " << *i1 << ::std::endl;
+										separator.insert(*i1);
+										seen[*i1-1] = 1;
+										break;
+									case 1:
+										// ::std::cerr << "Trying sep " << *i2 << ::std::endl;
+										separator.insert(*i2);
+										seen[*i2-1] = 1;
+										break;
+									case 2:
+										// ::std::cerr << "Trying sep " << *i3 << ::std::endl;
+										separator.insert(*i3);
+										seen[*i3-1] = 1;
+										break;
+									case 3:
+										if (!candidate.empty() && candidate.size() <= 2) continue;
+										// ::std::cerr << "Trying sep " << *i1 << "," << *i2 << ::std::endl;
+										separator.insert(*i1);
+										seen[*i1-1] = 1;
+										separator.insert(*i2);
+										seen[*i2-1] = 1;
+										break;
+									case 4:
+										if (!candidate.empty() && candidate.size() <= 2) continue;
+										// ::std::cerr << "Trying sep " << *i1 << "," << *i3 << ::std::endl;
+										separator.insert(*i1);
+										seen[*i1-1] = 1;
+										separator.insert(*i3);
+										seen[*i3-1] = 1;
+										break;
+									case 5:
+										if (!candidate.empty() && candidate.size() <= 2) continue;
+										// ::std::cerr << "Trying sep " << *i2 << "," << *i3 << ::std::endl;
+										separator.insert(*i2);
+										seen[*i2-1] = 1;
+										separator.insert(*i3);
+										seen[*i3-1] = 1;
+										break;
+									default:
+										if (!candidate.empty() && candidate.size() <= 3) continue;
+										// ::std::cerr << "Trying sep " << *i1 << "," << *i2 << "," << *i3 << ::std::endl;
+										separator.insert(*i1);
+										seen[*i1-1] = 1;
+										separator.insert(*i2);
+										seen[*i2-1] = 1;
+										separator.insert(*i3);
+										seen[*i3-1] = 1;
+										break;
 								}
-								if (CC_size > (planar.size() - separator.size())/2) ok = false;
-							}
-							if (ok) {
-								candidate.swap(separator);
-								break;
+
+								::std::list< typename NFA::state_type > queue;
+								bool ok(true);
+								for (typename ::std::set< typename NFA::state_type >::const_iterator bfs_root(current.begin());
+										bfs_root != current.end() && ok; ++bfs_root) {
+									if (seen[*bfs_root-1]) continue;
+									queue.push_back(*bfs_root);
+									CCs.push_back(::std::set< typename NFA::state_type >());
+									while (!queue.empty()) {
+										if (seen[queue.front()-1]) { // we might have duplicates on the queue
+											queue.pop_front();
+											continue;
+										}
+										seen[queue.front()-1] = 1;
+										CCs.back().insert(queue.front());
+										typename in_out_deg_t::const_iterator entry(in_out_deg.find(queue.front()));
+										queue.pop_front();
+										for (typename ::std::set< typename NFA::state_type >::const_iterator adj(entry->second.begin());
+												adj != entry->second.end(); ++adj) {
+											if (0 == seen[*adj-1] && current.end() != current.find(*adj)) queue.push_back(*adj);
+										}
+									}
+									if (CCs.back().size() > (current.size() - separator.size())/2) ok = false;
+								}
+								if (ok) {
+									candidate.swap(separator);
+									new_components.swap(CCs);
+									break;
+								}
 							}
 						}
 					}
 				}
+				// ::std::cerr << "Separator: ";
+				while (!candidate.empty()) {
+					// ::std::cerr << *(--candidate.end()) << ",";
+					state_permuation_local.push_front(*(--candidate.end()));
+					candidate.erase(--candidate.end());
+				}
+				//::std::cerr << ::std::endl;
+				/*for (typename ::std::list< ::std::set< typename NFA::state_type > >::const_iterator iter(new_components.begin());
+						iter != new_components.end(); ++iter) {
+					::std::cerr << "CC: ";
+					for (typename ::std::set< typename NFA::state_type >::const_iterator siter(iter->begin());
+							siter != iter->end(); ++siter) {
+						::std::cerr << *siter << ",";
+					}
+					::std::cerr << ::std::endl;
+				}*/
+				component_queue.splice(component_queue.begin(), new_components);
+			} else {
+				while (!current.empty()) {
+					state_permuation_local.push_front(*(--current.end()));
+					current.erase(--current.end());
+				}
 			}
-			// ::std::cerr << "Separator: ";
-			while (!candidate.empty()) {
-				// ::std::cerr << *(--candidate.end()) << ",";
-				planar.erase(*(--candidate.end()));
-				state_permuation_local.push_front(*(--candidate.end()));
-				candidate.erase(--(candidate.end()));
-			}
-			// ::std::cerr << ::std::endl;
 		}
-
-
-		while (!planar.empty()) {
-			state_permuation_local.push_front(*(--planar.end()));
-			planar.erase(--(planar.end()));
-		}
-
-		while (!state_permuation_local.empty()) {
-			m_state_permutation.push_back(state_permuation_local.front());
-			state_permuation_local.pop_front();
-		}
+		
+		m_state_permutation.splice(m_state_permutation.end(), state_permuation_local);
 	}
 	
 	m_q_iter = m_state_permutation.begin();
