@@ -1,0 +1,38 @@
+#!/bin/bash
+
+if [ $# -ne 4 ] ; then
+  echo "Usage: $0 <suite> <n> <k> <strategy>" 1>&2
+  exit 1
+fi
+
+suite=$1
+n=$2
+k=$3
+strategy=$4
+
+if [ ! -f instances/$suite/${n}_${k}.tar.gz ] ; then
+  echo "Failed to open instances/$suite/${n}_${k}.tar.gz" 1>&2
+  exit 1
+fi
+
+cd instances/$suite/
+tar xzf ${n}_${k}.tar.gz
+
+opt_r=""
+if [ "$suite" = "genrgens" ] ; then
+  opt_r="-r"
+fi
+
+echo -n "suite=$suite n=$n k=$k "
+count_inst=0
+tot_char="0"
+for f in ${n}_${k}_* ; do
+  count_inst=$(($count_inst + 1))
+  nl=`../../automata/main/automata -s$strategy $opt_r -f $f | grep Letters | awk '{ print $2 }'`
+  tot_char="$tot_char + $nl"
+done
+echo -n "#inst=$count_inst strategy=$strategy "
+avg_char=`echo "scale=3; ($tot_char) / $count_inst" | bc`
+echo "avg=$avg_char"
+rm ${n}_${k}_*
+
