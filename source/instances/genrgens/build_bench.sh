@@ -12,7 +12,7 @@ cd `dirname $0`
 
 set -e
 
-if [ ! -d GenRGens ] ; then
+if [ ! -d GenRGenS ] ; then
   wget 'http://www.lri.fr/~genrgens/down.php?file=distribution/GenRGenS2.0-bin.tgz'
   tar xzf GenRGenS2.0-bin.tgz
 fi
