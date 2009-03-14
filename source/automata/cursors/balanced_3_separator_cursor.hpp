@@ -39,6 +39,7 @@
 #include <list>
 #include <vector>
 #include <iostream>
+#include <automata/cursors/delgado_morais.hpp>
 
 extern "C" {
 #include <planar/subsetRem.h>
@@ -59,7 +60,7 @@ class Balanced_3_Separator_Cursor : public ::astl::cursor_concept, public State_
 		typedef typename NFA::state_type state_type;
 		typedef typename NFA::tag_type tag_type;
 
-		Balanced_3_Separator_Cursor(NFA const& nfa);
+		Balanced_3_Separator_Cursor(NFA const& nfa, Regexp_Index const& ri);
   
 		/** Returns the identifier of the state that this cursor points to */
 		state_type src() const; 
@@ -95,17 +96,23 @@ class Balanced_3_Separator_Cursor : public ::astl::cursor_concept, public State_
 
 	private:
 		NFA const& m_nfa;
+		Regexp_Index const& m_ri;
 
 		::std::list< typename NFA::state_type > m_state_permutation;
 		typename ::std::list< typename NFA::state_type >::iterator m_q_iter;
+
+		::std::multimap< uint64_t, typename NFA::state_type > m_state_degrees;
+		::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator > m_reverse_map;
+	
+		void update(state_type const& v, uint64_t val);
 
 		Balanced_3_Separator_Cursor(const Self& rhs);
 		Self& operator=(const Self& rhs);
 };
 
 template <typename NFA>
-Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa)
-: m_nfa(nfa) {
+Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa, Regexp_Index const& ri)
+: m_nfa(nfa), m_ri(ri) {
 
 	::std::set< typename NFA::state_type > planarity_unknown;
 	for (typename NFA::const_iterator iter(m_nfa.begin()); iter != m_nfa.end(); ++iter) {
@@ -113,7 +120,7 @@ Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa)
 		planarity_unknown.insert(*iter);
 	}
 
-	while (!planarity_unknown.empty()) {
+	{
 		typedef ::std::map< typename NFA::state_type, ::std::set< typename NFA::state_type > > in_out_deg_t;
 		in_out_deg_t in_out_deg;
 
@@ -309,6 +316,18 @@ Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa)
 		m_state_permutation.splice(m_state_permutation.end(), state_permuation_local);
 	}
 	
+	// use Delgado-Morais for the non-planar rest
+	{
+		Statistics_Visitor stat;
+		
+		for (typename ::std::set< typename NFA::state_type >::const_iterator iter(planarity_unknown.begin());
+				iter != planarity_unknown.end(); ++iter) {
+			m_reverse_map.insert(::std::make_pair(*iter,
+						m_state_degrees.insert(::std::make_pair(Delgado_Morais<NFA>::compute_d_m(m_nfa,
+									*iter, m_ri, stat), *iter))));
+		}
+	}
+	
 	m_q_iter = m_state_permutation.begin();
 }
 
@@ -329,8 +348,22 @@ typename Balanced_3_Separator_Cursor<NFA>::state_type Balanced_3_Separator_Curso
 
 template <typename NFA>
 bool Balanced_3_Separator_Cursor<NFA>::forward() {
-	if (m_q_iter != m_state_permutation.end()) ++m_q_iter;
-	return m_q_iter != m_state_permutation.end();
+	if (m_q_iter == m_state_permutation.end()) return false;
+
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator 
+		>::iterator rev_entry(m_reverse_map.find(*m_q_iter));
+	if (rev_entry != m_reverse_map.end()) {
+		m_state_degrees.erase(rev_entry->second);
+		m_reverse_map.erase(rev_entry);
+	}
+	
+	++m_q_iter;
+	if (m_q_iter != m_state_permutation.end()) return true;
+	
+	if (m_state_degrees.empty()) return false;
+	m_state_permutation.push_back(m_state_degrees.begin()->second);
+	m_q_iter = --m_state_permutation.end();
+	return true;
 }
 
 template <typename NFA>
@@ -349,12 +382,29 @@ bool Balanced_3_Separator_Cursor<NFA>::exists(Balanced_3_Separator_Cursor<NFA>::
 }
 
 template <typename NFA>
+void Balanced_3_Separator_Cursor<NFA>::update(Balanced_3_Separator_Cursor<NFA>::state_type const& v, uint64_t val) {
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator 
+		>::iterator rev_entry(m_reverse_map.find(v));
+	if(rev_entry != m_reverse_map.end()) {
+		m_state_degrees.erase(rev_entry->second);
+		rev_entry->second = m_state_degrees.insert(::std::make_pair(val, v));
+	}
+}
+	
+template <typename NFA>
 void Balanced_3_Separator_Cursor<NFA>::add_trans(state_type const src, state_type const aim) {
+	Statistics_Visitor stat;
+	update(src, Delgado_Morais<NFA>::compute_d_m(m_nfa, src, m_ri, stat));
+	if (src != aim) update(aim, Delgado_Morais<NFA>::compute_d_m(m_nfa, aim, m_ri, stat));
 }
 
 template <typename NFA>
 void Balanced_3_Separator_Cursor<NFA>::del_trans(state_type const src, state_type const aim) {
+	Statistics_Visitor stat;
+	update(src, Delgado_Morais<NFA>::compute_d_m(m_nfa, src, m_ri, stat));
+	if (src != aim) update(aim, Delgado_Morais<NFA>::compute_d_m(m_nfa, aim, m_ri, stat));
 }
+
 
 template <typename NFA>
 Balanced_3_Separator_Cursor<NFA>::~Balanced_3_Separator_Cursor() {

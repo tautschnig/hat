@@ -83,6 +83,8 @@ class Delgado_Morais : public ::astl::cursor_concept, public State_Elimination_C
 		/** Update the cursor in case of changes to the transition relation */
 		void add_trans(state_type const src, state_type const aim);
 		void del_trans(state_type const src, state_type const aim);
+		
+		static uint64_t compute_d_m(NFA const& nfa, state_type const& v, Regexp_Index const& ri, Statistics_Visitor & stat);
 
 		/*! \brief Destructor
 		*/
@@ -96,10 +98,6 @@ class Delgado_Morais : public ::astl::cursor_concept, public State_Elimination_C
 		::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator > m_reverse_map;
 		typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator m_q_iter;
 	
-		typedef ::std::map< typename NFA::state_type, ::std::pair< int, int > > in_out_deg_t;
-		in_out_deg_t m_in_out_deg;
-
-		uint64_t compute_d_m(state_type const& v, int in, int out, Statistics_Visitor & stat) const;
 		void update(state_type const& v, uint64_t val);
 
 		Delgado_Morais(const Self& rhs);
@@ -109,27 +107,29 @@ class Delgado_Morais : public ::astl::cursor_concept, public State_Elimination_C
 };
 
 template <typename NFA>
-uint64_t Delgado_Morais<NFA>::compute_d_m(Delgado_Morais<NFA>::state_type const& v, int in, int out, Statistics_Visitor & stat) const {
-	uint64_t sum(0);
-	if (0 == in || 0 == out) return 0;
-	
+uint64_t Delgado_Morais<NFA>::compute_d_m(NFA const& nfa, typename NFA::state_type const& v, Regexp_Index const& ri, Statistics_Visitor & stat) {
 	uint64_t W_loop(0);
+	uint64_t W_in(0);
+	uint64_t W_out(0);
+
+	size_t in(0);
+	size_t out(0);
 			
-	typename NFA::edges_type in_edges(m_nfa.delta2_backwards(v));
-	typename NFA::edges_type out_edges(m_nfa.delta2(v));
+	typename NFA::edges_type in_edges(nfa.delta2_backwards(v));
+	typename NFA::edges_type out_edges(nfa.delta2(v));
 
 	for (typename NFA::edges_type::const_iterator iter(out_edges.begin());
 			iter != out_edges.end(); ++iter) {
 		if (v == iter->second) {
 			// add to loop weight
-			m_ri.to_regexp(iter->first)->accept(&stat);
+			ri.to_regexp(iter->first)->accept(&stat);
 			W_loop += stat.get_num_letters();
 			continue;
 		}
 
-		if (1 >= in) continue;
-		m_ri.to_regexp(iter->first)->accept(&stat);
-		sum += (in - 1) * stat.get_num_letters();
+		ri.to_regexp(iter->first)->accept(&stat);
+		W_out += stat.get_num_letters();
+		++out;
 	}
 
 	for (typename NFA::edges_type::const_iterator iter(in_edges.begin());
@@ -138,15 +138,13 @@ uint64_t Delgado_Morais<NFA>::compute_d_m(Delgado_Morais<NFA>::state_type const&
 			continue;
 		}
 
-		if (1 >= out) continue;
-		m_ri.to_regexp(iter->first)->accept(&stat);
-		sum += (out - 1) * stat.get_num_letters();
+		ri.to_regexp(iter->first)->accept(&stat);
+		W_in += stat.get_num_letters();
+		++in;
 	}
 
-	sum += W_loop * ((in * out) - 1);
-	// ::std::cerr << "Finalizing " << v << ": in=" << in << " out=" << out << " Wloop=" << W_loop << ::std::endl;
-	// ::std::cerr << "New weight of " << v << " is " << sum << ::std::endl;
-	return sum;
+	if (0 == in || 0 == out) return 0;
+	return (W_in * (out - 1)) + (W_out * (in - 1)) + (W_loop * ((in * out) - 1));
 }
 
 template <typename NFA>
@@ -155,27 +153,9 @@ Delgado_Morais<NFA>::Delgado_Morais(NFA const& nfa, Regexp_Index const& ri)
 	Statistics_Visitor stat;
 	
 	for (typename NFA::const_iterator iter(m_nfa.begin()); iter != m_nfa.end(); ++iter) {
-		typename in_out_deg_t::iterator entry1(m_in_out_deg.find(*iter));
-		if (entry1 == m_in_out_deg.end()) entry1 = m_in_out_deg.insert(
-				::std::make_pair(*iter, ::std::make_pair(0, 0))).first;
-		for (typename NFA::edges_type::const_iterator iter2(m_nfa.delta2(*iter).begin());
-				iter2 != m_nfa.delta2(*iter).end(); ++iter2) {
-			if (*iter == iter2->second) continue; // no loops
-			typename in_out_deg_t::iterator entry2(m_in_out_deg.find(iter2->second));
-			if (entry2 == m_in_out_deg.end()) entry2 = m_in_out_deg.insert(
-					::std::make_pair(iter2->second, ::std::make_pair(0, 0))).first;
-			++(entry1->second.second);
-			++(entry2->second.first);
-			
-		}
-	}
-
-	for (typename in_out_deg_t::const_iterator iter(m_in_out_deg.begin());
-			iter != m_in_out_deg.end(); ++iter) {
-		m_reverse_map.insert(::std::make_pair(iter->first,
-					m_state_degrees.insert(::std::make_pair(compute_d_m(iter->first,
-								iter->second.first, iter->second.second, stat),
-							iter->first))));
+		m_reverse_map.insert(::std::make_pair(*iter,
+					m_state_degrees.insert(::std::make_pair(compute_d_m(m_nfa, *iter,
+								m_ri, stat), *iter))));
 	}
 
 	m_q_iter = m_state_degrees.begin();
@@ -240,37 +220,15 @@ void Delgado_Morais<NFA>::update(Delgado_Morais<NFA>::state_type const& v, uint6
 template <typename NFA>
 void Delgado_Morais<NFA>::add_trans(state_type const src, state_type const aim) {
 	Statistics_Visitor stat;
-	
-	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
-	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
-	if (src != aim) {
-		++(io_entry_src->second.second);
-		++(io_entry_aim->second.first);
-	}
-
-	update(src, compute_d_m(src, io_entry_src->second.first, io_entry_src->second.second, stat));
-	if (src != aim) update(aim, compute_d_m(aim, io_entry_aim->second.first, io_entry_aim->second.second, stat));
+	update(src, compute_d_m(m_nfa, src, m_ri, stat));
+	if (src != aim) update(aim, compute_d_m(m_nfa, aim, m_ri, stat));
 }
 
 template <typename NFA>
 void Delgado_Morais<NFA>::del_trans(state_type const src, state_type const aim) {
 	Statistics_Visitor stat;
-	
-	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
-	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
-	if (src != aim) {
-		--(io_entry_src->second.second);
-		--(io_entry_aim->second.first);
-	}
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_src->second.second >= 0);
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_aim->second.first >= 0);
-
-	update(src, compute_d_m(src, io_entry_src->second.first, io_entry_src->second.second, stat));
-	if (src != aim) update(aim, compute_d_m(aim, io_entry_aim->second.first, io_entry_aim->second.second, stat));
+	update(src, compute_d_m(m_nfa, src, m_ri, stat));
+	if (src != aim) update(aim, compute_d_m(m_nfa, aim, m_ri, stat));
 }
 
 template <typename NFA>

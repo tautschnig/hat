@@ -332,7 +332,7 @@ int main(int argc, char * argv[])
 				sdc = new Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa);
 				break;
 			case STRATEGY_B3:
-				sdc = new Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa);
+				sdc = new Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
 			default:
 				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);
