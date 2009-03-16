@@ -10,20 +10,36 @@ n=$2
 k=$3
 strategy=$4
 
-if [ ! -f instances/$suite/${n}_${k}.tar.gz ] ; then
-  echo "Failed to open instances/$suite/${n}_${k}.tar.gz" 1>&2
-  exit 1
-fi
-
-cd instances/$suite/
-tar xzf ${n}_${k}.tar.gz
-
+cd instances/$suite/ || exit 1
 opt_r=""
 blowup="0"
-if [ "$suite" = "genrgens" ] ; then
-  opt_r="-r"
-  blowup="1"
-fi
+
+case $suite in
+  icdfa)
+    if [ ! -f ${n}_${k}.tar.gz ] ; then
+      echo "Failed to open instances/$suite/${n}_${k}.tar.gz" 1>&2
+      exit 1
+    fi
+    tar xzf ${n}_${k}.tar.gz
+    instances=`ls ${n}_${k}_*`
+    ;;
+  genrgens)
+    opt_r="-r"
+    blowup="1"
+    if [ ! -f ${n}_${k}.tar.gz ] ; then
+      echo "Failed to open instances/$suite/${n}_${k}.tar.gz" 1>&2
+      exit 1
+    fi
+    tar xzf ${n}_${k}.tar.gz
+    instances=`ls ${n}_${k}_*`
+    ;;
+  grid)
+    instances=grid$n.txt
+    ;;
+  fibonacci)
+    instances=fibonacci$n.txt
+    ;;
+esac
 
 echo -n "suite=$suite measure_blowup=$blowup n=$n k=$k "
 count_inst=0
@@ -52,5 +68,7 @@ done
 echo -n "#inst=$count_inst strategy=$strategy min=$min_char "
 avg_char=`echo "scale=3; ($tot_char) / $count_inst" | bc`
 echo "avg=$avg_char max=$max_char"
-rm ${n}_${k}_*
+if [ $suite = "icdfa" -o $suite = "genrgens" ] ; then
+  rm ${n}_${k}_*
+fi
 
