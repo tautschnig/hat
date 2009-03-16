@@ -288,6 +288,7 @@ Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa, Re
 						}
 					}
 				}
+				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !candidate.empty());
 				// ::std::cerr << "Separator: ";
 				while (!candidate.empty()) {
 					// ::std::cerr << *(--candidate.end()) << ",";

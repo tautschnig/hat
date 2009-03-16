@@ -143,7 +143,7 @@ int removeVertAlg(Vertex* G,int size, int save)
 ******************************************************************************/
 float calcRho(Vertex* G, int size)
 {
-	float rho=0;
+	double rho=0;
 	int i;
 
 
@@ -152,11 +152,11 @@ float calcRho(Vertex* G, int size)
 	{
 		if(G[i].adjVertices.degree > 0)
 		{
-			rho+= (float)(G[i].adjVertices.degree-2)/(float)(G[i].adjVertices.degree+1);
+			rho+= (double)(G[i].adjVertices.degree-2)/(double)(G[i].adjVertices.degree+1);
 		}
 		
 	}
-	return rho;
+	return (float)rho;
 }
 	
 /******************************************************************************
