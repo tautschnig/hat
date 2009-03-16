@@ -12,7 +12,7 @@ strategy=$4
 
 cd instances/$suite/ || exit 1
 opt_r=""
-blowup="0"
+blowup=0
 
 case $suite in
   icdfa)
@@ -25,7 +25,7 @@ case $suite in
     ;;
   genrgens)
     opt_r="-r"
-    blowup="1"
+    blowup=1
     if [ ! -f ${n}_${k}.tar.gz ] ; then
       echo "Failed to open instances/$suite/${n}_${k}.tar.gz" 1>&2
       exit 1
@@ -37,7 +37,7 @@ case $suite in
     instances=grid$n.txt
     ;;
   fibonacci)
-    instances=fibonacci$n.txt
+    instances=fibo$n.txt
     ;;
 esac
 
@@ -46,10 +46,10 @@ count_inst=0
 tot_char="0"
 min_char=-1
 max_char=-1
-for f in ${n}_${k}_* ; do
+for f in $instances ; do
   count_inst=$(($count_inst + 1))
   nl=`../../automata/main/automata -s$strategy $opt_r -f $f | grep Letters | awk '{ print $2 }'`
-  if [ $blowup eq 0 ] ; then
+  if [ $blowup -eq 0 ] ; then
     inl=1
   else
     inl=`cat $f | sed 's/+//g;s/\*//g;s/(//g;s/)//g;s/@//g;s/ //g' | wc -c`
@@ -58,10 +58,10 @@ for f in ${n}_${k}_* ; do
   [ "$min_char" = "-1" ] && min_char=$nlinl
   [ "$max_char" = "-1" ] && max_char=$nlinl
   if perl -e "exit 1 - ($nlinl < $min_char);" ; then
-    $min_char=$nlinl
+    min_char=$nlinl
   fi
   if perl -e "exit 1 - ($nlinl > $max_char);" ; then
-    $max_char=$nlinl
+    max_char=$nlinl
   fi
   tot_char="$tot_char + ($nl/$inl)"
 done
