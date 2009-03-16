@@ -19,11 +19,13 @@ cd instances/$suite/
 tar xzf ${n}_${k}.tar.gz
 
 opt_r=""
+blowup="0"
 if [ "$suite" = "genrgens" ] ; then
   opt_r="-r"
+  blowup="1"
 fi
 
-echo -n "suite=$suite n=$n k=$k "
+echo -n "suite=$suite measure_blowup=$blowup n=$n k=$k "
 count_inst=0
 tot_char="0"
 min_char=-1
@@ -31,9 +33,21 @@ max_char=-1
 for f in ${n}_${k}_* ; do
   count_inst=$(($count_inst + 1))
   nl=`../../automata/main/automata -s$strategy $opt_r -f $f | grep Letters | awk '{ print $2 }'`
-  [ $min_char -eq -1 -o $nl -lt $min_char ] && min_char=$nl
-  [ $max_char -eq -1 -o $nl -gt $max_char ] && max_char=$nl
-  tot_char="$tot_char + $nl"
+  if [ $blowup eq 0 ] ; then
+    inl=1
+  else
+    inl=`cat $f | sed 's/+//g;s/\*//g;s/(//g;s/)//g;s/@//g;s/ //g' | wc -c`
+  fi
+  nlinl=`echo "scale=3; $nl/$inl" | bc`
+  [ "$min_char" = "-1" ] && min_char=$nlinl
+  [ "$max_char" = "-1" ] && max_char=$nlinl
+  if perl -e "exit 1 - ($nlinl < $min_char);" ; then
+    $min_char=$nlinl
+  fi
+  if perl -e "exit 1 - ($nlinl > $max_char);" ; then
+    $max_char=$nlinl
+  fi
+  tot_char="$tot_char + ($nl/$inl)"
 done
 echo -n "#inst=$count_inst strategy=$strategy min=$min_char "
 avg_char=`echo "scale=3; ($tot_char) / $count_inst" | bc`
