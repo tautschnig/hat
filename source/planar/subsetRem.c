@@ -44,7 +44,7 @@ int subsetRemove(Vertex* G, int size, int save)
 {
         int i;
 	int P;
-	int rho=0;
+	//int rho=0;
 	int R=0;
 	int w, v;
 	int max_d = 0;
@@ -71,9 +71,10 @@ int subsetRemove(Vertex* G, int size, int save)
 		}
 	}
 
-	rho=floor(calcRho(G,size));
+	//rho=floor(calcRho(G,size));
 
-	while(R < rho)
+	//while(R < rho)
+	while(1)
 	{
 		w = selectVertForRemoval(G, size, max_d);
 
