@@ -47,7 +47,7 @@ int removeVertAlg(Vertex* G,int size, int save)
 {
 	int i;
 	int P;
-	int rho=0;
+	//int rho=0;
 	int R=0;
 	int w, v;
 	Node* cur=NULL;
@@ -63,9 +63,10 @@ int removeVertAlg(Vertex* G,int size, int save)
 	
 	getReducedGraph(G, size);
 	
-	rho=floor(calcRho(G,size));
+	//rho=floor(calcRho(G,size));
 	//printf("%d\n", rho);
-	while(R<rho)
+	//while(R<rho)
+  while(1)
 	{
 		w=getMaxDegreeVertex(G, size);
 		/* Do not continue if reduced graph is empty */
@@ -143,7 +144,7 @@ int removeVertAlg(Vertex* G,int size, int save)
 ******************************************************************************/
 float calcRho(Vertex* G, int size)
 {
-	double rho=0;
+	float rho=0;
 	int i;
 
 
@@ -152,11 +153,11 @@ float calcRho(Vertex* G, int size)
 	{
 		if(G[i].adjVertices.degree > 0)
 		{
-			rho+= (double)(G[i].adjVertices.degree-2)/(double)(G[i].adjVertices.degree+1);
+			rho+= (float)(G[i].adjVertices.degree-2)/(float)(G[i].adjVertices.degree+1);
 		}
 		
 	}
-	return (float)rho;
+	return rho;
 }
 	
 /******************************************************************************

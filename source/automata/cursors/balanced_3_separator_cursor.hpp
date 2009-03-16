@@ -42,7 +42,7 @@
 #include <automata/cursors/delgado_morais.hpp>
 
 extern "C" {
-#include <planar/subsetRem.h>
+#include <planar/removeVertexAlg.h>
 }
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
@@ -154,7 +154,7 @@ Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa, Re
 
 		initMembers(G, m_nfa.state_count());
 		initAdjLists(G, m_nfa.state_count());
-		subsetRemove(G, m_nfa.state_count(), 0);
+		removeVertAlg(G, m_nfa.state_count(), 0);
 
 		::std::set< typename NFA::state_type > planar;
 		for (typename in_out_deg_t::const_iterator iter(in_out_deg.begin());
