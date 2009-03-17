@@ -31,6 +31,7 @@
 
 #include <automata/config/config.hpp>
 
+#include <iostream>
 //#include <map>
 
 AUTOMATA_NAMESPACE_BEGIN;
@@ -40,7 +41,18 @@ class Regexp;
 class Regexp_Index {
 		typedef Regexp_Index Self;
 	public:
-		typedef Regexp * char_type;
+		class Regexp_Char_Type {
+			public:
+				// allows implicit conversion
+				Regexp_Char_Type(Regexp * re)
+					: m_re(re) {}
+				Regexp_Char_Type(Regexp_Char_Type const& rhs)
+					: m_re(rhs.m_re) {}
+				Regexp * m_re;
+			private:
+				Regexp_Char_Type & operator=(Regexp_Char_Type const& rhs);
+		};
+		typedef Regexp_Char_Type char_type;
 
 		Regexp_Index();
 
@@ -48,7 +60,7 @@ class Regexp_Index {
 		char_type to_index(Regexp * re);
   
 		static bool lt(const char_type &x, const char_type &y) {
-			return x < y;
+			return x.m_re < y.m_re;
 		}
 
 		~Regexp_Index();
@@ -61,6 +73,8 @@ class Regexp_Index {
 		Regexp_Index(Self const& rhs);
 		Self& operator=(Self const& rhs);
 };
+
+::std::ostream & operator<<(::std::ostream & os, Regexp_Index::Regexp_Char_Type const& r);
 
 AUTOMATA_NAMESPACE_END;
 

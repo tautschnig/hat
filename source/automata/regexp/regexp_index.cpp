@@ -50,7 +50,7 @@ Regexp * Regexp_Index::to_regexp(char_type const& index) const {
 			m_to_regexp.find(index));
 	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_to_regexp.end());
 	return entry->second;*/
-	return index;
+	return index.m_re;
 }
 
 Regexp_Index::char_type Regexp_Index::to_index(Regexp * re) {
@@ -66,6 +66,11 @@ Regexp_Index::char_type Regexp_Index::to_index(Regexp * re) {
 	}*/
 	re->incr_ref_count();
 	return re;
+}
+
+::std::ostream & operator<<(::std::ostream & os, Regexp_Index::Regexp_Char_Type const& r) {
+	os << *r.m_re;
+	return os;
 }
 
 AUTOMATA_NAMESPACE_END;

@@ -39,6 +39,8 @@
 #include <astl/include/set_operation.h>
 #include <astl/include/determinize.h>
 #include <astl/include/stream.h>
+#include <astl/include/minimize.h>
+#include <astl/include/dfa_map.h>
 
 /* parser */
 #include <FlexLexer.h>
@@ -73,7 +75,8 @@ void test_0A( Test_Data & data )
 	// the automaton that will be read from stdin
 	::astl::NFA_mmap< ::astl::ASCII> nfa;
 	{
-		::std::ifstream ifile("test/Min(POI_4[1,20]).txt");
+		::std::ifstream ifile("test/aut1");
+		//::std::ifstream ifile("test/Min(POI_4[1,20]).txt");
 		// reset errno, readline for some reason sets this to EINVAL
 		errno = 0;
 		// new lexer
@@ -124,12 +127,28 @@ void test_0A( Test_Data & data )
 		TEST_ASSERT(0 == REparse(&lexer, nfa2));
 	}
 
+	Automaton_Printer< ::astl::NFA_mmap< ::astl::ASCII > > p(nfa);
+	::std::cerr << p << ::std::endl;
 	// prepare for comparing the automata: determinization cursors with
 	// epsilon-skip, take symmetric difference of these
+	::astl::DFA_map< ::astl::ASCII > det, min_det;
+	det.initial(clone(det, ::astl::dfirst_markc(
+				::astl::async_forwarddc(nfa, 0))));
+	::astl::brzozowski(det, min_det);
+	
+	::astl::DFA_map< ::astl::ASCII > det2, min_det2;
+	det2.initial(clone(det2, ::astl::dfirst_markc(
+				::astl::async_forwarddc(nfa2, 0))));
+	::astl::brzozowski(det2, min_det2);
+	
+	::astl::dump(::std::cerr, ::astl::dfirst_markc(min_det));
+	::std::cerr << ::std::endl;
+	::astl::dump(::std::cerr, ::astl::dfirst_markc(min_det2));
+	::std::cerr << ::std::endl;
 	::astl::dump(::std::cerr, ::astl::dfirst_markc(
-				::astl::sym_diffc(
-					::astl::async_forwarddc(nfa, 0),
-					::astl::async_forwarddc(nfa2, 0))));
+				::astl::sym_diffc(::astl::forwardc(min_det),
+					::astl::forwardc(min_det2))));
+	TEST_ASSERT1(false, "sym_diffc is broken");
 }
 
 /** @cond */
