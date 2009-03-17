@@ -34,7 +34,12 @@
 #include <automata/main/algorithms.hpp>
 #include <automata/regexp/regexp_index.hpp>
 #include <automata/regexp/atomic_regexp.hpp>
+
 #include <automata/cursors/state_degree_cursor.hpp>
+#include <automata/cursors/delgado_morais.hpp>
+#include <automata/cursors/independent_set_cursor.hpp>
+#include <automata/cursors/balanced_3_separator_cursor.hpp>
+
 #include <automata/regexp/simplify_visitor.hpp>
 #include <astl/include/set_operation.h>
 #include <astl/include/determinize.h>
@@ -65,18 +70,12 @@ TEST_COMPONENT_TEST_NAMESPACE_BEGIN;
 /** @endcond */
 using namespace ::diagnostics::unittest;
 
-////////////////////////////////////////////////////////////////////////////////
-/**
- * @test A test of the 0A state elimination approach
- *
- */
-void test_0A( Test_Data & data )
-{
+template <typename Cursor>
+void check_consistency(char const * fname) {
 	// the automaton that will be read from stdin
 	::astl::NFA_mmap< ::astl::ASCII> nfa;
 	{
-		::std::ifstream ifile("test/aut1");
-		//::std::ifstream ifile("test/Min(POI_4[1,20]).txt");
+		::std::ifstream ifile(fname);
 		// reset errno, readline for some reason sets this to EINVAL
 		errno = 0;
 		// new lexer
@@ -93,7 +92,7 @@ void test_0A( Test_Data & data )
 	conversion.convert(true); // true: merge i -a-> j, i -b-> j as i -(a+b)-> j
 	// apply R_ijk
 	re_nfa.set_trans(1, ri.to_index(Emptyset::Factory::instance().create()), 2);
-	State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, false > sdc(re_nfa);
+	Cursor sdc(re_nfa, ri);
 	Rijk r(re_nfa, ri, sdc);
 	r.rijk(true, false);
 	// finalize
@@ -116,6 +115,8 @@ void test_0A( Test_Data & data )
 		// turn the RE into an automaton
 		::std::ostringstream os;
 		os << *simplified_final_re;
+		// os << ".\\epsilon"; -> ok
+		// os << ".a"; -> not ok
 		::std::istringstream is(os.str());
 		// reset errno, readline for some reason sets this to EINVAL
 		errno = 0;
@@ -127,8 +128,6 @@ void test_0A( Test_Data & data )
 		TEST_ASSERT(0 == REparse(&lexer, nfa2));
 	}
 
-	Automaton_Printer< ::astl::NFA_mmap< ::astl::ASCII > > p(nfa);
-	::std::cerr << p << ::std::endl;
 	// prepare for comparing the automata: determinization cursors with
 	// epsilon-skip, take symmetric difference of these
 	::astl::DFA_map< ::astl::ASCII > det, min_det;
@@ -141,6 +140,9 @@ void test_0A( Test_Data & data )
 				::astl::async_forwarddc(nfa2, 0))));
 	::astl::brzozowski(det2, min_det2);
 	
+	/*
+	Automaton_Printer< ::astl::NFA_mmap< ::astl::ASCII > > p(nfa);
+	::std::cerr << p << ::std::endl;
 	::astl::dump(::std::cerr, ::astl::dfirst_markc(min_det));
 	::std::cerr << ::std::endl;
 	::astl::dump(::std::cerr, ::astl::dfirst_markc(min_det2));
@@ -148,7 +150,70 @@ void test_0A( Test_Data & data )
 	::astl::dump(::std::cerr, ::astl::dfirst_markc(
 				::astl::sym_diffc(::astl::forwardc(min_det),
 					::astl::forwardc(min_det2))));
-	TEST_ASSERT1(false, "sym_diffc is broken");
+					*/
+	::astl::DFA_map< ::astl::ASCII > final_diff, min_final_diff;
+	final_diff.initial(clone(final_diff, ::astl::dfirst_markc(
+				::astl::sym_diffc(::astl::forwardc(min_det),
+					::astl::forwardc(min_det2)))));
+	::astl::brzozowski(final_diff, min_final_diff);
+	TEST_ASSERT_RELATION(0, ==, min_final_diff.state_count());
+}
+
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the 0A state elimination approach
+ *
+ */
+void test_0A( Test_Data & data )
+{
+	check_consistency<State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, false > >("test/aut1");
+	check_consistency<State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, false > >("test/Min(POI_4[1,20]).txt");
+}
+
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the 0B state elimination approach
+ *
+ */
+void test_0B( Test_Data & data )
+{
+	check_consistency<State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, true > >("test/aut1");
+	check_consistency<State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, true > >("test/Min(POI_4[1,20]).txt");
+}
+
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the DM state elimination approach
+ *
+ */
+void test_DM( Test_Data & data )
+{
+	check_consistency<Delgado_Morais< NFA_Mmap_Backedge< Regexp_Index > > >("test/aut1");
+	check_consistency<Delgado_Morais< NFA_Mmap_Backedge< Regexp_Index > > >("test/Min(POI_4[1,20]).txt");
+}
+
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the IS state elimination approach
+ *
+ */
+void test_IS( Test_Data & data )
+{
+	check_consistency<Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/aut1");
+	check_consistency<Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/Min(POI_4[1,20]).txt");
+}
+
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the B3 state elimination approach
+ *
+ */
+void test_B3( Test_Data & data )
+{
+	check_consistency<Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/aut1");
+	check_consistency<Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/Min(POI_4[1,20]).txt");
+	//takes too long to minimize
+	//check_consistency<Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/10_10_430.aut");
 }
 
 /** @cond */
@@ -160,6 +225,10 @@ AUTOMATA_NAMESPACE_END;
 
 TEST_SUITE_BEGIN;
 TEST_NORMAL_CASE( &test_0A, LEVEL_PROD );
+TEST_NORMAL_CASE( &test_0B, LEVEL_PROD );
+TEST_NORMAL_CASE( &test_DM, LEVEL_PROD );
+TEST_NORMAL_CASE( &test_IS, LEVEL_PROD );
+TEST_NORMAL_CASE( &test_B3, LEVEL_PROD );
 TEST_SUITE_END;
 
 STREAM_TEST_SYSTEM_MAIN;

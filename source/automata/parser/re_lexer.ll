@@ -74,8 +74,8 @@ WS	[ \t\n]+
 
 [a-zA-Z]  yylval.SYMB = *yytext; return SYMBOL;
 
-\{\}      return EMPTYSET;
-\"\"      return EPSILON;
+\{\}|\\emptyset     return EMPTYSET;
+\"\"|\\epsilon      return EPSILON;
 
 \(    		return LPAR;
 \)    		return RPAR;

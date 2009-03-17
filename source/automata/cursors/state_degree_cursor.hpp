@@ -43,6 +43,8 @@
 
 AUTOMATA_NAMESPACE_BEGIN;
 
+class Regexp_Index;
+
 template <typename NFA, bool online = false>
 class State_Degree_Cursor : public ::astl::cursor_concept, public State_Elimination_Cursor<NFA> {
 		typedef State_Degree_Cursor<NFA, online> Self;
@@ -51,7 +53,7 @@ class State_Degree_Cursor : public ::astl::cursor_concept, public State_Eliminat
 		typedef typename NFA::state_type state_type;
 		typedef typename NFA::tag_type tag_type;
 
-		explicit State_Degree_Cursor(NFA const& nfa);
+		explicit State_Degree_Cursor(NFA const& nfa, Regexp_Index const&);
   
 		/** Returns the identifier of the state that this cursor points to */
 		state_type src() const; 
@@ -101,7 +103,7 @@ class State_Degree_Cursor : public ::astl::cursor_concept, public State_Eliminat
 };
 
 template <typename NFA, bool online>
-State_Degree_Cursor<NFA,online>::State_Degree_Cursor(NFA const& nfa) :
+State_Degree_Cursor<NFA,online>::State_Degree_Cursor(NFA const& nfa, Regexp_Index const&) :
 m_nfa(nfa) {
 	for (typename NFA::const_iterator iter(m_nfa.begin()); iter != m_nfa.end(); ++iter) {
 		typename in_out_deg_t::iterator entry1(m_in_out_deg.find(*iter));

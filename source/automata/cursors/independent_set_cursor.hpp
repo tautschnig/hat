@@ -44,6 +44,8 @@
 
 AUTOMATA_NAMESPACE_BEGIN;
 
+class Regexp_Index;
+
 template <typename NFA>
 class Independent_Set_Cursor : public ::astl::cursor_concept, public State_Elimination_Cursor<NFA> {
 		typedef Independent_Set_Cursor<NFA> Self;
@@ -52,7 +54,7 @@ class Independent_Set_Cursor : public ::astl::cursor_concept, public State_Elimi
 		typedef typename NFA::state_type state_type;
 		typedef typename NFA::tag_type tag_type;
 
-		Independent_Set_Cursor(NFA const& nfa);
+		Independent_Set_Cursor(NFA const& nfa, Regexp_Index const&);
   
 		/** Returns the identifier of the state that this cursor points to */
 		state_type src() const; 
@@ -139,7 +141,7 @@ void Independent_Set_Cursor<NFA>::compute_is() {
 }
 
 template <typename NFA>
-Independent_Set_Cursor<NFA>::Independent_Set_Cursor(NFA const& nfa)
+Independent_Set_Cursor<NFA>::Independent_Set_Cursor(NFA const& nfa, Regexp_Index const&)
 : m_nfa(nfa) {
 	
 	for (typename NFA::const_iterator iter(m_nfa.begin()); iter != m_nfa.end(); ++iter) {

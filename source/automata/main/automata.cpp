@@ -261,16 +261,16 @@ int main(int argc, char * argv[])
 		State_Elimination_Cursor< NFA_Mmap_Backedge< Regexp_Index > > * sdc(0);
 		switch (strategy) {
 			case STRATEGY_0A: 
-				sdc = new State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, false >(re_nfa);
+				sdc = new State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, false >(re_nfa, ri);
 				break;
 			case STRATEGY_0B:
-				sdc = new State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, true >(re_nfa);
+				sdc = new State_Degree_Cursor< NFA_Mmap_Backedge< Regexp_Index >, true >(re_nfa, ri);
 				break;
 			case STRATEGY_DM:
 				sdc = new Delgado_Morais< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
 			case STRATEGY_IS:
-				sdc = new Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa);
+				sdc = new Independent_Set_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
 			case STRATEGY_B3:
 				sdc = new Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
