@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 
-all: $(shell for i in `seq 1 10` ; do echo genrgens.$$i.eps ; done)
+all: genrgens.2.eps genrgens.3.eps genrgens.10.eps icdfa.DM.3d.eps
 
 clean:
 	rm -f *.eps
@@ -63,17 +63,24 @@ clean:
 		grep "strategy=$$s" $< | sed 's/.* n=//' | sort -g | \
 			sed -e 's/.* min=//' -e 's/ avg=/ /' -e 's/ max=/ /' > $*.$$s.col ; done
 
+%.0A.3d.dat %.0B.3d.dat %.DM.3d.dat %.IS.3d.dat %.B3.3d.dat: %.log
+	for s in 0A 0B DM IS B3 ; do \
+		grep "strategy=$$s" $< | sed 's/.* n=//' | sort -g | \
+		sed -e 's/ k=\([[:digit:]]\+\) .* avg=\([[:digit:]\.]\+\) .*$$/ \1 \2/' | \
+		awk '$$1 != prev {printf "\n"; prev=$$1} ; {print}' > $*.$$s.3d.dat ; done
+
 %.dat: %.n.col %.col
 	paste $^ > $@
 	rm -f $*.col
 
 genrgens.%.gp: genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.IS.dat genrgens.%.B3.dat
-	echo 'set terminal postscript eps size 15cm,15cm' > $@
+	echo 'set terminal epslatex size 15cm,15cm' > $@
+	echo 'set title "$$|\\\Sigma|=$*$$"' >> $@
 	echo "set output \"genrgens.$*.eps\"" >> $@
 	echo 'set xlabel "terminal symbols in RE"' >> $@
 	echo 'set ylabel "blowup of RE"' >> $@
 	echo 'set xrange [7:103]' >> $@
-	echo 'set key right bottom' >> $@
+	echo 'set key center top' >> $@
 	echo 'f(x) = a + x * b' >> $@
 	echo 'a = 1.0; b = 2.0;' >> $@
 	echo "fit f(x) \"genrgens.$*.0A.dat\" using 1:3 via a,b" >> $@
@@ -83,7 +90,17 @@ genrgens.%.gp: genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.
 	printf " \"genrgens.$*.DM.dat\" using 1:3:2:4 title \"DM\" with yerrorbars," >> $@
 	printf " \"genrgens.$*.IS.dat\" using 1:3:2:4 title \"IS\" with yerrorbars," >> $@
 	printf " \"genrgens.$*.B3.dat\" using 1:3:2:4 title \"B3\" with yerrorbars," >> $@
-	echo 'a + x * b with lines' >> $@
+	echo 'a + b * x title "A + Bx" with lines' >> $@
+	echo 'set output' >> $@
+
+%.3d.gp: %.3d.dat
+	echo 'set terminal epslatex color size 15cm,15cm' > $@
+	echo "set output \"$*.3d.eps\"" >> $@
+	echo 'set pm3d at b' >> $@
+	echo 'set xlabel "states"' >> $@
+	echo 'set ylabel "$$|\\\Sigma|$$"' >> $@
+	echo 'set logscale z' >> $@
+	echo "splot \"$<\" title \"$*\" with lines" >> $@
 	echo 'set output' >> $@
 
 %.gp: %.0A.dat %.0B.dat %.DM.dat %.IS.dat %.B3.dat
@@ -108,6 +125,18 @@ genrgens.%.gp: genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.
 
 %.eps: %.gp
 	gnuplot $<
+	if [ -e $*.tex ] ; then \
+		fita=`egrep "^a[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
+		fitb=`egrep "^b[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
+		sed -i "s/A + Bx/\$$$$fita + $$fitb x\$$/" $*.tex ; \
+		sed -i 's/includegraphics{$*}/includegraphics{$@}/' $*.tex ; fi
+
+PREC = \
+	genrgens.2.gp genrgens.2.0A.dat genrgens.2.0B.dat genrgens.2.DM.dat genrgens.2.IS.dat genrgens.2.B3.dat \
+	genrgens.3.gp genrgens.3.0A.dat genrgens.3.0B.dat genrgens.3.DM.dat genrgens.3.IS.dat genrgens.3.B3.dat \
+	genrgens.10.gp genrgens.10.0A.dat genrgens.10.0B.dat genrgens.10.DM.dat genrgens.10.IS.dat genrgens.10.B3.dat
+# .PRECIOUS: $(PREC)
+
 
 .PHONY: all
 
