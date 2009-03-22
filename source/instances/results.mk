@@ -1,9 +1,15 @@
 #!/usr/bin/make -f
 
-all: genrgens.2.eps genrgens.3.eps genrgens.10.eps icdfa.DM.3d.eps
+TARGETS = genrgens.2.eps genrgens.3.eps genrgens.10.eps \
+					icdfa.2.eps icdfa.3.eps \
+					icdfa.0A.3d.eps icdfa.0B.3d.eps icdfa.DM.3d.eps icdfa.IS.3d.eps icdfa.B3.3d.eps \
+					genrgens.10.rewrite.eps
+# TARGETS += icdfa.10.eps genrgens.10.rewrite.eps
+
+all: $(TARGETS)
 
 clean:
-	rm -f *.eps
+	rm -f $(TARGETS) $(TARGETS:.eps=.tex) $(TARGETS:.eps=*.dat) genrgens-no-rewrite.10.*.dat genrgens.10.rewrite.gp fit.log
 
 %.1.log: %.log
 	grep 'k=1' $< > $@
@@ -73,6 +79,25 @@ clean:
 	paste $^ > $@
 	rm -f $*.col
 
+genrgens.10.rewrite.gp: genrgens.10.0A.3d.dat genrgens.10.0B.3d.dat genrgens.10.DM.3d.dat genrgens.10.IS.3d.dat genrgens.10.B3.3d.dat \
+											genrgens-no-rewrite.10.0A.3d.dat genrgens-no-rewrite.10.0B.3d.dat genrgens-no-rewrite.10.DM.3d.dat genrgens-no-rewrite.10.IS.3d.dat genrgens-no-rewrite.10.B3.3d.dat
+	echo 'set terminal epslatex size 15cm,15cm' > $@
+	echo 'set title "$$|\\\Sigma|=10$$"' >> $@
+	echo "set output \"genrgens.10.rewrite.eps\"" >> $@
+	echo 'set xlabel "terminal symbols in RE"' >> $@
+	echo 'set ylabel "reduction of alphabetic width (averaged)"' >> $@
+	echo 'set xrange [7:103]' >> $@
+	# echo 'set yrange [0.9998:1.0042]' >> $@
+	echo 'set key center top' >> $@
+	printf 'plot' >> $@
+	printf ' "< ( paste genrgens.10.0A.3d.dat genrgens-no-rewrite.10.0A.3d.dat | sed '/^[[:space:]]*$$/d' )" using 1:(($$6-$$3)*$$1) title "0A" with linespoints pt 1,' >> $@
+	printf ' "< ( paste genrgens.10.0B.3d.dat genrgens-no-rewrite.10.0B.3d.dat | sed '/^[[:space:]]*$$/d' )" using 1:(($$6-$$3)*$$1) title "0B" with linespoints pt 2,' >> $@
+	printf ' "< ( paste genrgens.10.DM.3d.dat genrgens-no-rewrite.10.DM.3d.dat | sed '/^[[:space:]]*$$/d' )" using 1:(($$6-$$3)*$$1) title "DM" with linespoints pt 6,' >> $@
+	printf ' "< ( paste genrgens.10.IS.3d.dat genrgens-no-rewrite.10.IS.3d.dat | sed '/^[[:space:]]*$$/d' )" using 1:(($$6-$$3)*$$1) title "IS" with linespoints pt 4,' >> $@
+	printf ' "< ( paste genrgens.10.B3.3d.dat genrgens-no-rewrite.10.B3.3d.dat | sed '/^[[:space:]]*$$/d' )" using 1:(($$6-$$3)*$$1) title "B3" with linespoints pt 5' >> $@
+	echo  >> $@
+	echo 'set output' >> $@
+
 genrgens.%.gp: genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.IS.dat genrgens.%.B3.dat
 	echo 'set terminal epslatex size 15cm,15cm' > $@
 	echo 'set title "$$|\\\Sigma|=$*$$"' >> $@
@@ -104,11 +129,11 @@ genrgens.%.gp: genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.
 	echo 'set output' >> $@
 
 %.gp: %.0A.dat %.0B.dat %.DM.dat %.IS.dat %.B3.dat
-	echo 'set terminal postscript eps size 15cm,15cm' > $@
+	echo 'set terminal epslatex size 15cm,15cm' > $@
 	echo "set output \"$*.eps\"" >> $@
 	echo 'set xlabel "states"' >> $@
 	echo 'set ylabel "log(alphabetic width)"' >> $@
-	echo 'set xrange [7:103]' >> $@
+	echo 'set xrange [7:53]' >> $@
 	echo 'set logscale y' >> $@
 	echo 'set key right bottom' >> $@
 	echo 'f(x) = a + x * b' >> $@
@@ -125,11 +150,11 @@ genrgens.%.gp: genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.
 
 %.eps: %.gp
 	gnuplot $<
-	if [ -e $*.tex ] ; then \
+	sed -i 's/includegraphics{$*}/includegraphics{fig\/$@}/' $*.tex
+	if [ -e fit.log ] ; then \
 		fita=`egrep "^a[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
 		fitb=`egrep "^b[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
-		sed -i "s/A + Bx/\$$$$fita + $$fitb x\$$/" $*.tex ; \
-		sed -i 's/includegraphics{$*}/includegraphics{$@}/' $*.tex ; fi
+		sed -i "s/A + Bx/\$$$$fita + $$fitb x\$$/" $*.tex ; fi
 
 PREC = \
 	genrgens.2.gp genrgens.2.0A.dat genrgens.2.0B.dat genrgens.2.DM.dat genrgens.2.IS.dat genrgens.2.B3.dat \
