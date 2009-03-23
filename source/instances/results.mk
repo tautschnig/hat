@@ -3,8 +3,8 @@
 TARGETS = genrgens.2.eps genrgens.3.eps genrgens.5.eps genrgens.10.eps \
 					icdfa.2.eps icdfa.3.eps icdfa.5.eps \
 					icdfa.0A.3d.eps icdfa.0B.3d.eps icdfa.DM.3d.eps icdfa.IS.3d.eps icdfa.B3.3d.eps \
-					genrgens.10.rewrite.eps genrgens.DM.3d.eps
-# TARGETS += icdfa.10.eps genrgens.10.rewrite.eps
+					genrgens.10.rewrite.eps genrgens.DM.3d.eps \
+					icdfa.7.eps icdfa.10.eps
 
 all: $(TARGETS)
 
