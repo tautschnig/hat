@@ -41,6 +41,7 @@
 #include <automata/cursors/delgado_morais.hpp>
 #include <automata/cursors/independent_set_cursor.hpp>
 #include <automata/cursors/balanced_3_separator_cursor.hpp>
+#include <automata/cursors/random_cursor.hpp>
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
@@ -95,6 +96,7 @@ int main(int argc, char * argv[])
 #define STRATEGY_DM 3
 #define STRATEGY_IS 4
 #define STRATEGY_B3 5
+#define STRATEGY_RA 6
 	typedef ::std::map< ::std::string, ::std::pair< const char*, int > > strategy_map_t;
 	strategy_map_t strategies;
 	strategies.insert(::std::make_pair("0A", ::std::make_pair(
@@ -112,6 +114,9 @@ int main(int argc, char * argv[])
 	strategies.insert(::std::make_pair("B3", ::std::make_pair(
 					"Offline: Balanced 3-separators",
 					STRATEGY_B3)));
+	strategies.insert(::std::make_pair("RA", ::std::make_pair(
+					"Random elimination ordering",
+					STRATEGY_RA)));
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
@@ -274,6 +279,9 @@ int main(int argc, char * argv[])
 				break;
 			case STRATEGY_B3:
 				sdc = new Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
+				break;
+			case STRATEGY_RA:
+				sdc = new Random_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
 			default:
 				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);

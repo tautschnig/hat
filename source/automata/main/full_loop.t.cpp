@@ -39,6 +39,7 @@
 #include <automata/cursors/delgado_morais.hpp>
 #include <automata/cursors/independent_set_cursor.hpp>
 #include <automata/cursors/balanced_3_separator_cursor.hpp>
+#include <automata/cursors/random_cursor.hpp>
 
 #include <automata/regexp/simplify_visitor.hpp>
 #include <astl/include/set_operation.h>
@@ -216,6 +217,17 @@ void test_B3( Test_Data & data )
 	//check_consistency<Balanced_3_Separator_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/10_10_430.aut");
 }
 
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the RA state elimination approach
+ *
+ */
+void test_RA( Test_Data & data )
+{
+	check_consistency<Random_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/aut1");
+	check_consistency<Random_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/Min(POI_4[1,20]).txt");
+}
+
 /** @cond */
 TEST_COMPONENT_TEST_NAMESPACE_END;
 TEST_NAMESPACE_END;
@@ -229,6 +241,7 @@ TEST_NORMAL_CASE( &test_0B, LEVEL_PROD );
 TEST_NORMAL_CASE( &test_DM, LEVEL_PROD );
 TEST_NORMAL_CASE( &test_IS, LEVEL_PROD );
 TEST_NORMAL_CASE( &test_B3, LEVEL_PROD );
+TEST_NORMAL_CASE( &test_RA, LEVEL_PROD );
 TEST_SUITE_END;
 
 STREAM_TEST_SYSTEM_MAIN;
