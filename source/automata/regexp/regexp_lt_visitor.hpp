@@ -250,6 +250,8 @@ inline bool Regexp_Lt_Visitor::cmp_lt( Alternative_Regexp const* a, Atomic_Regex
 template<>
 inline bool Regexp_Lt_Visitor::cmp_lt( Alternative_Regexp const* a, Alternative_Regexp const* b )
 {
+	if (a->get_children().size() < b->get_children().size()) return true;
+	if (a->get_children().size() > b->get_children().size()) return false;
 	for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator itera(a->get_children().begin()),
 			iterb(b->get_children().begin());
 			itera != a->get_children().end() && iterb != b->get_children().end();
@@ -258,7 +260,7 @@ inline bool Regexp_Lt_Visitor::cmp_lt( Alternative_Regexp const* a, Alternative_
 		if (cmp_lt(*itera, *iterb)) return true;
 		if (cmp_lt(*iterb, *itera)) return false;
 	}
-	return a->get_children().size() < b->get_children().size();
+	return false;
 }
 
 template<>

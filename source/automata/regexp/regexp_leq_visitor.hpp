@@ -250,6 +250,8 @@ inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Atomic_Reg
 template<>
 inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Alternative_Regexp const* b )
 {
+	if (a->get_children().size() < b->get_children().size()) return true;
+	if (a->get_children().size() > b->get_children().size()) return false;
 	for (::std::set< Regexp *, Regexp_Lt_Compare >::const_iterator itera(a->get_children().begin()),
 			iterb(b->get_children().begin());
 			itera != a->get_children().end() && iterb != b->get_children().end();
@@ -258,7 +260,7 @@ inline bool Regexp_Leq_Visitor::cmp_leq( Alternative_Regexp const* a, Alternativ
 		if (!cmp_leq(*itera, *iterb)) return false;
 		if (!cmp_leq(*iterb, *itera)) return true;
 	}
-	return a->get_children().size() <= b->get_children().size();
+	return true;
 }
 
 template<>
