@@ -38,3 +38,8 @@ suite=icdfa measure_blowup=0 n=40 k=10 #inst=1000 strategy=0B min=0 avg=24774859
 suite=icdfa measure_blowup=0 n=40 k=10 #inst=1000 strategy=DM min=0 avg=1438609723329223.518 max=28979096614797539.000
 suite=icdfa measure_blowup=0 n=40 k=10 #inst=1000 strategy=IS min=0 avg=3410066291738539.601 max=60411608634379155.000
 suite=icdfa measure_blowup=0 n=40 k=10 #inst=1000 strategy=B3 min=0 avg=11787466003473791.732 max=1275696934861580181.000
+suite=icdfa measure_blowup=0 n=45 k=10 #inst=1000 strategy=0A min=0 avg=8582172510204616464.326 max=18354142332068503720.000
+suite=icdfa measure_blowup=0 n=45 k=10 #inst=1000 strategy=0B min=0 avg=127864553936892050.571 max=3247758577339039744.000
+suite=icdfa measure_blowup=0 n=45 k=10 #inst=1000 strategy=DM min=0 avg=71753929501703162.038 max=1289443105940037610.000
+suite=icdfa measure_blowup=0 n=45 k=10 #inst=1000 strategy=IS min=0 avg=168306039601744854.941 max=4607339276874662415.000
+suite=icdfa measure_blowup=0 n=45 k=10 #inst=1000 strategy=B3 min=0 avg=464153120318827626.340 max=15984150046677827837.000
