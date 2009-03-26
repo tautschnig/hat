@@ -48,3 +48,13 @@ suite=genrgens measure_blowup=1 n=100 k=2 #inst=1000 strategy=0B min=1.089 avg=2
 suite=genrgens measure_blowup=1 n=100 k=2 #inst=1000 strategy=DM min=.888 avg=2.153 max=18.296
 suite=genrgens measure_blowup=1 n=100 k=2 #inst=1000 strategy=IS min=1.045 avg=2.762 max=18.462
 suite=genrgens measure_blowup=1 n=100 k=2 #inst=1000 strategy=B3 min=.984 avg=3.262 max=22.344
+suite=genrgens measure_blowup=1 n=10 k=2 #inst=1000 strategy=RA min=.300 avg=1.285 max=8.333
+suite=genrgens measure_blowup=1 n=20 k=2 #inst=1000 strategy=RA min=.588 avg=3.110 max=79.000
+suite=genrgens measure_blowup=1 n=30 k=2 #inst=1000 strategy=RA min=.739 avg=8.232 max=1877.692
+suite=genrgens measure_blowup=1 n=40 k=2 #inst=1000 strategy=RA min=.931 avg=24.727 max=1868.545
+suite=genrgens measure_blowup=1 n=50 k=2 #inst=1000 strategy=RA min=1.129 avg=77.597 max=27232.967
+suite=genrgens measure_blowup=1 n=60 k=2 #inst=1000 strategy=RA min=1.116 avg=243.589 max=92976.394
+suite=genrgens measure_blowup=1 n=70 k=2 #inst=1000 strategy=RA min=1.234 avg=305.096 max=35646.928
+suite=genrgens measure_blowup=1 n=80 k=2 #inst=1000 strategy=RA min=1.294 avg=24404.954 max=21823750.571
+suite=genrgens measure_blowup=1 n=90 k=2 #inst=1000 strategy=RA min=1.448 avg=6323.071 max=3311255.627
+suite=genrgens measure_blowup=1 n=100 k=2 #inst=1000 strategy=RA min=1.603 avg=47331.024 max=42301330.952
