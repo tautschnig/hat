@@ -1,10 +1,8 @@
 #!/usr/bin/make -f
 
 TARGETS = genrgens.2.eps genrgens.3.eps genrgens.5.eps genrgens.10.eps \
-					icdfa.2.eps icdfa.3.eps icdfa.5.eps \
-					icdfa.0A.3d.eps icdfa.0B.3d.eps icdfa.DM.3d.eps icdfa.IS.3d.eps icdfa.B3.3d.eps \
-					genrgens.10.rewrite.eps genrgens.DM.3d.eps \
-					icdfa.7.eps icdfa.10.eps
+					icdfa.2.eps icdfa.3.eps icdfa.5.eps icdfa.10.eps
+# TARGETS += icdfa.0A.3d.eps icdfa.0B.3d.eps icdfa.DM.3d.eps icdfa.IS.3d.eps icdfa.B3.3d.eps genrgens.10.rewrite.eps genrgens.DM.3d.eps
 
 all: $(TARGETS)
 
@@ -45,60 +43,68 @@ clean:
 %.n.col: %.log
 	cat $< | sed 's/^.* n=\([[:digit:]]\+\).*$$/\1/' | sort -ug > $@
 
+genrgens.%.RA.n.col: genrgens.%.n.col
+	cat /dev/null > $@
+	for n in $$(<$<) ; do echo "scale=2 ; $$n - 2.5" | bc >> $@ ; done
+
 genrgens.%.0A.n.col: genrgens.%.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n - 2" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n - 1.5" | bc >> $@ ; done
 
 genrgens.%.0B.n.col: genrgens.%.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n - 1" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n - 0.5" | bc >> $@ ; done
 
 genrgens.%.DM.n.col: genrgens.%.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n - 0.0" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n + 0.5" | bc >> $@ ; done
 
 genrgens.%.IS.n.col: genrgens.%.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n + 1" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n + 1.5" | bc >> $@ ; done
 
 genrgens.%.B3.n.col: genrgens.%.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n + 2" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n + 2.5" | bc >> $@ ; done
+
+%.RA.n.col: %.n.col
+	cat /dev/null > $@
+	for n in $$(<$<) ; do echo "scale=2 ; $$n - 1.25" | bc >> $@ ; done
 
 %.0A.n.col: %.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n - 1" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n - 0.75" | bc >> $@ ; done
 
 %.0B.n.col: %.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n - 0.5" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n - 0.25" | bc >> $@ ; done
 
 %.DM.n.col: %.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n - 0.0" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n + 0.25" | bc >> $@ ; done
 
 %.IS.n.col: %.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n + 0.5" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n + 0.75" | bc >> $@ ; done
 
 %.B3.n.col: %.n.col
 	cat /dev/null > $@
-	for n in $$(<$<) ; do echo "scale=2 ; $$n + 1" | bc >> $@ ; done
+	for n in $$(<$<) ; do echo "scale=2 ; $$n + 1.25" | bc >> $@ ; done
 
-%.0A.col %.0B.col %.DM.col %.IS.col %.B3.col: %.log
-	for s in 0A 0B DM IS B3 ; do \
+%.RA.col %.0A.col %.0B.col %.DM.col %.IS.col %.B3.col: %.log
+	for s in RA 0A 0B DM IS B3 ; do \
 		grep "strategy=$$s" $< | sed 's/.* n=//' | sort -g | \
 			sed -e 's/.* min=//' -e 's/ avg=/ /' -e 's/ max=/ /' > $*.$$s.col ; done
 
-%.0A.3d.dat %.0B.3d.dat %.DM.3d.dat %.IS.3d.dat %.B3.3d.dat: %.log
-	for s in 0A 0B DM IS B3 ; do \
+%.RA.3d.dat %.0A.3d.dat %.0B.3d.dat %.DM.3d.dat %.IS.3d.dat %.B3.3d.dat: %.log
+	for s in RA 0A 0B DM IS B3 ; do \
 		grep "strategy=$$s" $< | sed 's/.* n=//' | sort -g | \
 		sed -e 's/ k=\([[:digit:]]\+\) .* avg=\([[:digit:]\.]\+\) .*$$/ \1 \2/' | \
 		perl -n -e '/^(\d+) (\d+) (\d*\.\d+)$$/ or next; printf "%3d %3d %.3f\n", $$1, $$2, $$3;' | sort -g | \
 		awk '$$1 != prev {printf "\n"; prev=$$1} ; {print}' > $*.$$s.3d.dat ; done
 
-%.0A.max.dat %.0B.max.dat %.DM.max.dat %.IS.max.dat %.B3.max.dat: %.log
-	for s in 0A 0B DM IS B3 ; do \
+%.RA.max.dat %.0A.max.dat %.0B.max.dat %.DM.max.dat %.IS.max.dat %.B3.max.dat: %.log
+	for s in RA 0A 0B DM IS B3 ; do \
 		grep "strategy=$$s" $< | sed 's/.* n=//' | sort -g | \
 		sed -e 's/ k=\([[:digit:]]\+\) .* max=\([[:digit:]\.]\+\)$$/ \1 \2/' | \
 		perl -n -e '/^(\d+) (\d+) (\d*\.\d+)$$/ or next; printf "%3d %3d %.3f\n", $$1, $$2, $$3;' | sort -g | \
@@ -132,18 +138,20 @@ genrgens.10.rewrite.gp: genrgens.10.0A.3d.dat genrgens.10.0B.3d.dat genrgens.10.
 	echo  >> $@
 	echo 'set output' >> $@
 
-genrgens.%.gp: genrgens.%.0A.3d.dat genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.IS.dat genrgens.%.B3.dat
-	echo 'set terminal epslatex size 15cm,15cm' > $@
+genrgens.%.gp: genrgens.%.B3.max.dat genrgens.%.RA.dat genrgens.%.0A.dat genrgens.%.0B.dat genrgens.%.DM.dat genrgens.%.IS.dat genrgens.%.B3.dat
+	echo 'set terminal epslatex size 18cm,15cm' > $@
 	echo 'set title "$$|\\\Sigma|=$*$$"' >> $@
 	echo "set output \"genrgens.$*.eps\"" >> $@
 	echo 'set xlabel "terminal symbols in RE"' >> $@
 	echo 'set ylabel "blowup of RE"' >> $@
-	echo 'set xrange [7:103]' >> $@
+	echo 'set xrange [5:105]' >> $@
+	echo 'set yrange [0:40]' >> $@
 	echo 'set key left top reverse Left' >> $@
 	echo 'f(x) = a + x * b' >> $@
 	echo 'a = 1.0; b = 2.0;' >> $@
-	echo "fit f(x) \"genrgens.$*.0A.3d.dat\" using 1:3 via a,b" >> $@
+	echo "fit f(x) \"genrgens.$*.B3.max.dat\" using 1:3 via a,b" >> $@
 	printf 'plot' >> $@
+	printf ' "genrgens.$*.RA.dat" using 1:3:2:4 title "\\\\textbf{RA}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.0A.dat" using 1:3:2:4 title "\\\\textbf{0A}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.0B.dat" using 1:3:2:4 title "\\\\textbf{0B}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.DM.dat" using 1:3:2:4 title "\\\\textbf{DM}" with yerrorbars,' >> $@
@@ -153,7 +161,7 @@ genrgens.%.gp: genrgens.%.0A.3d.dat genrgens.%.0A.dat genrgens.%.0B.dat genrgens
 	echo 'set output' >> $@
 
 genrgens.%.3d.gp: genrgens.%.3d.dat
-	echo 'set terminal epslatex size 15cm,15cm' > $@
+	echo 'set terminal epslatex color size 15cm,15cm' > $@
 	echo "set output \"genrgens.$*.3d.eps\"" >> $@
 	echo 'set pm3d at b' >> $@
 	echo 'set xlabel "terminal symbols in RE"' >> $@
@@ -164,7 +172,7 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	echo 'set output' >> $@
 
 %.3d.gp: %.3d.dat
-	echo 'set terminal epslatex size 15cm,15cm' > $@
+	echo 'set terminal epslatex color size 15cm,15cm' > $@
 	echo "set output \"$*.3d.eps\"" >> $@
 	echo 'set pm3d at b' >> $@
 	echo 'set xlabel "states"' >> $@
@@ -175,18 +183,20 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	echo 'splot "$<" title "\\\\textbf{$(shell echo $* | sed 's/.*\.//')}" with lines' >> $@
 	echo 'set output' >> $@
 
-%.gp: %.B3.max.dat %.0A.dat %.0B.dat %.DM.dat %.IS.dat %.B3.dat
-	echo 'set terminal epslatex size 15cm,15cm' > $@
+%.gp: %.B3.max.dat %.RA.dat %.0A.dat %.0B.dat %.DM.dat %.IS.dat %.B3.dat
+	echo 'set terminal epslatex size 18cm,15cm' > $@
 	echo "set output \"$*.eps\"" >> $@
 	echo 'set xlabel "states"' >> $@
 	echo 'set ylabel "log(alphabetic width)"' >> $@
-	echo 'set xrange [3:53]' >> $@
+	echo 'set xrange [2:54]' >> $@
+	echo 'set yrange [10:1e+20]' >> $@
 	echo 'set logscale y' >> $@
 	echo 'set key left top reverse Left' >> $@
 	echo 'f(x) = a *  b**x' >> $@
 	echo 'a = 1000; b = 1.742;' >> $@
 	echo "fit f(x) \"$*.B3.max.dat\" using 1:3 via a,b" >> $@
 	printf 'plot' >> $@
+	printf ' "$*.RA.dat" using 1:3:2:4 title "\\\\textbf{RA}" with yerrorbars,' >> $@
 	printf ' "$*.0A.dat" using 1:3:2:4 title "\\\\textbf{0A}" with yerrorbars,' >> $@
 	printf ' "$*.0B.dat" using 1:3:2:4 title "\\\\textbf{0B}" with yerrorbars,' >> $@
 	printf ' "$*.DM.dat" using 1:3:2:4 title "\\\\textbf{DM}" with yerrorbars,' >> $@
