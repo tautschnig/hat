@@ -193,7 +193,7 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	echo 'set logscale y' >> $@
 	echo 'set key left top reverse Left' >> $@
 	echo 'f(x) = a *  b**x' >> $@
-	k=$(shell echo $* | sed 's/.*\.//') ; b=`echo "scale=3; (2*$$k-2)/(2*$$k+1)" | bc` ; echo "a = 1000; b = $$b;" >> $@
+	k=$(shell echo $* | sed 's/.*\.//') ; b=`echo "scale=4; e(l(4)*(2*$$k-2)/(2*$$k+1))" | bc -l` ; echo "a = 1; b = $$b;" >> $@
 	echo "fit f(x) \"$*.B3.max.dat\" using 1:3 via a" >> $@
 	printf 'plot' >> $@
 	printf ' "$*.RA.dat" using 1:3:2:4 title "\\\\textbf{RA}" with yerrorbars,' >> $@
@@ -202,17 +202,18 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	printf ' "$*.DM.dat" using 1:3:2:4 title "\\\\textbf{DM}" with yerrorbars,' >> $@
 	printf ' "$*.IS.dat" using 1:3:2:4 title "\\\\textbf{IS}" with yerrorbars,' >> $@
 	printf ' "$*.B3.dat" using 1:3:2:4 title "\\\\textbf{B3S}" with yerrorbars,' >> $@
-	echo ' a * b**x title "A * B**X" with lines' >> $@
+	echo 'a * b**x title "A * B**X" with lines' >> $@
 	echo 'set output' >> $@
 
 %.eps: %.gp
+	rm -f fit.log
 	gnuplot $<
 	sed -i 's/includegraphics{$*}/includegraphics{fig\/$@}/' $*.tex
 	if [ -e fit.log ] ; then \
 		fita=`egrep "^a[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
 		fitb=`egrep "^b[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
 		if [ -z "$$fitb" ] ; then \
-			k=$(shell echo $* | sed 's/.*\.//') ; fitb=`echo "scale=3; (2*$$k-2)/(2*$$k+1)" | bc` ; \
+			k=$(shell echo $* | sed 's/.*\.//') ; fitb=`echo "scale=4; e(l(4)*(2*$$k-2)/(2*$$k+1))" | bc -l` ; \
 		fi ; \
 		sed -i "s/A + Bx/\$$$$fita + $$fitb n\$$/" $*.tex ; \
 		sed -i "s/A \* B\*\*X/\$$$$fitb^n \\\cdot $$fita\$$/" $*.tex ; fi
