@@ -193,8 +193,8 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	echo 'set logscale y' >> $@
 	echo 'set key left top reverse Left' >> $@
 	echo 'f(x) = a *  b**x' >> $@
-	echo 'a = 1000; b = 1.742;' >> $@
-	echo "fit f(x) \"$*.B3.max.dat\" using 1:3 via a,b" >> $@
+	k=$(shell echo $* | sed 's/.*\.//') ; b=`echo "scale=3; (2*$$k-2)/(2*$$k+1)" | bc` ; echo "a = 1000; b = $$b;" >> $@
+	echo "fit f(x) \"$*.B3.max.dat\" using 1:3 via a" >> $@
 	printf 'plot' >> $@
 	printf ' "$*.RA.dat" using 1:3:2:4 title "\\\\textbf{RA}" with yerrorbars,' >> $@
 	printf ' "$*.0A.dat" using 1:3:2:4 title "\\\\textbf{0A}" with yerrorbars,' >> $@
@@ -211,6 +211,9 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	if [ -e fit.log ] ; then \
 		fita=`egrep "^a[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
 		fitb=`egrep "^b[[:space:]]+=" fit.log | tail -1 | awk '{ print $$3 }'` ; \
+		if [ -z "$$fitb" ] ; then \
+			k=$(shell echo $* | sed 's/.*\.//') ; fitb=`echo "scale=3; (2*$$k-2)/(2*$$k+1)" | bc` ; \
+		fi ; \
 		sed -i "s/A + Bx/\$$$$fita + $$fitb n\$$/" $*.tex ; \
 		sed -i "s/A \* B\*\*X/\$$$$fitb^n \\\cdot $$fita\$$/" $*.tex ; fi
 
