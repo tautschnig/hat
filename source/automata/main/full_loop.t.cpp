@@ -228,6 +228,17 @@ void test_RA( Test_Data & data )
 	check_consistency<Random_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/Min(POI_4[1,20]).txt");
 }
 
+////////////////////////////////////////////////////////////////////////////////
+/**
+ * @test A test of the IS state elimination approach with DM weights
+ *
+ */
+void test_I2( Test_Data & data )
+{
+	check_consistency<Independent_Set_With_DM_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/aut1");
+	check_consistency<Independent_Set_With_DM_Cursor< NFA_Mmap_Backedge< Regexp_Index > > >("test/Min(POI_4[1,20]).txt");
+}
+
 /** @cond */
 TEST_COMPONENT_TEST_NAMESPACE_END;
 TEST_NAMESPACE_END;
@@ -242,6 +253,7 @@ TEST_NORMAL_CASE( &test_DM, LEVEL_PROD );
 TEST_NORMAL_CASE( &test_IS, LEVEL_PROD );
 TEST_NORMAL_CASE( &test_B3, LEVEL_PROD );
 TEST_NORMAL_CASE( &test_RA, LEVEL_PROD );
+TEST_NORMAL_CASE( &test_I2, LEVEL_PROD );
 TEST_SUITE_END;
 
 STREAM_TEST_SYSTEM_MAIN;

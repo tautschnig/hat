@@ -36,6 +36,7 @@
 #include <astl/include/concept.h>
 #include <map>
 #include <set>
+#include <automata/cursors/delgado_morais.hpp>
 
 #if AUTOMATA_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
@@ -88,19 +89,23 @@ class Independent_Set_Cursor : public ::astl::cursor_concept, public State_Elimi
 		*/
 		virtual ~Independent_Set_Cursor();
 
-	private:
+	protected:
+		Independent_Set_Cursor(NFA const& nfa);
+		
 		NFA const& m_nfa;
 
 		::std::set< typename NFA::state_type > m_independent_set;
-		::std::multimap< int, typename NFA::state_type > m_remaining_states;
-		::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator > m_reverse_map;
+		::std::multimap< uint64_t, typename NFA::state_type > m_remaining_states;
+		::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator > m_reverse_map;
 		typename ::std::set< typename NFA::state_type >::iterator m_q_iter;
 	
-		typedef ::std::map< typename NFA::state_type, int > in_out_deg_t;
+		void compute_is();
+	
+	private:
+		typedef ::std::map< typename NFA::state_type, uint64_t > in_out_deg_t;
 		in_out_deg_t m_in_out_deg;
 
-		void compute_is();
-		void update(state_type const& v, int val);
+		void update(state_type const& v, uint64_t val);
 
 		Independent_Set_Cursor(const Self& rhs);
 		Self& operator=(const Self& rhs);
@@ -113,7 +118,7 @@ void Independent_Set_Cursor<NFA>::compute_is() {
 	m_independent_set.clear();
 	
 	::std::set<typename NFA::state_type> neighbours;
-	for (typename ::std::multimap<int, typename NFA::state_type>::iterator iter(m_remaining_states.begin());
+	for (typename ::std::multimap<uint64_t, typename NFA::state_type>::iterator iter(m_remaining_states.begin());
 			iter != m_remaining_states.end();)
 	{
 		if (neighbours.find(iter->second) != neighbours.end()) { ++iter; continue; }
@@ -171,6 +176,11 @@ Independent_Set_Cursor<NFA>::Independent_Set_Cursor(NFA const& nfa, Regexp_Index
 }
 
 template <typename NFA>
+Independent_Set_Cursor<NFA>::Independent_Set_Cursor(NFA const& nfa)
+: m_nfa(nfa) {
+}
+
+template <typename NFA>
 typename Independent_Set_Cursor<NFA>::state_type Independent_Set_Cursor<NFA>::src() const {
 	return *m_q_iter;
 }
@@ -212,8 +222,8 @@ bool Independent_Set_Cursor<NFA>::exists(Independent_Set_Cursor<NFA>::char_type 
 }
 
 template <typename NFA>
-void Independent_Set_Cursor<NFA>::update(Independent_Set_Cursor<NFA>::state_type const& v, int val) {
-	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
+void Independent_Set_Cursor<NFA>::update(Independent_Set_Cursor<NFA>::state_type const& v, uint64_t val) {
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator 
 		>::iterator rev_entry(m_reverse_map.find(v));
 	if(rev_entry != m_reverse_map.end()) {
 		m_remaining_states.erase(rev_entry->second);
@@ -251,6 +261,83 @@ void Independent_Set_Cursor<NFA>::del_trans(state_type const src, state_type con
 
 template <typename NFA>
 Independent_Set_Cursor<NFA>::~Independent_Set_Cursor() {
+}
+
+template <typename NFA>
+class Independent_Set_With_DM_Cursor : public Independent_Set_Cursor<NFA> {
+		typedef Independent_Set_With_DM_Cursor<NFA> Self;
+	public:
+		typedef typename NFA::char_type char_type;
+		typedef typename NFA::state_type state_type;
+		typedef typename NFA::tag_type tag_type;
+
+		Independent_Set_With_DM_Cursor(NFA const& nfa, Regexp_Index const&);
+  
+		/** Update the cursor in case of changes to the transition relation */
+		void add_trans(state_type const src, state_type const aim);
+		void del_trans(state_type const src, state_type const aim);
+
+		/*! \brief Destructor
+		*/
+		virtual ~Independent_Set_With_DM_Cursor();
+
+	private:
+		Regexp_Index const& m_ri;
+
+		void update(state_type const& v, uint64_t val);
+
+		Independent_Set_With_DM_Cursor(const Self& rhs);
+		Self& operator=(const Self& rhs);
+
+
+};
+
+template <typename NFA>
+Independent_Set_With_DM_Cursor<NFA>::Independent_Set_With_DM_Cursor(NFA const& nfa, Regexp_Index const& ri)
+: Independent_Set_Cursor<NFA>(nfa), m_ri(ri) {
+	
+	// use Delgado-Morais for sorting
+	{
+		Statistics_Visitor stat;
+
+		for (typename NFA::const_iterator iter(this->m_nfa.begin()); iter != this->m_nfa.end(); ++iter) {
+			if (1 == *iter || 2 == *iter) continue; // skip initial/final states
+			this->m_reverse_map.insert(::std::make_pair(*iter,
+						this->m_remaining_states.insert(::std::make_pair(Delgado_Morais<NFA>::compute_d_m(
+									this->m_nfa, *iter, m_ri, stat), *iter))));
+		}
+	}
+
+	this->compute_is();
+	this->m_q_iter = this->m_independent_set.begin();
+}
+
+template <typename NFA>
+void Independent_Set_With_DM_Cursor<NFA>::update(Independent_Set_With_DM_Cursor<NFA>::state_type const& v, uint64_t val) {
+	typename ::std::map< typename NFA::state_type, typename ::std::multimap< uint64_t, typename NFA::state_type >::iterator 
+		>::iterator rev_entry(this->m_reverse_map.find(v));
+	if(rev_entry != this->m_reverse_map.end()) {
+		this->m_remaining_states.erase(rev_entry->second);
+		rev_entry->second = this->m_remaining_states.insert(::std::make_pair(val, v));
+	}
+}
+	
+template <typename NFA>
+void Independent_Set_With_DM_Cursor<NFA>::add_trans(state_type const src, state_type const aim) {
+	Statistics_Visitor stat;
+	update(src, Delgado_Morais<NFA>::compute_d_m(this->m_nfa, src, m_ri, stat));
+	if (src != aim) update(aim, Delgado_Morais<NFA>::compute_d_m(this->m_nfa, aim, m_ri, stat));
+}
+
+template <typename NFA>
+void Independent_Set_With_DM_Cursor<NFA>::del_trans(state_type const src, state_type const aim) {
+	Statistics_Visitor stat;
+	update(src, Delgado_Morais<NFA>::compute_d_m(this->m_nfa, src, m_ri, stat));
+	if (src != aim) update(aim, Delgado_Morais<NFA>::compute_d_m(this->m_nfa, aim, m_ri, stat));
+}
+
+template <typename NFA>
+Independent_Set_With_DM_Cursor<NFA>::~Independent_Set_With_DM_Cursor() {
 }
 
 AUTOMATA_NAMESPACE_END;

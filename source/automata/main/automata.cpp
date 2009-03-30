@@ -70,6 +70,17 @@ extern int REparse( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &);
 
 AUTOMATA_NAMESPACE_BEGIN;
 
+typedef enum {
+	NULL_STRATEGY,
+	STRATEGY_0A,
+	STRATEGY_0B,
+	STRATEGY_DM,
+	STRATEGY_IS,
+	STRATEGY_B3,
+	STRATEGY_RA,
+	STRATEGY_I2
+} strategy_t;
+
 int main(int argc, char * argv[])
 {
 	AUTOMATA_AUDIT_PROCEDURE_GUARD( "" );
@@ -81,7 +92,7 @@ int main(int argc, char * argv[])
 #endif
   
 	int verbose(0);
-	int strategy(-1);
+	strategy_t strategy(NULL_STRATEGY);
 	bool simplify(true);
 	bool re_parser(false);
 	bool print_re(false);
@@ -91,13 +102,7 @@ int main(int argc, char * argv[])
 	int opt_index(0);
 #endif
 
-#define STRATEGY_0A 1
-#define STRATEGY_0B 2
-#define STRATEGY_DM 3
-#define STRATEGY_IS 4
-#define STRATEGY_B3 5
-#define STRATEGY_RA 6
-	typedef ::std::map< ::std::string, ::std::pair< const char*, int > > strategy_map_t;
+	typedef ::std::map< ::std::string, ::std::pair< const char*, strategy_t > > strategy_map_t;
 	strategy_map_t strategies;
 	strategies.insert(::std::make_pair("0A", ::std::make_pair(
 					"Offline state sorting by in-degree * out-degree",
@@ -117,6 +122,9 @@ int main(int argc, char * argv[])
 	strategies.insert(::std::make_pair("RA", ::std::make_pair(
 					"Random elimination ordering",
 					STRATEGY_RA)));
+	strategies.insert(::std::make_pair("I2", ::std::make_pair(
+					"Online: Independent set with Delgado-Morais weights",
+					STRATEGY_I2)));
 
 	while( ( option = 
 #ifdef AUTOMATA_HAVE_GETOPT_H
@@ -195,7 +203,7 @@ int main(int argc, char * argv[])
 		}
 	}
 
-	if (-1 == strategy) {
+	if (NULL_STRATEGY == strategy) {
 		::std::cerr << "No strategy given -- try " << argv[ 0 ] << " -h" <<
 			::std::endl;
 		USAGE;
@@ -283,7 +291,10 @@ int main(int argc, char * argv[])
 			case STRATEGY_RA:
 				sdc = new Random_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
-			default:
+			case STRATEGY_I2:
+				sdc = new Independent_Set_With_DM_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
+				break;
+			case NULL_STRATEGY:
 				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);
 				return 1;
 		}
