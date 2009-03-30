@@ -146,18 +146,19 @@ genrgens.%.gp: genrgens.%.B3.max.dat genrgens.%.RA.dat genrgens.%.0A.dat genrgen
 	echo 'set ylabel "blowup of RE"' >> $@
 	echo 'set xrange [5:105]' >> $@
 	echo 'set yrange [0:40]' >> $@
-	echo 'set key left top reverse Left' >> $@
-	echo 'f(x) = a + x * b' >> $@
-	echo 'a = 1.0; b = 2.0;' >> $@
-	echo "fit f(x) \"genrgens.$*.B3.max.dat\" using 1:3 via a,b" >> $@
+	echo 'set key at graph 0.035, graph 0.98 left reverse Left' >> $@
+	#echo 'f(x) = a + x * b' >> $@
+	#echo 'a = 1.0; b = 2.0;' >> $@
+	#echo "fit f(x) \"genrgens.$*.B3.max.dat\" using 1:3 via a,b" >> $@
 	printf 'plot' >> $@
 	printf ' "genrgens.$*.RA.dat" using 1:3:2:4 title "\\\\textbf{RA}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.0A.dat" using 1:3:2:4 title "\\\\textbf{0A}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.0B.dat" using 1:3:2:4 title "\\\\textbf{0B}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.DM.dat" using 1:3:2:4 title "\\\\textbf{DM}" with yerrorbars,' >> $@
 	printf ' "genrgens.$*.IS.dat" using 1:3:2:4 title "\\\\textbf{IS}" with yerrorbars,' >> $@
-	printf ' "genrgens.$*.B3.dat" using 1:3:2:4 title "\\\\textbf{B3S}" with yerrorbars,' >> $@
-	echo 'a + b * x title "A + Bx" with lines' >> $@
+	printf ' "genrgens.$*.B3.dat" using 1:3:2:4 title "\\\\textbf{B3S}" with yerrorbars' >> $@
+	#echo 'a + b * x title "A + Bx" with lines' >> $@
+	echo >> $@
 	echo 'set output' >> $@
 
 genrgens.%.3d.gp: genrgens.%.3d.dat
@@ -191,10 +192,10 @@ genrgens.%.3d.gp: genrgens.%.3d.dat
 	echo 'set xrange [2:54]' >> $@
 	echo 'set yrange [10:1e+20]' >> $@
 	echo 'set logscale y' >> $@
-	echo 'set key left top reverse Left' >> $@
+	echo 'set key at graph 0.035, graph 0.98 left reverse Left' >> $@
 	echo 'f(x) = a *  b**x' >> $@
-	k=$(shell echo $* | sed 's/.*\.//') ; b=`echo "scale=4; e(l(4)*(2*$$k-2)/(2*$$k+1))" | bc -l` ; echo "a = 1; b = $$b;" >> $@
-	echo "fit f(x) \"$*.B3.max.dat\" using 1:3 via a" >> $@
+	k=$(shell echo $* | sed 's/.*\.//') ; b=`echo "scale=4; e(l(4)*(2*$$k-2)/(2*$$k+1))" | bc -l` ; echo "a = 50; b = $$b;" >> $@
+	echo 'fit f(x) "$*.B3.max.dat" using 1:3:(1/exp($$1)) via a' >> $@
 	printf 'plot' >> $@
 	printf ' "$*.RA.dat" using 1:3:2:4 title "\\\\textbf{RA}" with yerrorbars,' >> $@
 	printf ' "$*.0A.dat" using 1:3:2:4 title "\\\\textbf{0A}" with yerrorbars,' >> $@
