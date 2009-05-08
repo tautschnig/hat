@@ -52,7 +52,7 @@ for f in $instances ; do
     inl=`cat $f | sed 's/+//g;s/\*//g;s/(//g;s/)//g;s/@//g;s/ //g' | wc -c`
   fi
   nlinl=`echo "scale=3; $nl/$inl" | bc`
-  echo "$nlinl" >> $logname
+  echo "$f $nlinl" >> $logname
 done
 
 if [ $suite = "icdfa" -o $suite = "genrgens" ] ; then
