@@ -60,10 +60,10 @@ static struct option long_options[] =
 "        -s | --strategy=[<NAME>]  Enable strategy <NAME>\n" \
 "                                  If no <NAME> is given, the list of\n" \
 "                                  available strategies is printed.\n" \
-"        -n | --dont-simplify      Display version info\n" \
-"        -r | --regexp             Input is regular expression\n" \
-"        -p | --print-re           Print resulting regexp (may be huge)\n" \
-"        -f | --file=<NAME>        Read from file <NAME>\n" \
+"        -n | --dont-simplify      Don't further simplify the resulting regular expression (not recommended).\n" \
+"        -r | --regexp             Input is a regular expression instead of a finite automaton.\n" \
+"        -p | --print-re           Print resulting regexp (CAUTION: may be huge).\n" \
+"        -f | --file=<NAME>        Read input from file <NAME>\n" \
 << ::std::endl
 
 /* end longopt-usage */
@@ -82,9 +82,9 @@ static struct option long_options[] =
 "        -s   Enable strategy <NAME>\n" \
 "             If no <NAME> is given, the list of\n" \
 "             available strategies is printed.\n" \
-"        -n   Display version info\n" \
-"        -r   Input is regular expression\n" \
-"        -p   Print resulting regexp (may be huge)\n" \
+"        -n   Don't further simplify the resulting regular expression (not recommended).\n" \
+"        -r   Input is regular expression instead of a finite automaton.\n" \
+"        -p   Print resulting regexp (CAUTION: may be huge).\n" \
 "        -f   Read from file <NAME>\n" \
 << ::std::endl
 
