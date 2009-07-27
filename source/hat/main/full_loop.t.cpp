@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/main/full_loop.t.cpp
+/*! \file hat/main/full_loop.t.cpp
  * \brief TODO
  *
  * $Id$
@@ -27,21 +27,21 @@
 */
 
 #include <diagnostics/unittest.hpp>
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/cursors/nfa_mmap_backedge.hpp>
-#include <automata/main/algorithms.hpp>
-#include <automata/regexp/regexp_index.hpp>
-#include <automata/regexp/atomic_regexp.hpp>
+#include <hat/cursors/nfa_mmap_backedge.hpp>
+#include <hat/main/algorithms.hpp>
+#include <hat/regexp/regexp_index.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
 
-#include <automata/cursors/state_degree_cursor.hpp>
-#include <automata/cursors/delgado_morais.hpp>
-#include <automata/cursors/independent_set_cursor.hpp>
-#include <automata/cursors/balanced_3_separator_cursor.hpp>
-#include <automata/cursors/random_cursor.hpp>
+#include <hat/cursors/state_degree_cursor.hpp>
+#include <hat/cursors/delgado_morais.hpp>
+#include <hat/cursors/independent_set_cursor.hpp>
+#include <hat/cursors/balanced_3_separator_cursor.hpp>
+#include <hat/cursors/random_cursor.hpp>
 
-#include <automata/regexp/simplify_visitor.hpp>
+#include <hat/regexp/simplify_visitor.hpp>
 #include <astl/include/set_operation.h>
 #include <astl/include/determinize.h>
 #include <astl/include/stream.h>
@@ -61,9 +61,9 @@ extern int REparse( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &);
 /* end parser */
 
 #define TEST_COMPONENT_NAME Full_Loop
-#define TEST_COMPONENT_NAMESPACE automata
+#define TEST_COMPONENT_NAMESPACE hat
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 /** @cond */
 TEST_NAMESPACE_BEGIN;
@@ -244,7 +244,7 @@ TEST_COMPONENT_TEST_NAMESPACE_END;
 TEST_NAMESPACE_END;
 /** @endcond */
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
 TEST_SUITE_BEGIN;
 TEST_NORMAL_CASE( &test_0A, LEVEL_PROD );

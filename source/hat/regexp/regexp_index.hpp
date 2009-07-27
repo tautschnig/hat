@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__REGEXP_INDEX_HPP
-#define AUTOMATA__REGEXP__REGEXP_INDEX_HPP
+#ifndef HAT__REGEXP__REGEXP_INDEX_HPP
+#define HAT__REGEXP__REGEXP_INDEX_HPP
 
-/*! \file automata/regexp/regexp_index.hpp
+/*! \file hat/regexp/regexp_index.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,12 +29,12 @@
  * \date   Mon Mar 02 19:10:47 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
 #include <iostream>
 //#include <map>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Regexp;
 
@@ -76,7 +76,7 @@ class Regexp_Index {
 
 ::std::ostream & operator<<(::std::ostream & os, Regexp_Index::Regexp_Char_Type const& r);
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__REGEXP_INDEX_HPP */
+#endif /* HAT__REGEXP__REGEXP_INDEX_HPP */
 

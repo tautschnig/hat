@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__KLEENE_REGEXP_HPP
-#define AUTOMATA__REGEXP__KLEENE_REGEXP_HPP
+#ifndef HAT__REGEXP__KLEENE_REGEXP_HPP
+#define HAT__REGEXP__KLEENE_REGEXP_HPP
 
-/*! \file automata/regexp/kleene_regexp.hpp
+/*! \file hat/regexp/kleene_regexp.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,11 +29,11 @@
  * \date   Mon Mar 02 19:09:44 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/regexp/regexp.hpp>
-#include <automata/regexp/regexp_factory.hpp>
+#include <hat/config/config.hpp>
+#include <hat/regexp/regexp.hpp>
+#include <hat/regexp/regexp_factory.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Kleene_Regexp : public Regexp {
 		typedef Kleene_Regexp Self;
@@ -91,7 +91,7 @@ inline Kleene_Regexp * Regexp_Factory<Kleene_Regexp,false,int>::create(Regexp * 
 	return *(inserted.first);
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__KLEENE_REGEXP_HPP */
+#endif /* HAT__REGEXP__KLEENE_REGEXP_HPP */
 

@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__STATE_DEGREE_CURSOR_HPP
-#define AUTOMATA__CURSORS__STATE_DEGREE_CURSOR_HPP
+#ifndef HAT__CURSORS__STATE_DEGREE_CURSOR_HPP
+#define HAT__CURSORS__STATE_DEGREE_CURSOR_HPP
 
-/*! \file automata/cursors/state_degree_cursor.hpp
+/*! \file hat/cursors/state_degree_cursor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,19 +29,19 @@
  * \date   Tue Mar 03 00:24:19 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/cursors/state_elimination_cursor.hpp>
+#include <hat/cursors/state_elimination_cursor.hpp>
 #include <astl/include/concept.h>
 #include <map>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Regexp_Index;
 
@@ -180,10 +180,10 @@ void State_Degree_Cursor<NFA,online>::add_trans(state_type const src, state_type
 	if (!online) return;
 
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
 	++(io_entry_src->second.second);
 	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
 	++(io_entry_aim->second.first);
 
 	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
@@ -220,13 +220,13 @@ void State_Degree_Cursor<NFA,online>::del_trans(state_type const src, state_type
 	if (!online) return;
 
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
 	--(io_entry_src->second.second);
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_src->second.second >= 0);
+	HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_src->second.second >= 0);
 	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
 	--(io_entry_aim->second.first);
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_aim->second.first >= 0);
+	HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_aim->second.first >= 0);
 
 	typename ::std::map< typename NFA::state_type, typename ::std::multimap< int, typename NFA::state_type >::iterator 
 		>::iterator rev_entry_src(m_reverse_map.find(src));
@@ -261,7 +261,7 @@ template <typename NFA, bool online>
 State_Degree_Cursor<NFA,online>::~State_Degree_Cursor() {
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__STATE_DEGREE_CURSOR_HPP */
+#endif /* HAT__CURSORS__STATE_DEGREE_CURSOR_HPP */
 

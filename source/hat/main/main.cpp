@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/main/main.cpp
+/*! \file hat/main/main.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,10 +26,10 @@
  * \date   Mon Mar 02 19:03:34 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
 /* diagnostics related stuff */
-#if AUTOMATA_DEBUG__LEVEL__ >= 2
+#if HAT_DEBUG__LEVEL__ >= 2
 #  include <diagnostics/configuration.hpp>
 #  include <diagnostics/logger/file_logger.hpp>
 // #  include <diagnostics/logger/stream_logger.hpp>
@@ -46,7 +46,7 @@ void set_initial_loggers(::std::vector<Logger *> & loggers)
 DIAGNOSTICS_NAMESPACE_END;
 
 #else
-#  if AUTOMATA_DEBUG__LEVEL__ > -1
+#  if HAT_DEBUG__LEVEL__ > -1
 #    include <diagnostics/configuration.hpp>
 #    include <vector>
 
@@ -63,15 +63,15 @@ DIAGNOSTICS_NAMESPACE_END;
 #endif
 /* end diagnostics related stuff */
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 extern int main( int argc, char* argv[] );
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
 int main( int argc, char* argv[] )
 {
-  int ret = ::automata::main( argc, argv );
+  int ret = ::hat::main( argc, argv );
 
   return ret;
 }

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +17,7 @@
 
 %{
 
-/*! \file automata/parser/re_lexer.ll
+/*! \file hat/parser/re_lexer.ll
 \brief TODO
 
 $Id$
@@ -26,8 +26,8 @@ $Id$
 */
 
 #include <iostream>
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
 #include <cerrno>
 #include <cstdlib>
@@ -59,7 +59,7 @@ does; this breaks compilation with -pedantic */
 #define yylval RElval
 #define yychar REchar
 
-#include <automata/parser/re_parser.h>
+#include <hat/parser/re_parser.h>
 %}
 
 %option c++

@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__STATE_ELIMINATION_CURSOR_HPP
-#define AUTOMATA__CURSORS__STATE_ELIMINATION_CURSOR_HPP
+#ifndef HAT__CURSORS__STATE_ELIMINATION_CURSOR_HPP
+#define HAT__CURSORS__STATE_ELIMINATION_CURSOR_HPP
 
-/*! \file automata/cursors/state_elimination_cursor.hpp
+/*! \file hat/cursors/state_elimination_cursor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,9 +29,9 @@
  * \date   Thu Mar 05 17:38:47 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 template <typename NFA>
 class State_Elimination_Cursor {
@@ -60,7 +60,7 @@ template <typename NFA>
 State_Elimination_Cursor<NFA>::~State_Elimination_Cursor() {
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__STATE_ELIMINATION_CURSOR_HPP */
+#endif /* HAT__CURSORS__STATE_ELIMINATION_CURSOR_HPP */
 

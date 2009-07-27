@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/main/algorithms.cpp
+/*! \file hat/main/algorithms.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,24 +26,24 @@
  * \date   Mon Mar 16 16:43:25 CET 2009
 */
 
-#include <automata/main/algorithms.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/main/algorithms.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/regexp_index.hpp>
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/regexp/kleene_regexp.hpp>
+#include <hat/regexp/regexp_index.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/regexp/kleene_regexp.hpp>
 
-#include <automata/regexp/simplify_visitor.hpp>
+#include <hat/regexp/simplify_visitor.hpp>
 
-#include <automata/cursors/state_elimination_cursor.hpp>
+#include <hat/cursors/state_elimination_cursor.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 NFA_To_RE_NFA::NFA_To_RE_NFA(::astl::NFA_mmap< ::astl::ASCII > const& nfa,
 		NFA_Mmap_Backedge< Regexp_Index > & re_nfa,
@@ -65,7 +65,7 @@ void NFA_To_RE_NFA::convert(bool merge) {
 				out_iter != out_edges.end(); ++out_iter) {
 			while (m_re_nfa.state_count() < out_iter->second) m_re_nfa.new_state();
 
-			AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !first.aim_final() || first.aim() == 2);
+			HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !first.aim_final() || first.aim() == 2);
 			Regexp * re(0);
 			if (0==out_iter->first) re = Epsilon::Factory::instance().create();
 			else {
@@ -228,5 +228,5 @@ void Rijk::rijk(bool simplify, bool verbose) {
 	} while (m_cursor.forward());
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

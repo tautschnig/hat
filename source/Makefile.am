@@ -1,7 +1,7 @@
 include $(top_srcdir)/model.am
 
 # add further subdirectories here
-SUBDIRS = . test doc automata
+SUBDIRS = . test doc hat
 
 # just a hint for autoproject
 # _SOURCES = model.am ChangeLog NEWS README TODO
@@ -33,6 +33,6 @@ all-local:
 	$(MAKE) -C $(top_srcdir)/astl
 	$(MAKE) -C $(top_srcdir)/planar
 	if [ "$(top_srcdir)" = "." ] ; then \
-		$(top_srcdir)/config/update-makefiles.pl @enable_install_headers@ @disable_update_makefiles@ @with_diagnostics@ automata ; \
+		$(top_srcdir)/config/update-makefiles.pl @enable_install_headers@ @disable_update_makefiles@ @with_diagnostics@ hat ; \
 	fi
 

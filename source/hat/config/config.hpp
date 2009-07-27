@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,12 +18,12 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CONFIG__CONFIG_HPP
-#define AUTOMATA__CONFIG__CONFIG_HPP
+#ifndef HAT__CONFIG__CONFIG_HPP
+#define HAT__CONFIG__CONFIG_HPP
 
 ////////////////////////////////////////////////////////////////////////////////
 /**
- * @file automata/config/config.hpp
+ * @file hat/config/config.hpp
  *
  * @brief Definition of the namespace macros and general defines.
  *
@@ -44,24 +44,24 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 /**
- * @brief Use this macro to start the @ref automata_namespace "automata" 
+ * @brief Use this macro to start the @ref hat_namespace "hat" 
  * namespace.
  *
  * Always put a ; after the macro, it includes some dummy code to keep the
  * compiler from warning about useless &ldquo;;&rdquo; (copied from diagnostics,
  * credits go to Christian Schallhart).
  *
- * @namespace automata @anchor automata_namespace
+ * @namespace hat @anchor hat_namespace
  *
 */
-#define AUTOMATA_NAMESPACE_BEGIN namespace automata { DUMMY_FUNC
+#define HAT_NAMESPACE_BEGIN namespace hat { DUMMY_FUNC
 
 ////////////////////////////////////////////////////////////////////////////////
 /**
- * @brief Macro to end the @ref automata_namespace "automata" namespace.
+ * @brief Macro to end the @ref hat_namespace "hat" namespace.
  *
 */
-#define AUTOMATA_NAMESPACE_END } DUMMY_FUNC
+#define HAT_NAMESPACE_END } DUMMY_FUNC
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -77,16 +77,16 @@
  * define the following macro as empty -- if this does not work, we
  * define it as throw().
  */ 
-#define AUTOMATA_NO_THROW throw()
+#define HAT_NO_THROW throw()
 
 
 ////////////////////////////////////////////////////////////////////////////////
 /**
- * @mainpage Introduction to Automata
+ * @mainpage Introduction to Hessen Automata Library
  *
- * @section intro Introduction to Automata
+ * @section intro Introduction to Hessen Automata Library
  *
- * The Automata Library
+ * The Hessen Automata Library
  *
  * &copy; 2009 Michael Tautschnig
  *
@@ -120,4 +120,4 @@
  * 
 */
 
-#endif /* AUTOMATA__CONFIG__CONFIG_HPP */
+#endif /* HAT__CONFIG__CONFIG_HPP */

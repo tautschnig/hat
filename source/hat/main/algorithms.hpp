@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__MAIN__ALGORITHMS_HPP
-#define AUTOMATA__MAIN__ALGORITHMS_HPP
+#ifndef HAT__MAIN__ALGORITHMS_HPP
+#define HAT__MAIN__ALGORITHMS_HPP
 
-/*! \file automata/main/algorithms.hpp
+/*! \file hat/main/algorithms.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,13 +29,13 @@
  * \date   Mon Mar 16 16:43:25 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
-#include <automata/cursors/nfa_mmap_backedge.hpp>
+#include <hat/cursors/nfa_mmap_backedge.hpp>
 
 #include <iostream>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 template <typename NFA>
 class Automaton_Printer {
@@ -126,7 +126,7 @@ class Rijk {
 	Self operator=(Self const& rhs);
 };
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__MAIN__ALGORITHMS_HPP */
+#endif /* HAT__MAIN__ALGORITHMS_HPP */
 

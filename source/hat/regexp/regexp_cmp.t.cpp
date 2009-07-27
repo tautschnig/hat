@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/regexp_cmp.t.cpp
+/*! \file hat/regexp/regexp_cmp.t.cpp
  * \brief TODO
  *
  * $Id$
@@ -27,16 +27,16 @@
 */
 
 #include <diagnostics/unittest.hpp>
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/regexp_leq_visitor.hpp>
-#include <automata/regexp/regexp_lt_visitor.hpp>
+#include <hat/regexp/regexp_leq_visitor.hpp>
+#include <hat/regexp/regexp_lt_visitor.hpp>
 
 #define TEST_COMPONENT_NAME Regexp_Cmp
-#define TEST_COMPONENT_NAMESPACE automata
+#define TEST_COMPONENT_NAMESPACE hat
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 /** @cond */
 TEST_NAMESPACE_BEGIN;
@@ -51,14 +51,14 @@ using namespace ::diagnostics::unittest;
  */
 void test_comparison( Test_Data & data )
 {
-	::automata::Atomic_Regexp<char>::Factory & atfactory(::automata::Atomic_Regexp<char>::Factory::instance());
-	::automata::Alternative_Regexp::Factory & alfactory(::automata::Alternative_Regexp::Factory::instance());
-	::automata::Concat_Regexp::Factory & confactory(::automata::Concat_Regexp::Factory::instance());
-	::automata::Kleene_Regexp::Factory & klfactory(::automata::Kleene_Regexp::Factory::instance());
-	::automata::Atomic_Regexp_Interface * a(atfactory.create('a'));
-	::automata::Atomic_Regexp_Interface * b(atfactory.create('b'));
-	::automata::Concat_Regexp * a_b(confactory.create(a, b));
-	::automata::Concat_Regexp * a_b2(confactory.create(a, b));
+	::hat::Atomic_Regexp<char>::Factory & atfactory(::hat::Atomic_Regexp<char>::Factory::instance());
+	::hat::Alternative_Regexp::Factory & alfactory(::hat::Alternative_Regexp::Factory::instance());
+	::hat::Concat_Regexp::Factory & confactory(::hat::Concat_Regexp::Factory::instance());
+	::hat::Kleene_Regexp::Factory & klfactory(::hat::Kleene_Regexp::Factory::instance());
+	::hat::Atomic_Regexp_Interface * a(atfactory.create('a'));
+	::hat::Atomic_Regexp_Interface * b(atfactory.create('b'));
+	::hat::Concat_Regexp * a_b(confactory.create(a, b));
+	::hat::Concat_Regexp * a_b2(confactory.create(a, b));
 
 	Regexp_Leq_Visitor leq;
 	TEST_ASSERT(leq(a, b));
@@ -66,18 +66,18 @@ void test_comparison( Test_Data & data )
 	TEST_ASSERT(leq(a_b, a_b2));
 	TEST_ASSERT(leq(a_b2, a_b));
 
-	::automata::Alternative_Regexp * aORb(alfactory.create(a, b));
+	::hat::Alternative_Regexp * aORb(alfactory.create(a, b));
 
 	TEST_ASSERT(*aORb <= *a_b);
 	
-	::automata::Kleene_Regexp * aSTAR(klfactory.create(a));
+	::hat::Kleene_Regexp * aSTAR(klfactory.create(a));
 
 	TEST_ASSERT(*aORb <= *aSTAR);
 
-	::automata::Atomic_Regexp_Interface * c(atfactory.create('c'));
-	::automata::Concat_Regexp * b_c(confactory.create(b, c));
-	::automata::Kleene_Regexp * bSTAR(klfactory.create(b));
-	::automata::Concat_Regexp * a_bSTAR(confactory.create(a, bSTAR));
+	::hat::Atomic_Regexp_Interface * c(atfactory.create('c'));
+	::hat::Concat_Regexp * b_c(confactory.create(b, c));
+	::hat::Kleene_Regexp * bSTAR(klfactory.create(b));
+	::hat::Concat_Regexp * a_bSTAR(confactory.create(a, bSTAR));
 
 	TEST_ASSERT(*a_bSTAR <= *b_c);
 	TEST_ASSERT(!(*b_c <= *a_bSTAR));
@@ -93,7 +93,7 @@ TEST_COMPONENT_TEST_NAMESPACE_END;
 TEST_NAMESPACE_END;
 /** @endcond */
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
 TEST_SUITE_BEGIN;
 TEST_NORMAL_CASE( &test_comparison, LEVEL_PROD );

@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__DELGADO_MORAIS_HPP
-#define AUTOMATA__CURSORS__DELGADO_MORAIS_HPP
+#ifndef HAT__CURSORS__DELGADO_MORAIS_HPP
+#define HAT__CURSORS__DELGADO_MORAIS_HPP
 
-/*! \file automata/cursors/delgado_morais.hpp
+/*! \file hat/cursors/delgado_morais.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,22 +29,22 @@
  * \date   Sat Mar 07 23:24:13 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/cursors/state_elimination_cursor.hpp>
+#include <hat/cursors/state_elimination_cursor.hpp>
 #include <astl/include/concept.h>
 #include <map>
-#include <automata/regexp/regexp_index.hpp>
-#include <automata/regexp/statistics_visitor.hpp>
-#include <automata/regexp/regexp.hpp>
+#include <hat/regexp/regexp_index.hpp>
+#include <hat/regexp/statistics_visitor.hpp>
+#include <hat/regexp/regexp.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 template <typename NFA>
 class Delgado_Morais : public ::astl::cursor_concept, public State_Elimination_Cursor<NFA> {
@@ -235,7 +235,7 @@ template <typename NFA>
 Delgado_Morais<NFA>::~Delgado_Morais() {
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__DELGADO_MORAIS_HPP */
+#endif /* HAT__CURSORS__DELGADO_MORAIS_HPP */
 

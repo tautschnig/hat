@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/alternative_regexp.cpp
+/*! \file hat/regexp/alternative_regexp.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,21 +26,21 @@
  * \date   Mon Mar 02 19:07:01 CET 2009
 */
 
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/regexp_visitor.hpp>
+#include <hat/regexp/regexp_visitor.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 Alternative_Regexp::Alternative_Regexp(Regexp * left, Regexp * right) {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, left != 0);
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, right != 0);
+	HAT_AUDIT_ASSERT(::diagnostics::Invalid_Argument, left != 0);
+	HAT_AUDIT_ASSERT(::diagnostics::Invalid_Argument, right != 0);
 }
 		
 Alternative_Regexp::Alternative_Regexp(::std::set<Regexp *, Regexp_Lt_Compare> & children) {
@@ -73,7 +73,7 @@ Alternative_Regexp::~Alternative_Regexp() {
 }
 	
 ::std::ostream& Alternative_Regexp::operator<<(::std::ostream & os) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !m_children.empty());
+	HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !m_children.empty());
 	if (m_children.size() > 1) os << "(";
 	::std::set<Regexp *, Regexp_Lt_Compare>::const_iterator iter(m_children.begin());
 	(*iter)->operator<<(os);
@@ -84,5 +84,5 @@ Alternative_Regexp::~Alternative_Regexp() {
 	return os;
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

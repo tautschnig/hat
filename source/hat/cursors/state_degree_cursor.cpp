@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/cursors/state_degree_cursor.cpp
+/*! \file hat/cursors/state_degree_cursor.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,9 +26,9 @@
  * \date   Tue Mar 03 00:24:19 CET 2009
 */
 
-#include <automata/cursors/state_degree_cursor.hpp>
+#include <hat/cursors/state_degree_cursor.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

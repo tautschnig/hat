@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__REGEXP_FACTORY_HPP
-#define AUTOMATA__REGEXP__REGEXP_FACTORY_HPP
+#ifndef HAT__REGEXP__REGEXP_FACTORY_HPP
+#define HAT__REGEXP__REGEXP_FACTORY_HPP
 
-/*! \file automata/regexp/regexp_factory.hpp
+/*! \file hat/regexp/regexp_factory.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,18 +29,18 @@
  * \date   Mon Mar 02 19:12:08 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
 #include <set>
 #include <vector>
 #include <map>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 template <typename Element, bool reuseable=false, typename Sigma=int>
 class Regexp_Factory {
@@ -101,13 +101,13 @@ template <typename Element, bool reuseable, typename Sigma>
 void Regexp_Factory<Element,reuseable,Sigma>::destroy(Element * e) {
 	if (!reuseable) {
 		typename ::std::set<Element *, Regexp_Lt_Compare>::const_iterator entry(m_used.find(e));
-		AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_used.end());
+		HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_used.end());
 		m_used.erase(entry);
 		m_available.push_back(e);
 	}
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__REGEXP_FACTORY_HPP */
+#endif /* HAT__REGEXP__REGEXP_FACTORY_HPP */
 

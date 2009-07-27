@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/regexp_simplify.t.cpp
+/*! \file hat/regexp/regexp_simplify.t.cpp
  * \brief TODO
  *
  * $Id$
@@ -27,19 +27,19 @@
 */
 
 #include <diagnostics/unittest.hpp>
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/simplify_visitor.hpp>
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/regexp/kleene_regexp.hpp>
+#include <hat/regexp/simplify_visitor.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/regexp/kleene_regexp.hpp>
 
 #define TEST_COMPONENT_NAME Regexp_Simplify
-#define TEST_COMPONENT_NAMESPACE automata
+#define TEST_COMPONENT_NAMESPACE hat
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 /** @cond */
 TEST_NAMESPACE_BEGIN;
@@ -54,14 +54,14 @@ using namespace ::diagnostics::unittest;
  */
 void test_lt_operator( Test_Data & data )
 {
-	::automata::Atomic_Regexp<char>::Factory & atfactory(::automata::Atomic_Regexp<char>::Factory::instance());
-	::automata::Kleene_Regexp::Factory & klfactory(::automata::Kleene_Regexp::Factory::instance());
+	::hat::Atomic_Regexp<char>::Factory & atfactory(::hat::Atomic_Regexp<char>::Factory::instance());
+	::hat::Kleene_Regexp::Factory & klfactory(::hat::Kleene_Regexp::Factory::instance());
 	
-	::automata::Atomic_Regexp_Interface * a(atfactory.create('a'));
-	::automata::Atomic_Regexp_Interface * b(atfactory.create('b'));
+	::hat::Atomic_Regexp_Interface * a(atfactory.create('a'));
+	::hat::Atomic_Regexp_Interface * b(atfactory.create('b'));
 	
-	::automata::Kleene_Regexp * aSTAR(klfactory.create(a));
-	::automata::Kleene_Regexp * aSTAR2(klfactory.create(a));
+	::hat::Kleene_Regexp * aSTAR(klfactory.create(a));
+	::hat::Kleene_Regexp * aSTAR2(klfactory.create(a));
 	
 	::std::set< Regexp *, Regexp_Lt_Compare > elements;
 	
@@ -80,60 +80,60 @@ void test_lt_operator( Test_Data & data )
  */
 void test_simplify( Test_Data & data )
 {
-	::automata::Atomic_Regexp<char>::Factory & atfactory(::automata::Atomic_Regexp<char>::Factory::instance());
-	::automata::Alternative_Regexp::Factory & alfactory(::automata::Alternative_Regexp::Factory::instance());
-	::automata::Concat_Regexp::Factory & confactory(::automata::Concat_Regexp::Factory::instance());
-	::automata::Kleene_Regexp::Factory & klfactory(::automata::Kleene_Regexp::Factory::instance());
+	::hat::Atomic_Regexp<char>::Factory & atfactory(::hat::Atomic_Regexp<char>::Factory::instance());
+	::hat::Alternative_Regexp::Factory & alfactory(::hat::Alternative_Regexp::Factory::instance());
+	::hat::Concat_Regexp::Factory & confactory(::hat::Concat_Regexp::Factory::instance());
+	::hat::Kleene_Regexp::Factory & klfactory(::hat::Kleene_Regexp::Factory::instance());
 	
-	::automata::Atomic_Regexp_Interface * a(atfactory.create('a'));
-	::automata::Atomic_Regexp_Interface * b(atfactory.create('b'));
+	::hat::Atomic_Regexp_Interface * a(atfactory.create('a'));
+	::hat::Atomic_Regexp_Interface * b(atfactory.create('b'));
 	
-	::automata::Kleene_Regexp * aSTAR(klfactory.create(a));
-	::automata::Kleene_Regexp * aSTARSTAR(klfactory.create(aSTAR));
+	::hat::Kleene_Regexp * aSTAR(klfactory.create(a));
+	::hat::Kleene_Regexp * aSTARSTAR(klfactory.create(aSTAR));
 	
-	::automata::Kleene_Regexp * aSTAR2(klfactory.create(a));
-	::automata::Alternative_Regexp * aSTARORb(alfactory.create(aSTAR2, b));
-	::automata::Kleene_Regexp * aSTARORbSTAR(klfactory.create(aSTARORb));
+	::hat::Kleene_Regexp * aSTAR2(klfactory.create(a));
+	::hat::Alternative_Regexp * aSTARORb(alfactory.create(aSTAR2, b));
+	::hat::Kleene_Regexp * aSTARORbSTAR(klfactory.create(aSTARORb));
 	
-	::automata::Alternative_Regexp * aORb(alfactory.create(a, b));
-	::automata::Kleene_Regexp * aORbSTAR(klfactory.create(aORb));
+	::hat::Alternative_Regexp * aORb(alfactory.create(a, b));
+	::hat::Kleene_Regexp * aORbSTAR(klfactory.create(aORb));
 	
-	::automata::Alternative_Regexp * aORa(alfactory.create(a, a));
+	::hat::Alternative_Regexp * aORa(alfactory.create(a, a));
 	
-	::automata::Kleene_Regexp * aSTAR3(klfactory.create(a));
-	::automata::Kleene_Regexp * bSTAR(klfactory.create(b));
-	::automata::Concat_Regexp * aSTAR_bSTAR(confactory.create(aSTAR3, bSTAR));
-	::automata::Kleene_Regexp * aSTAR_bSTARSTAR(klfactory.create(aSTAR_bSTAR));
+	::hat::Kleene_Regexp * aSTAR3(klfactory.create(a));
+	::hat::Kleene_Regexp * bSTAR(klfactory.create(b));
+	::hat::Concat_Regexp * aSTAR_bSTAR(confactory.create(aSTAR3, bSTAR));
+	::hat::Kleene_Regexp * aSTAR_bSTARSTAR(klfactory.create(aSTAR_bSTAR));
 
-	::automata::Epsilon * eps(::automata::Epsilon::Factory::instance().create());
-	::automata::Alternative_Regexp * aOReps(alfactory.create(a, eps));
-	::automata::Kleene_Regexp * aORepsSTAR(klfactory.create(aOReps));
+	::hat::Epsilon * eps(::hat::Epsilon::Factory::instance().create());
+	::hat::Alternative_Regexp * aOReps(alfactory.create(a, eps));
+	::hat::Kleene_Regexp * aORepsSTAR(klfactory.create(aOReps));
 	
-	::automata::Emptyset * empty(::automata::Emptyset::Factory::instance().create());
-	::automata::Kleene_Regexp * emptySTAR(klfactory.create(empty));
+	::hat::Emptyset * empty(::hat::Emptyset::Factory::instance().create());
+	::hat::Kleene_Regexp * emptySTAR(klfactory.create(empty));
 
-	::automata::Alternative_Regexp * aOReps2(alfactory.create(a, eps));
-	::automata::Alternative_Regexp * aORaOReps(alfactory.create(a, aOReps2));
+	::hat::Alternative_Regexp * aOReps2(alfactory.create(a, eps));
+	::hat::Alternative_Regexp * aORaOReps(alfactory.create(a, aOReps2));
 	
-	::automata::Alternative_Regexp * aORa2(alfactory.create(a, a));
-	::automata::Alternative_Regexp * bORaORa(alfactory.create(b, aORa2));
+	::hat::Alternative_Regexp * aORa2(alfactory.create(a, a));
+	::hat::Alternative_Regexp * bORaORa(alfactory.create(b, aORa2));
 
-	::automata::Alternative_Regexp * epsORa(alfactory.create(eps, a));
-	::automata::Alternative_Regexp * aORepsORa(alfactory.create(a, epsORa));
-	::automata::Alternative_Regexp * bORaORepsORa(alfactory.create(b, aORepsORa));
-	::automata::Alternative_Regexp * bORbORaORepsORa(alfactory.create(b, bORaORepsORa));
-	::automata::Kleene_Regexp * bORbORaORepsORaSTAR(klfactory.create(bORbORaORepsORa));
+	::hat::Alternative_Regexp * epsORa(alfactory.create(eps, a));
+	::hat::Alternative_Regexp * aORepsORa(alfactory.create(a, epsORa));
+	::hat::Alternative_Regexp * bORaORepsORa(alfactory.create(b, aORepsORa));
+	::hat::Alternative_Regexp * bORbORaORepsORa(alfactory.create(b, bORaORepsORa));
+	::hat::Kleene_Regexp * bORbORaORepsORaSTAR(klfactory.create(bORbORaORepsORa));
 
-	::automata::Alternative_Regexp * aORb2(alfactory.create(a, b));
-	::automata::Alternative_Regexp * bORaORb(alfactory.create(b, aORb2));
-	::automata::Kleene_Regexp * bORaORbSTAR(klfactory.create(bORaORb));
-	::automata::Concat_Regexp * a_bORaORbSTAR(confactory.create(a, bORaORbSTAR));
+	::hat::Alternative_Regexp * aORb2(alfactory.create(a, b));
+	::hat::Alternative_Regexp * bORaORb(alfactory.create(b, aORb2));
+	::hat::Kleene_Regexp * bORaORbSTAR(klfactory.create(bORaORb));
+	::hat::Concat_Regexp * a_bORaORbSTAR(confactory.create(a, bORaORbSTAR));
 
-	::automata::Alternative_Regexp * aORb3(alfactory.create(a, b));
-	::automata::Kleene_Regexp * aORbSTAR2(klfactory.create(aORb3));
-	::automata::Concat_Regexp * a_aORbSTAR(confactory.create(a, aORbSTAR2));
+	::hat::Alternative_Regexp * aORb3(alfactory.create(a, b));
+	::hat::Kleene_Regexp * aORbSTAR2(klfactory.create(aORb3));
+	::hat::Concat_Regexp * a_aORbSTAR(confactory.create(a, aORbSTAR2));
 
-	::automata::Alternative_Regexp * emptyORa(alfactory.create(empty, a));
+	::hat::Alternative_Regexp * emptyORa(alfactory.create(empty, a));
 
 	{
 		Simplify_Visitor simp;
@@ -300,7 +300,7 @@ TEST_COMPONENT_TEST_NAMESPACE_END;
 TEST_NAMESPACE_END;
 /** @endcond */
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
 TEST_SUITE_BEGIN;
 TEST_NORMAL_CASE( &test_lt_operator, LEVEL_PROD );

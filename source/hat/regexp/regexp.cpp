@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/regexp.cpp
+/*! \file hat/regexp/regexp.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,11 +26,11 @@
  * \date   Mon Mar 02 19:10:33 CET 2009
 */
 
-#include <automata/regexp/regexp.hpp>
-#include <automata/regexp/regexp_leq_visitor.hpp>
-#include <automata/regexp/regexp_lt_visitor.hpp>
+#include <hat/regexp/regexp.hpp>
+#include <hat/regexp/regexp_leq_visitor.hpp>
+#include <hat/regexp/regexp_lt_visitor.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 Regexp::Regexp() :
 	m_ref_count(0) {}
@@ -50,5 +50,5 @@ bool Regexp_Lt_Compare::operator()(Regexp const * a, Regexp const* b) {
 	return os;
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

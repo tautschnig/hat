@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/atomic_regexp.cpp
+/*! \file hat/regexp/atomic_regexp.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,9 +26,9 @@
  * \date   Mon Mar 02 19:08:02 CET 2009
 */
 
-#include <automata/regexp/atomic_regexp.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 Atomic_Regexp_Interface::~Atomic_Regexp_Interface() {}
 
@@ -106,5 +106,5 @@ Epsilon::Epsilon() {}
 
 Epsilon::~Epsilon() {}
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

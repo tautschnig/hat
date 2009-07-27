@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/concat_regexp.cpp
+/*! \file hat/regexp/concat_regexp.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,21 +26,21 @@
  * \date   Mon Mar 02 19:09:23 CET 2009
 */
 
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/regexp_visitor.hpp>
+#include <hat/regexp/regexp_visitor.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 Concat_Regexp::Concat_Regexp(Regexp * first, Regexp * next) :
 	m_first(first), m_next(next) {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_first != 0);
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_next != 0);
+	HAT_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_first != 0);
+	HAT_AUDIT_ASSERT(::diagnostics::Invalid_Argument, m_next != 0);
 }
 
 void Concat_Regexp::accept( Regexp_Visitor * v ) const
@@ -75,5 +75,5 @@ Concat_Regexp::~Concat_Regexp() {
 	return os;
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/regexp_refcount.t.cpp
+/*! \file hat/regexp/regexp_refcount.t.cpp
  * \brief TODO
  *
  * $Id$
@@ -27,18 +27,18 @@
 */
 
 #include <diagnostics/unittest.hpp>
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/regexp/kleene_regexp.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/regexp/kleene_regexp.hpp>
 
 #define TEST_COMPONENT_NAME Regexp_Refcount
-#define TEST_COMPONENT_NAMESPACE automata
+#define TEST_COMPONENT_NAMESPACE hat
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 /** @cond */
 TEST_NAMESPACE_BEGIN;
@@ -53,21 +53,21 @@ using namespace ::diagnostics::unittest;
  */
 void test_refcount( Test_Data & data )
 {
-	::automata::Atomic_Regexp<char>::Factory & atfactory(::automata::Atomic_Regexp<char>::Factory::instance());
-	::automata::Alternative_Regexp::Factory & alfactory(::automata::Alternative_Regexp::Factory::instance());
-	//::automata::Concat_Regexp::Factory & confactory(::automata::Concat_Regexp::Factory::instance());
-	::automata::Kleene_Regexp::Factory & klfactory(::automata::Kleene_Regexp::Factory::instance());
+	::hat::Atomic_Regexp<char>::Factory & atfactory(::hat::Atomic_Regexp<char>::Factory::instance());
+	::hat::Alternative_Regexp::Factory & alfactory(::hat::Alternative_Regexp::Factory::instance());
+	//::hat::Concat_Regexp::Factory & confactory(::hat::Concat_Regexp::Factory::instance());
+	::hat::Kleene_Regexp::Factory & klfactory(::hat::Kleene_Regexp::Factory::instance());
 	
-	::automata::Atomic_Regexp_Interface * a(atfactory.create('a'));
-	::automata::Atomic_Regexp_Interface * b(atfactory.create('b'));
+	::hat::Atomic_Regexp_Interface * a(atfactory.create('a'));
+	::hat::Atomic_Regexp_Interface * b(atfactory.create('b'));
 	
-	::automata::Kleene_Regexp * aSTAR(klfactory.create(a));
+	::hat::Kleene_Regexp * aSTAR(klfactory.create(a));
 	
-	::automata::Alternative_Regexp * aSTARORb(alfactory.create(aSTAR, b));
+	::hat::Alternative_Regexp * aSTARORb(alfactory.create(aSTAR, b));
 
 	TEST_ASSERT(!aSTAR->destroy());
-	::automata::Kleene_Regexp * bSTAR(klfactory.create(b));
-	::automata::Alternative_Regexp * bSTARORb(alfactory.create(bSTAR, b));
+	::hat::Kleene_Regexp * bSTAR(klfactory.create(b));
+	::hat::Alternative_Regexp * bSTARORb(alfactory.create(bSTAR, b));
 	TEST_ASSERT(!(bSTARORb <= aSTARORb));
 }
 
@@ -77,7 +77,7 @@ TEST_COMPONENT_TEST_NAMESPACE_END;
 TEST_NAMESPACE_END;
 /** @endcond */
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
 TEST_SUITE_BEGIN;
 TEST_NORMAL_CASE( &test_refcount, LEVEL_PROD );

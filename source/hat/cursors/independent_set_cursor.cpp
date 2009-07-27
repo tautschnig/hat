@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/cursors/independent_set_cursor.cpp
+/*! \file hat/cursors/independent_set_cursor.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,9 +26,9 @@
  * \date   Tue Mar 10 01:04:09 CET 2009
 */
 
-#include <automata/cursors/independent_set_cursor.hpp>
+#include <hat/cursors/independent_set_cursor.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__REGEXP_VISITOR_HPP
-#define AUTOMATA__REGEXP__REGEXP_VISITOR_HPP
+#ifndef HAT__REGEXP__REGEXP_VISITOR_HPP
+#define HAT__REGEXP__REGEXP_VISITOR_HPP
 
-/*! \file automata/regexp/regexp_visitor.hpp
+/*! \file hat/regexp/regexp_visitor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,9 +29,9 @@
  * \date   Mon Mar 02 19:13:08 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Atomic_Regexp_Interface;
 class Concat_Regexp;
@@ -63,6 +63,6 @@ class Regexp_Visitor
 		virtual void visit( Kleene_Regexp const* n ) const = 0;
 };
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__REGEXP_VISITOR_HPP */
+#endif /* HAT__REGEXP__REGEXP_VISITOR_HPP */

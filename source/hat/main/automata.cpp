@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/main/automata.cpp
+/*! \file hat/main/automata.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,24 +26,24 @@
  * \date   Mon Mar 02 19:04:32 CET 2009
 */
 
-#include <automata/main/automata.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/main/automata.hpp>
+#include <hat/config/annotations.hpp>
 #include <cerrno>
 
-#include <automata/regexp/regexp_index.hpp>
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/main/algorithms.hpp>
+#include <hat/regexp/regexp_index.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/main/algorithms.hpp>
 
-#include <automata/regexp/simplify_visitor.hpp>
-#include <automata/regexp/statistics_visitor.hpp>
+#include <hat/regexp/simplify_visitor.hpp>
+#include <hat/regexp/statistics_visitor.hpp>
 
-#include <automata/cursors/state_degree_cursor.hpp>
-#include <automata/cursors/delgado_morais.hpp>
-#include <automata/cursors/independent_set_cursor.hpp>
-#include <automata/cursors/balanced_3_separator_cursor.hpp>
-#include <automata/cursors/random_cursor.hpp>
+#include <hat/cursors/state_degree_cursor.hpp>
+#include <hat/cursors/delgado_morais.hpp>
+#include <hat/cursors/independent_set_cursor.hpp>
+#include <hat/cursors/balanced_3_separator_cursor.hpp>
+#include <hat/cursors/random_cursor.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
 #  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
@@ -52,7 +52,7 @@
 #  define PARSE_ERR_EXCEP ::std::string
 #endif
 
-#if AUTOMATA_DEBUG__LEVEL__ >= 2
+#if HAT_DEBUG__LEVEL__ >= 2
 #	include <diagnostics/memory.hpp>
 #endif
 
@@ -68,7 +68,7 @@ extern int REparse( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &);
 // extern int yydebug;
 /* end parser */
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 typedef enum {
 	NULL_STRATEGY,
@@ -83,9 +83,9 @@ typedef enum {
 
 int main(int argc, char * argv[])
 {
-	AUTOMATA_AUDIT_PROCEDURE_GUARD( "" );
+	HAT_AUDIT_PROCEDURE_GUARD( "" );
 
-#if AUTOMATA_DEBUG__LEVEL__ >= 2
+#if HAT_DEBUG__LEVEL__ >= 2
 	// as long as the cache is not used, memory must be balanced here
 	TEST_MEMORY_LOG_ENTER;
 	TEST_MEMORY_BALANCE_ENTER(::diagnostics::TYPE_FAILED_ASSERTION);
@@ -98,7 +98,7 @@ int main(int argc, char * argv[])
 	bool print_re(false);
 	int option(-1);
   	::std::ifstream * ifile(0);
-#ifdef AUTOMATA_HAVE_GETOPT_H
+#ifdef HAT_HAVE_GETOPT_H
 	int opt_index(0);
 #endif
 
@@ -127,7 +127,7 @@ int main(int argc, char * argv[])
 					STRATEGY_I2)));
 
 	while( ( option = 
-#ifdef AUTOMATA_HAVE_GETOPT_H
+#ifdef HAT_HAVE_GETOPT_H
 				getopt_long( argc, argv, "hvVs::nrpf:", long_options, &opt_index )
 #else
 				getopt( argc, argv, "hvVs::nrpf:" )
@@ -237,11 +237,11 @@ int main(int argc, char * argv[])
 		delete ifile;
 		// yyerror is defined such as to throw an exception in case of
 		// errors
-		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 0 == parse_error);
+		HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 0 == parse_error);
 	}
 	catch( PARSE_ERR_EXCEP const& e )
 	{
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 		::std::cerr << e.what() << ::std::endl;
 #else
 		::std::cerr << e << ::std::endl;
@@ -295,7 +295,7 @@ int main(int argc, char * argv[])
 				sdc = new Independent_Set_With_DM_Cursor< NFA_Mmap_Backedge< Regexp_Index > >(re_nfa, ri);
 				break;
 			case NULL_STRATEGY:
-				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);
+				HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, false);
 				return 1;
 		}
 
@@ -311,8 +311,8 @@ int main(int argc, char * argv[])
 	}
 
 	{
-		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 1 == re_nfa.trans_count());
-		AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 1 == re_nfa.delta2(1).size());
+		HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 1 == re_nfa.trans_count());
+		HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, 1 == re_nfa.delta2(1).size());
 		Regexp * final_re(ri.to_regexp(re_nfa.delta2(1).begin()->first));
 		Regexp * simplified_final_re(final_re);
 		if (simplify) {
@@ -341,7 +341,7 @@ int main(int argc, char * argv[])
 		simplified_final_re->destroy();
 	}
 
-#if AUTOMATA_DEBUG__LEVEL__ >= 2
+#if HAT_DEBUG__LEVEL__ >= 2
 	TEST_MEMORY_BALANCE_EXIT;
 	TEST_MEMORY_LOG_EXIT;
 #endif
@@ -349,5 +349,5 @@ int main(int argc, char * argv[])
 	return 0;
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

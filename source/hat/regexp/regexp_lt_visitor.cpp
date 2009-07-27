@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/regexp_lt_visitor.cpp
+/*! \file hat/regexp/regexp_lt_visitor.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,9 +26,9 @@
  * \date   Mon Mar 02 19:12:50 CET 2009
 */
 
-#include <automata/regexp/regexp_lt_visitor.hpp>
+#include <hat/regexp/regexp_lt_visitor.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 Regexp_Lt_Visitor::Regexp_Lt_Visitor() :
 	m_other(0), m_lt(false) {}
@@ -50,5 +50,5 @@ LT_VISIT_BUILDER_1(Alternative_Regexp);
 LT_VISIT_BUILDER_1(Concat_Regexp);
 LT_VISIT_BUILDER_1(Kleene_Regexp);
 		
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

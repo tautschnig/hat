@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__NFA_MMAP_BACKEDGE_HPP
-#define AUTOMATA__CURSORS__NFA_MMAP_BACKEDGE_HPP
+#ifndef HAT__CURSORS__NFA_MMAP_BACKEDGE_HPP
+#define HAT__CURSORS__NFA_MMAP_BACKEDGE_HPP
 
-/*! \file automata/cursors/nfa_mmap_backedge.hpp
+/*! \file hat/cursors/nfa_mmap_backedge.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,11 +29,11 @@
  * \date   Tue Mar 03 17:46:51 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
 #include <astl/include/nfa_mmap.h>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 template <class _Sigma = ::astl::plain,
 		 class _Tag   = ::astl::empty_tag> 
@@ -157,7 +157,7 @@ template <class _Sigma = ::astl::plain,
 		NFA_Mmap_Backedge(unsigned long n = 0) : super(n), Qbackedge(1, static_cast< state_data* >(0)) {}
 };
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__NFA_MMAP_BACKEDGE_HPP */
+#endif /* HAT__CURSORS__NFA_MMAP_BACKEDGE_HPP */
 

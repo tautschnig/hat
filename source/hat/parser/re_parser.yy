@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +17,7 @@
 
 %{
 
-/*! \file automata/parser/re_parser.yy
+/*! \file hat/parser/re_parser.yy
 \brief TODO
 
 $Id$
@@ -31,10 +31,10 @@ $Id$
 #define yyFlexLexer REFlexLexer
 #include <FlexLexer.h>
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
 #  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
 #else
@@ -66,7 +66,7 @@ extern "C"
 %parse-param { yyFlexLexer * lexer }
 %parse-param { ::astl::NFA_mmap< ::astl::ASCII> & nfa }
 
-%initial-action { AUTOMATA_AUDIT_PROCEDURE_GUARD( "" ); 
+%initial-action { HAT_AUDIT_PROCEDURE_GUARD( "" ); 
 // make it an empty automaton
 for (::astl::NFA_mmap< ::astl::ASCII>::const_iterator iter(nfa.begin());
   iter != nfa.end(); ++iter)
@@ -180,7 +180,7 @@ void yyerror( REFlexLexer *, ::astl::NFA_mmap< ::astl::ASCII> &, char const* err
 {
   ::std::ostringstream os;
   os << errstr << "; type \"help\" to get usage information";
-  AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, false, os.str());
+  HAT_PROD_CHECK1(PARSE_ERR_EXCEP, false, os.str());
 }
 
 

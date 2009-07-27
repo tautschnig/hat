@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/cursors/delgado_morais.cpp
+/*! \file hat/cursors/delgado_morais.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,9 +26,9 @@
  * \date   Sat Mar 07 23:23:32 CET 2009
 */
 
-#include <automata/cursors/delgado_morais.hpp>
+#include <hat/cursors/delgado_morais.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

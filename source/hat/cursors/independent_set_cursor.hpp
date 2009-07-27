@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__INDEPENDENT_SET_CURSOR_HPP
-#define AUTOMATA__CURSORS__INDEPENDENT_SET_CURSOR_HPP
+#ifndef HAT__CURSORS__INDEPENDENT_SET_CURSOR_HPP
+#define HAT__CURSORS__INDEPENDENT_SET_CURSOR_HPP
 
-/*! \file automata/cursors/independent_set_cursor.hpp
+/*! \file hat/cursors/independent_set_cursor.hpp
  * \brief 
  *
  * $Id$
@@ -29,21 +29,21 @@
  * \date   Tue Mar 10 01:04:55 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/cursors/state_elimination_cursor.hpp>
+#include <hat/cursors/state_elimination_cursor.hpp>
 #include <astl/include/concept.h>
 #include <map>
 #include <set>
-#include <automata/cursors/delgado_morais.hpp>
+#include <hat/cursors/delgado_morais.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Regexp_Index;
 
@@ -234,9 +234,9 @@ void Independent_Set_Cursor<NFA>::update(Independent_Set_Cursor<NFA>::state_type
 template <typename NFA>
 void Independent_Set_Cursor<NFA>::add_trans(state_type const src, state_type const aim) {
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
 	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
 	++(io_entry_src->second);
 	++(io_entry_aim->second);
 
@@ -247,13 +247,13 @@ void Independent_Set_Cursor<NFA>::add_trans(state_type const src, state_type con
 template <typename NFA>
 void Independent_Set_Cursor<NFA>::del_trans(state_type const src, state_type const aim) {
 	typename in_out_deg_t::iterator io_entry_src(m_in_out_deg.find(src));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_src != m_in_out_deg.end());
 	typename in_out_deg_t::iterator io_entry_aim(m_in_out_deg.find(aim));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, io_entry_aim != m_in_out_deg.end());
 	--(io_entry_src->second);
 	--(io_entry_aim->second);
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_src->second >= 0);
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_aim->second >= 0);
+	HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_src->second >= 0);
+	HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, io_entry_aim->second >= 0);
 
 	update(src, io_entry_src->second);
 	if (src != aim) update(aim, io_entry_aim->second);
@@ -340,7 +340,7 @@ template <typename NFA>
 Independent_Set_With_DM_Cursor<NFA>::~Independent_Set_With_DM_Cursor() {
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__INDEPENDENT_SET_CURSOR_HPP */
+#endif /* HAT__CURSORS__INDEPENDENT_SET_CURSOR_HPP */
 

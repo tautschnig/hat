@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__ATOMIC_REGEXP_HPP
-#define AUTOMATA__REGEXP__ATOMIC_REGEXP_HPP
+#ifndef HAT__REGEXP__ATOMIC_REGEXP_HPP
+#define HAT__REGEXP__ATOMIC_REGEXP_HPP
 
-/*! \file automata/regexp/atomic_regexp.hpp
+/*! \file hat/regexp/atomic_regexp.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,18 +29,18 @@
  * \date   Mon Mar 02 19:07:45 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/regexp.hpp>
-#include <automata/regexp/regexp_visitor.hpp>
-#include <automata/regexp/regexp_factory.hpp>
+#include <hat/regexp/regexp.hpp>
+#include <hat/regexp/regexp_visitor.hpp>
+#include <hat/regexp/regexp_factory.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/not_implemented.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Atomic_Regexp_Interface : public Regexp {
 		typedef Atomic_Regexp_Interface Self;
@@ -147,7 +147,7 @@ class Epsilon : public Atomic_Regexp_Interface {
 
 template <typename Element, bool reuseable, typename Sigma>
 Element * Regexp_Factory<Element,reuseable,Sigma>::create() {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, reuseable);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, reuseable);
 	if (!m_element) {
 		m_element = new Element();
 	}
@@ -235,7 +235,7 @@ void Atomic_Regexp<Sigma>::accept( Regexp_Visitor const * v ) const {
 template <typename Sigma>
 bool Atomic_Regexp<Sigma>::operator<=(Atomic_Regexp_Interface const& rhs) const {
 	if (rhs.is_emptyset() || rhs.is_epsilon()) return false;
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, dynamic_cast< Atomic_Regexp<Sigma> const* >(&rhs));
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, dynamic_cast< Atomic_Regexp<Sigma> const* >(&rhs));
 	return m_letter <= dynamic_cast< Atomic_Regexp<Sigma> const* >(&rhs)->m_letter;
 }
 
@@ -247,7 +247,7 @@ template <typename Sigma>
 
 template <typename Element, bool reuseable, typename Sigma>
 Element * Regexp_Factory<Element,reuseable,Sigma>::create(Sigma const& a) {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, reuseable);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, reuseable);
 	typename ::std::map<Sigma, Element *>::const_iterator entry(m_elements.find(a));
 	if (entry != m_elements.end()) {
 		return entry->second;
@@ -258,7 +258,7 @@ Element * Regexp_Factory<Element,reuseable,Sigma>::create(Sigma const& a) {
 	}
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__ATOMIC_REGEXP_HPP */
+#endif /* HAT__REGEXP__ATOMIC_REGEXP_HPP */
 

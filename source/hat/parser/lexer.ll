@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +17,7 @@
 
 %{
 
-/*! \file automata/parser/lexer.ll
+/*! \file hat/parser/lexer.ll
 \brief TODO
 
 $Id$
@@ -25,13 +25,13 @@ $Id$
 \date   Mon Mar 02 19:06:02 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
 #include <cerrno>
 #include <cstdlib>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
 #  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
 #else
@@ -58,7 +58,7 @@ does; this breaks compilation with -pedantic */
   using ::std::ostream;
 #endif
 
-#include <automata/parser/parser.h>
+#include <hat/parser/parser.h>
 %}
 
 %option c++
@@ -76,9 +76,9 @@ WS	[ \t\n]+
 
 [0-9]+			{ 
               yylval = strtol( yytext, 0, 10 );
-              AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP,
+              HAT_PROD_CHECK1(PARSE_ERR_EXCEP,
                   EINVAL != errno, "Invalid number" );
-              AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, 
+              HAT_PROD_CHECK1(PARSE_ERR_EXCEP, 
                   ERANGE != errno, "Number out of range" );
               return NUM; 
             }

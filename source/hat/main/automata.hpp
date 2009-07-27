@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__MAIN__AUTOMATA_HPP
-#define AUTOMATA__MAIN__AUTOMATA_HPP
+#ifndef HAT__MAIN__AUTOMATA_HPP
+#define HAT__MAIN__AUTOMATA_HPP
 
-/*! \file automata/main/automata.hpp
+/*! \file hat/main/automata.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,11 +29,11 @@
  * \date   Mon Mar 02 19:04:45 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/features.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/features.hpp>
 
 /* command line parameters */
-#ifdef AUTOMATA_HAVE_GETOPT_H
+#ifdef HAT_HAVE_GETOPT_H
 #  include <getopt.h>
 
 static struct option long_options[] =
@@ -94,7 +94,7 @@ static struct option long_options[] =
 #endif
 
 #define VERSION_INFO ::std::cerr << \
-AUTOMATA_PACKAGE_NAME << " " << AUTOMATA_PACKAGE_VERSION << "\n" \
+HAT_PACKAGE_NAME << " " << HAT_PACKAGE_VERSION << "\n" \
 "\n" \
 "(C) 2009 Michael Tautschnig, tautschnig@forsyte.de\n" \
 "\n" \
@@ -113,8 +113,8 @@ AUTOMATA_PACKAGE_NAME << " " << AUTOMATA_PACKAGE_VERSION << "\n" \
 
 /* end command line parameters */
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__MAIN__AUTOMATA_HPP */
+#endif /* HAT__MAIN__AUTOMATA_HPP */

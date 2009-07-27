@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__STATISTICS_VISITOR_HPP
-#define AUTOMATA__REGEXP__STATISTICS_VISITOR_HPP
+#ifndef HAT__REGEXP__STATISTICS_VISITOR_HPP
+#define HAT__REGEXP__STATISTICS_VISITOR_HPP
 
-/*! \file automata/regexp/statistics_visitor.hpp
+/*! \file hat/regexp/statistics_visitor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,15 +29,15 @@
  * \date   Thu Mar 05 17:23:09 CET 2009
 */
 
-#include <automata/config/config.hpp>
+#include <hat/config/config.hpp>
 
-#include <automata/regexp/regexp_visitor.hpp>
+#include <hat/regexp/regexp_visitor.hpp>
 
 #include <stdint.h>
 #include <map>
 #include <tr1/tuple>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Regexp;
 
@@ -105,7 +105,7 @@ inline Statistics_Visitor::count_t Statistics_Visitor::get_num_kleene() const {
 	return m_num_kleene;
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__STATISTICS_VISITOR_HPP */
+#endif /* HAT__REGEXP__STATISTICS_VISITOR_HPP */
 

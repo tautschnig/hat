@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,23 +18,23 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/nfagen/nfagen.cpp
+/*! \file hat/nfagen/nfagen.cpp
  * \brief TODO
  *
- * $Id: main.cpp 6 2009-03-02 18:54:09Z tautschnig $
+ * $Id$
  * \author Michael Tautschnig  <mt@debian.org>
  * \date   Mon Mar 02 19:03:34 CET 2009
 */
 
-#include <automata/nfagen/nfagen.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/nfagen/nfagen.hpp>
+#include <hat/config/annotations.hpp>
 
 #include <iostream>
 #include <cerrno>
 #include <set>
 #include <map>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
 #  define PARSE_ERR_EXCEP ::diagnostics::Parse_Error
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
@@ -44,7 +44,7 @@
 #endif
 
 /* diagnostics related stuff */
-#if AUTOMATA_DEBUG__LEVEL__ >= 2
+#if HAT_DEBUG__LEVEL__ >= 2
 #  include <diagnostics/configuration.hpp>
 #  include <diagnostics/logger/file_logger.hpp>
 // #  include <diagnostics/logger/stream_logger.hpp>
@@ -61,7 +61,7 @@ void set_initial_loggers(::std::vector<Logger *> & loggers)
 DIAGNOSTICS_NAMESPACE_END;
 
 #else
-#  if AUTOMATA_DEBUG__LEVEL__ > -1
+#  if HAT_DEBUG__LEVEL__ > -1
 #    include <diagnostics/configuration.hpp>
 #    include <vector>
 
@@ -82,14 +82,14 @@ int main( int argc, char* argv[] )
 {
 	int verbose(0);
 	int option(-1);
-#ifdef AUTOMATA_HAVE_GETOPT_H
+#ifdef HAT_HAVE_GETOPT_H
 	int opt_index(0);
 #endif
 	long nin(-1), kin(-1);
 	float d(-1);
 
 	while( ( option = 
-#ifdef AUTOMATA_HAVE_GETOPT_H
+#ifdef HAT_HAVE_GETOPT_H
 				getopt_long( argc, argv, "hvVn:k:d:", long_options, &opt_index )
 #else
 				getopt( argc, argv, "hvVn:k:d:" )
@@ -108,24 +108,24 @@ int main( int argc, char* argv[] )
 				++verbose;
 				break;
 			case 'n':
-				AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, optarg);
+				HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, optarg);
 				errno = 0;
               	nin = strtol(optarg, 0, 10);
-              	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, EINVAL != errno, "Invalid number");
-              	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, ERANGE != errno, "Number out of range");
+              	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, EINVAL != errno, "Invalid number");
+              	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, ERANGE != errno, "Number out of range");
 				break;
 			case 'k':
-				AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, optarg);
+				HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, optarg);
 				errno = 0;
               	kin = strtol(optarg, 0, 10);
-              	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, EINVAL != errno, "Invalid number");
-              	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, ERANGE != errno, "Number out of range");
+              	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, EINVAL != errno, "Invalid number");
+              	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, ERANGE != errno, "Number out of range");
 				break;
 			case 'd':
-				AUTOMATA_DEBUG_ASSERT(::diagnostics::Violated_Invariance, optarg);
+				HAT_DEBUG_ASSERT(::diagnostics::Violated_Invariance, optarg);
 				errno = 0;
               	d = strtof(optarg, 0);
-              	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, ERANGE != errno, "Number out of range");
+              	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, ERANGE != errno, "Number out of range");
 				break;
 			default:
 				::std::cerr << "Unknown option -- try " << argv[ 0 ] << " -h" <<
@@ -134,10 +134,10 @@ int main( int argc, char* argv[] )
 		}
 	}
               	
-	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, nin > 0 && nin < INT_MAX, "Number of states out of range");
-	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, kin > 0 && kin <= 26, "Number of symbols out of range");
-	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, (nin * nin * kin) > 0 && ((nin * nin * kin) / (8*sizeof(char))) < UINT_MAX, "Number of states and symbols too large");
-	AUTOMATA_PROD_CHECK1(PARSE_ERR_EXCEP, d > 0 && d <= 1, "Density out of range");
+	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, nin > 0 && nin < INT_MAX, "Number of states out of range");
+	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, kin > 0 && kin <= 26, "Number of symbols out of range");
+	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, (nin * nin * kin) > 0 && ((nin * nin * kin) / (8*sizeof(char))) < UINT_MAX, "Number of states and symbols too large");
+	HAT_PROD_CHECK1(PARSE_ERR_EXCEP, d > 0 && d <= 1, "Density out of range");
 
 	srandomdev();
 

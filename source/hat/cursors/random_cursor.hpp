@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__RANDOM_CURSOR_HPP
-#define AUTOMATA__CURSORS__RANDOM_CURSOR_HPP
+#ifndef HAT__CURSORS__RANDOM_CURSOR_HPP
+#define HAT__CURSORS__RANDOM_CURSOR_HPP
 
-/*! \file automata/cursors/random_cursor.hpp
+/*! \file hat/cursors/random_cursor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,20 +29,20 @@
  * \date   Mon Mar 23 12:30:54 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/cursors/state_elimination_cursor.hpp>
+#include <hat/cursors/state_elimination_cursor.hpp>
 #include <astl/include/concept.h>
 #include <vector>
 #include <cstdlib>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Regexp_Index;
 
@@ -168,7 +168,7 @@ template <typename NFA>
 Random_Cursor<NFA>::~Random_Cursor() {
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__RANDOM_CURSOR_HPP */
+#endif /* HAT__CURSORS__RANDOM_CURSOR_HPP */
 

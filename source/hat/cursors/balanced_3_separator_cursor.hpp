@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__CURSORS__BALANCED_3_SEPARATOR_CURSOR_HPP
-#define AUTOMATA__CURSORS__BALANCED_3_SEPARATOR_CURSOR_HPP
+#ifndef HAT__CURSORS__BALANCED_3_SEPARATOR_CURSOR_HPP
+#define HAT__CURSORS__BALANCED_3_SEPARATOR_CURSOR_HPP
 
-/*! \file automata/cursors/balanced_3_separator_cursor.hpp
+/*! \file hat/cursors/balanced_3_separator_cursor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,28 +29,28 @@
  * \date   Wed Mar 11 13:20:55 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/cursors/state_elimination_cursor.hpp>
+#include <hat/cursors/state_elimination_cursor.hpp>
 #include <astl/include/concept.h>
 #include <map>
 #include <set>
 #include <list>
 #include <vector>
 #include <iostream>
-#include <automata/cursors/delgado_morais.hpp>
+#include <hat/cursors/delgado_morais.hpp>
 
 extern "C" {
 #include <planar/removeVertexAlg.h>
 }
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 template <typename NFA>
 class Balanced_3_Separator_Cursor : public ::astl::cursor_concept, public State_Elimination_Cursor<NFA> {
@@ -288,7 +288,7 @@ Balanced_3_Separator_Cursor<NFA>::Balanced_3_Separator_Cursor(NFA const& nfa, Re
 						}
 					}
 				}
-				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !candidate.empty());
+				HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, !candidate.empty());
 				// ::std::cerr << "Separator: ";
 				while (!candidate.empty()) {
 					// ::std::cerr << *(--candidate.end()) << ",";
@@ -411,7 +411,7 @@ template <typename NFA>
 Balanced_3_Separator_Cursor<NFA>::~Balanced_3_Separator_Cursor() {
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__CURSORS__BALANCED_3_SEPARATOR_CURSOR_HPP */
+#endif /* HAT__CURSORS__BALANCED_3_SEPARATOR_CURSOR_HPP */
 

@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +18,10 @@
  * limitations under the License.
  *******************************************************************************/
 
-#ifndef AUTOMATA__REGEXP__REGEXP_LT_VISITOR_HPP
-#define AUTOMATA__REGEXP__REGEXP_LT_VISITOR_HPP
+#ifndef HAT__REGEXP__REGEXP_LT_VISITOR_HPP
+#define HAT__REGEXP__REGEXP_LT_VISITOR_HPP
 
-/*! \file automata/regexp/regexp_lt_visitor.hpp
+/*! \file hat/regexp/regexp_lt_visitor.hpp
  * \brief TODO
  *
  * $Id$
@@ -29,21 +29,21 @@
  * \date   Mon Mar 02 19:12:36 CET 2009
 */
 
-#include <automata/config/config.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/config/config.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/regexp_visitor.hpp>
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/regexp/kleene_regexp.hpp>
+#include <hat/regexp/regexp_visitor.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/regexp/kleene_regexp.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/not_implemented.hpp>
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 class Regexp_Lt_Visitor : public Regexp_Visitor
 {
@@ -198,7 +198,7 @@ void Regexp_Lt_Visitor::visit( CL const* a ) \
 \
 void Regexp_Lt_Visitor::visit( CL const* a ) const \
 { \
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false); \
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false); \
 } DUMMY_FUNC
 
 #define LT_VISIT_BUILDER_2( CL ) \
@@ -211,7 +211,7 @@ void Regexp_Lt_Visitor::Compare_To_Visitor<T>::visit( CL const* n ) \
 template <typename T> \
 void Regexp_Lt_Visitor::Compare_To_Visitor<T>::visit( CL const* a ) const \
 { \
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false); \
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false); \
 } DUMMY_FUNC
 
 template<>
@@ -336,7 +336,7 @@ LT_VISIT_BUILDER_2(Alternative_Regexp);
 LT_VISIT_BUILDER_2(Concat_Regexp);
 LT_VISIT_BUILDER_2(Kleene_Regexp);
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
-#endif /* AUTOMATA__REGEXP__REGEXP_LT_VISITOR_HPP */
+#endif /* HAT__REGEXP__REGEXP_LT_VISITOR_HPP */
 

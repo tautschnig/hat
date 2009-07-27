@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/simplify_visitor.cpp
+/*! \file hat/regexp/simplify_visitor.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,20 +26,20 @@
  * \date   Mon Mar 02 19:08:36 CET 2009
 */
 
-#include <automata/regexp/simplify_visitor.hpp>
-#include <automata/config/annotations.hpp>
+#include <hat/regexp/simplify_visitor.hpp>
+#include <hat/config/annotations.hpp>
 
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/regexp/kleene_regexp.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/regexp/kleene_regexp.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/violated_invariance.hpp>
 #  include <diagnostics/basic_exceptions/not_implemented.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 		
 Simplify_Visitor::Smart_Regexp_Ptr::Smart_Regexp_Ptr(Simplify_Visitor & vs)
 	: m_simplify(vs), m_ptr(0) {
@@ -93,7 +93,7 @@ Simplify_Visitor::~Simplify_Visitor() {
 }
 
 void Simplify_Visitor::reset() {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, m_stack.size() <= 1);
+	HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, m_stack.size() <= 1);
 	m_stack.clear();
 	m_cache.clear();
 	m_reverse_cache.clear();
@@ -303,7 +303,7 @@ void Simplify_Visitor::visit( Kleene_Regexp const* n ) {
 			case ALTERNATIVE:
 				continue;
 			default:
-				AUTOMATA_AUDIT_ASSERT(::diagnostics::Violated_Invariance, CONCAT == *riter);
+				HAT_AUDIT_ASSERT(::diagnostics::Violated_Invariance, CONCAT == *riter);
 				break;
 		}
 		break;
@@ -319,18 +319,18 @@ void Simplify_Visitor::visit( Kleene_Regexp const* n ) {
 }
 		
 void Simplify_Visitor::visit( Atomic_Regexp_Interface const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 void Simplify_Visitor::visit( Concat_Regexp const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 void Simplify_Visitor::visit( Alternative_Regexp const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 void Simplify_Visitor::visit( Kleene_Regexp const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 
 		
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

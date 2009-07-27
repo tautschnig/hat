@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/regexp_index.cpp
+/*! \file hat/regexp/regexp_index.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,15 +26,15 @@
  * \date   Mon Mar 02 19:10:33 CET 2009
 */
 
-#include <automata/regexp/regexp_index.hpp>
-#include <automata/config/annotations.hpp>
-#include <automata/regexp/regexp.hpp>
+#include <hat/regexp/regexp_index.hpp>
+#include <hat/config/annotations.hpp>
+#include <hat/regexp/regexp.hpp>
 
-#if AUTOMATA_DEBUG__LEVEL__ > -1
+#if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/invalid_argument.hpp>
 #endif
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 
 Regexp_Index::Regexp_Index() /*:
 m_max_index(-1)*/ {}
@@ -48,7 +48,7 @@ Regexp_Index::~Regexp_Index() {
 Regexp * Regexp_Index::to_regexp(char_type const& index) const {
 	/*::std::map<char_type, Regexp *>::const_iterator entry(
 			m_to_regexp.find(index));
-	AUTOMATA_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_to_regexp.end());
+	HAT_DEBUG_ASSERT(::diagnostics::Invalid_Argument, entry != m_to_regexp.end());
 	return entry->second;*/
 	return index.m_re;
 }
@@ -73,5 +73,5 @@ Regexp_Index::char_type Regexp_Index::to_index(Regexp * re) {
 	return os;
 }
 
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 

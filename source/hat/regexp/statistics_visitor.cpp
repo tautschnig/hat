@@ -2,7 +2,7 @@
 /* vi: set ts=4 sw=4 noexpandtab: */
 
 /*******************************************************************************
- * Automata library
+ * Hessen Automata Library
  * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,7 @@
  * limitations under the License.
  *******************************************************************************/
 
-/*! \file automata/regexp/statistics_visitor.cpp
+/*! \file hat/regexp/statistics_visitor.cpp
  * \brief TODO
  *
  * $Id$
@@ -26,14 +26,14 @@
  * \date   Thu Mar 05 17:25:24 CET 2009
 */
 
-#include <automata/regexp/statistics_visitor.hpp>
+#include <hat/regexp/statistics_visitor.hpp>
 
-#include <automata/regexp/atomic_regexp.hpp>
-#include <automata/regexp/alternative_regexp.hpp>
-#include <automata/regexp/concat_regexp.hpp>
-#include <automata/regexp/kleene_regexp.hpp>
+#include <hat/regexp/atomic_regexp.hpp>
+#include <hat/regexp/alternative_regexp.hpp>
+#include <hat/regexp/concat_regexp.hpp>
+#include <hat/regexp/kleene_regexp.hpp>
 
-AUTOMATA_NAMESPACE_BEGIN;
+HAT_NAMESPACE_BEGIN;
 		
 Statistics_Visitor::Statistics_Visitor()
 	: m_num_letters(0), m_num_concat(0), m_num_alternatives(0), m_num_kleene(0) {
@@ -114,18 +114,18 @@ void Statistics_Visitor::visit( Kleene_Regexp const* n ) {
 }
 		
 void Statistics_Visitor::visit( Atomic_Regexp_Interface const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 void Statistics_Visitor::visit( Concat_Regexp const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 void Statistics_Visitor::visit( Alternative_Regexp const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 void Statistics_Visitor::visit( Kleene_Regexp const* n ) const {
-	AUTOMATA_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
+	HAT_AUDIT_ASSERT(::diagnostics::Not_Implemented, false);
 }
 
 		
-AUTOMATA_NAMESPACE_END;
+HAT_NAMESPACE_END;
 
