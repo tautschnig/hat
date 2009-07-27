@@ -1,0 +1,110 @@
+/* -*- Mode: C++; tab-width: 4 -*- */
+/* vi: set ts=4 sw=4 noexpandtab: */
+
+/*******************************************************************************
+ * Automata library
+ * Copyright 2009 Michael Tautschnig, tautschnig@forsyte.de
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *******************************************************************************/
+
+#ifndef AUTOMATA__NFAGEN__NFAGEN_HPP
+#define AUTOMATA__NFAGEN__NFAGEN_HPP
+
+/*! \file automata/nfagen/nfagen.hpp
+ * \brief TODO
+ *
+ * $Id: automata.hpp 96 2009-05-15 09:09:17Z gruberh $
+ * \author Michael Tautschnig  <mt@debian.org>
+ * \date   Mon Mar 02 19:04:45 CET 2009
+*/
+
+#include <automata/config/config.hpp>
+#include <automata/config/features.hpp>
+
+/* command line parameters */
+#ifdef AUTOMATA_HAVE_GETOPT_H
+#  include <getopt.h>
+
+static struct option long_options[] =
+{
+  { "help", 0, 0, 'h' },
+  { "verbose", 0, 0, 'V' },
+  { "version", 0, 0, 'v' },
+  { "nr-states", 1, 0, 'n' },
+  { "nr-symbols", 1, 0, 'k' },
+  { "density", 1, 0, 'd' },
+  { 0, 0, 0, 0 }
+};
+
+/* usage */
+#define USAGE ::std::cerr << \
+"Random NFA generator\n" \
+"\n" \
+"        -h | --help               Display this help message\n" \
+"        -v | --version            Display version info\n" \
+"        -V | --verbose            Print some status info\n" \
+"                                  May be given multiple times.\n" \
+"        -n | --nr-states=<n>      Number of states of the NFA\n" \
+"        -k | --nr-symbols=<k>     Number of symbols in the alphabet of the NFA\n" \
+"        -d | --density=<f>        Density of the NFA (floating point)\n" \
+<< ::std::endl
+
+/* end longopt-usage */
+
+#else
+#  include <unistd.h>
+
+/* usage */
+#  define USAGE ::std::cerr << \
+"Random NFA generator\n" \
+"\n" \
+"        -h   Display this help message\n" \
+"        -v   Display version info\n" \
+"        -V   Print some status info\n" \
+"             May be given multiple times.\n" \
+"        -n   Number of states of the NFA\n" \
+"        -k   Number of symbols in the alphabet of the NFA\n" \
+"        -d   Density of the NFA (floating point)\n" \
+<< ::std::endl
+
+
+/* end longopt-usage */
+
+#endif
+
+#define VERSION_INFO ::std::cerr << \
+AUTOMATA_PACKAGE_NAME << " " << AUTOMATA_PACKAGE_VERSION << "\n" \
+"\n" \
+"(C) 2009 Michael Tautschnig, tautschnig@forsyte.de\n" \
+"\n" \
+"Licensed under the Apache License, Version 2.0 (the 'License');\n" \
+"you may not use this file except in compliance with the License.\n" \
+"You may obtain a copy of the License at\n" \
+"\n" \
+"    http://www.apache.org/licenses/LICENSE-2.0\n" \
+"\n" \
+"Unless required by applicable law or agreed to in writing, software\n" \
+"distributed under the License is distributed on an 'AS IS' BASIS,\n" \
+"WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n" \
+"See the License for the specific language governing permissions and\n" \
+"limitations under the License.\n" \
+<< ::std::endl
+
+/* end command line parameters */
+
+AUTOMATA_NAMESPACE_BEGIN;
+
+AUTOMATA_NAMESPACE_END;
+
+#endif /* AUTOMATA__MAIN__AUTOMATA_HPP */
