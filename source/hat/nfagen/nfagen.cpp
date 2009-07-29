@@ -33,6 +33,7 @@
 #include <cerrno>
 #include <set>
 #include <map>
+#include <vector>
 
 #if HAT_DEBUG__LEVEL__ > -1
 #  include <diagnostics/basic_exceptions/parse_error.hpp>
@@ -63,7 +64,6 @@ DIAGNOSTICS_NAMESPACE_END;
 #else
 #  if HAT_DEBUG__LEVEL__ > -1
 #    include <diagnostics/configuration.hpp>
-#    include <vector>
 
 DIAGNOSTICS_NAMESPACE_BEGIN;
 

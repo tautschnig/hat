@@ -35,7 +35,7 @@ base="`dirname $base`"
 
 for f in `find $dir -name ".svn" -prune -type f -o -type f` ; do
   case $f in
-    ${base}/external/*|${base}/test/*|${base}/astl/*|${base}/automata/config/features.hpp)
+    ${base}/external/*|${base}/test/*|${base}/astl/*|${base}/hat/config/features.hpp)
       continue;
       ;;
     *.hpp)
