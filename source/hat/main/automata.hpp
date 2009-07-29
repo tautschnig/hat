@@ -46,6 +46,8 @@ static struct option long_options[] =
   { "regexp", 0, 0, 'r' },
   { "print-re", 0, 0, 'p' },
   { "file", 1, 0, 'f' },
+  { "vertical-chopping", 0, 0, 'c' },
+  { "horizontal-chopping", 0, 0, 'C' },
   { 0, 0, 0, 0 }
 };
 
@@ -53,17 +55,19 @@ static struct option long_options[] =
 #define USAGE ::std::cerr << \
 "Automata to regular expression converter\n" \
 "\n" \
-"        -h | --help               Display this help message\n" \
-"        -v | --version            Display version info\n" \
-"        -V | --verbose            Print some status info\n" \
-"                                  May be given multiple times.\n" \
-"        -s | --strategy=[<NAME>]  Enable strategy <NAME>\n" \
-"                                  If no <NAME> is given, the list of\n" \
-"                                  available strategies is printed.\n" \
-"        -n | --dont-simplify      Don't further simplify the resulting regular expression (not recommended).\n" \
-"        -r | --regexp             Input is a regular expression instead of a finite automaton.\n" \
-"        -p | --print-re           Print resulting regexp (CAUTION: may be huge).\n" \
-"        -f | --file=<NAME>        Read input from file <NAME>\n" \
+"        -h | --help                   Display this help message\n" \
+"        -v | --version                Display version info\n" \
+"        -V | --verbose                Print some status info\n" \
+"                                      May be given multiple times.\n" \
+"        -s | --strategy=[<NAME>]      Enable strategy <NAME>\n" \
+"                                      If no <NAME> is given, the list of\n" \
+"                                      available strategies is printed.\n" \
+"        -c | --vertical-chopping      Enable vertical chopping\n" \
+"        -C | --horizontal-chopping    Enable horizontal chopping\n" \
+"        -n | --dont-simplify          Don't further simplify the resulting regular expression (not recommended).\n" \
+"        -r | --regexp                 Input is a regular expression instead of a finite automaton.\n" \
+"        -p | --print-re               Print resulting regexp (CAUTION: may be huge).\n" \
+"        -f | --file=<NAME>            Read input from file <NAME>\n" \
 << ::std::endl
 
 /* end longopt-usage */
@@ -82,6 +86,8 @@ static struct option long_options[] =
 "        -s   Enable strategy <NAME>\n" \
 "             If no <NAME> is given, the list of\n" \
 "             available strategies is printed.\n" \
+"        -c   Enable vertical chopping\n" \
+"        -C   Enable horizontal chopping\n" \
 "        -n   Don't further simplify the resulting regular expression (not recommended).\n" \
 "        -r   Input is regular expression instead of a finite automaton.\n" \
 "        -p   Print resulting regexp (CAUTION: may be huge).\n" \

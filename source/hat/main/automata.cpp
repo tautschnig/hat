@@ -98,6 +98,7 @@ int main(int argc, char * argv[])
 	bool print_re(false);
 	int option(-1);
   	::std::ifstream * ifile(0);
+	bool vert_chop(false), hor_chop(false);
 #ifdef HAT_HAVE_GETOPT_H
 	int opt_index(0);
 #endif
@@ -128,9 +129,9 @@ int main(int argc, char * argv[])
 
 	while( ( option = 
 #ifdef HAT_HAVE_GETOPT_H
-				getopt_long( argc, argv, "hvVs::nrpf:", long_options, &opt_index )
+				getopt_long( argc, argv, "hvVs::nrpf:cC", long_options, &opt_index )
 #else
-				getopt( argc, argv, "hvVs::nrpf:" )
+				getopt( argc, argv, "hvVs::nrpf:cC" )
 #endif
 		   ) != -1 )
 	{
@@ -194,6 +195,16 @@ int main(int argc, char * argv[])
 					delete ifile;
 					return 1;
 				}
+				break;
+			case 'c':
+				vert_chop = true;
+				::std::cerr << "Chopping is not yet implemented" << ::std::endl;
+				return 1;
+				break;
+			case 'C':
+				hor_chop = true;
+				::std::cerr << "Chopping is not yet implemented" << ::std::endl;
+				return 1;
 				break;
 			default:
 				::std::cerr << "Unknown option -- try " << argv[ 0 ] << " -h" <<
