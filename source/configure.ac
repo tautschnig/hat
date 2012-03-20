@@ -6,7 +6,7 @@
 # useful
 
 AC_PREREQ(2.59)
-AC_INIT([Hessen Automata Library],[0.1],[tautschnig@forsyte.de],[hat])
+AC_INIT([Hessen Automata Library],[0.1],[michael.tautschnig@gmail.com],[hat])
 AC_CONFIG_SRCDIR([config/update-makefiles.pl])
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_HEADER(config.h)
